@@ -1,0 +1,557 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// M02: TENANT / ORGANISATION & SUBSCRIPTION (M20)
+// ============================================================
+model Tenant {
+  id                  String   @id @default(cuid())
+  slug                String   @unique
+  name                String
+  legalName           String?
+  gstin               String?
+  pan                 String?
+  address             String?
+  contactEmail        String?
+  contactPhone        String?
+  logoUrl             String?
+  primaryColor        String   @default("#5B4FE9")
+  status              String   @default("ACTIVE") // TRIAL, ACTIVE, SUSPENDED
+  planCode            String   @default("GROWTH") // STARTER, GROWTH, ENTERPRISE
+  seatLimit           Int      @default(500)
+  trialEndsAt         DateTime?
+  currency            String   @default("INR")
+  pointToInrRate      Float    @default(1.0)
+  fiscalYearStart     Int      @default(4) // April = 4
+  defaultLanguage     String   @default("en")
+  timezone            String   @default("Asia/Kolkata")
+  dataResidency       String   @default("ap-south-1 (Mumbai, India)")
+  monthlyGiverCapPts  Int      @default(1000)
+  expiryDays          Int      @default(365)
+  carryForwardPct     Int      @default(25)
+  leaverPolicy        String   @default("FORFEIT") // FORFEIT, ENCASH, TRANSFER
+  auditorCanExport    Boolean  @default(false)
+  onboardingDone      Boolean  @default(true)
+  prepaidEscrowInr    Float    @default(250000)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  departments         Department[]
+  locations           Location[]
+  grades              Grade[]
+  users               User[]
+  companyValues       CompanyValue[]
+  awards              Award[]
+  budgets             Budget[]
+  recognitions        Recognition[]
+  nominations         Nomination[]
+  walletTransactions  WalletTransaction[]
+  orders              RedemptionOrder[]
+  wishlists           WishlistItem[]
+  badges              Badge[]
+  userBadges          UserBadge[]
+  celebrationRuns     CelebrationRun[]
+  celebrationTemplates CelebrationTemplate[]
+  challenges          Challenge[]
+  surveys             PulseSurvey[]
+  notifications       Notification[]
+  integrations        IntegrationConfig[]
+  invoices            GstInvoice[]
+  auditLogs           AuditLog[]
+  tenantBrandRules    TenantBrandVisibility[]
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name      String
+  code      String
+  headName  String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  users     User[]
+  budgets   Budget[]
+
+  @@unique([tenantId, code])
+}
+
+model Location {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name      String
+  city      String
+  state     String?
+  country   String   @default("India")
+  timezone  String   @default("Asia/Kolkata")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  users     User[]
+  budgets   Budget[]
+}
+
+model Grade {
+  id                 String   @id @default(cuid())
+  tenantId           String
+  tenant             Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code               String
+  name               String
+  rankOrder          Int      @default(1)
+  monthlyAllowancePts Int     @default(500)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+
+  users              User[]
+
+  @@unique([tenantId, code])
+}
+
+// ============================================================
+// M01 & M03: USERS, ROLES, HIERARCHY & PRIVACY (M21)
+// ============================================================
+model User {
+  id                  String   @id @default(cuid())
+  tenantId            String?  // Null allowed only for PLATFORM_SUPER_ADMIN
+  tenant              Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeCode        String
+  name                String
+  email               String   @unique
+  phone               String?
+  passwordHash        String
+  // Comma-separated roles: PLATFORM_SUPER_ADMIN, HR_ADMIN, MANAGER, EMPLOYEE, FINANCE, AUDITOR
+  roles               String   @default("EMPLOYEE")
+  primaryRole         String   @default("EMPLOYEE")
+  designation         String?
+  departmentId        String?
+  department          Department? @relation(fields: [departmentId], references: [id])
+  locationId          String?
+  location            Location?   @relation(fields: [locationId], references: [id])
+  gradeId             String?
+  grade               Grade?      @relation(fields: [gradeId], references: [id])
+  managerId           String?
+  manager             User?       @relation("ReportingChain", fields: [managerId], references: [id])
+  directReports       User[]      @relation("ReportingChain")
+  dob                 DateTime?
+  doj                 DateTime?
+  status              String   @default("ACTIVE") // ACTIVE, INACTIVE, EXITED
+  avatarInitials      String?
+  mfaEnabled          Boolean  @default(false)
+  payrollId           String?
+  preferredLanguage   String   @default("en")
+  // Wallet & Gamification aggregates (source of truth is WalletTransaction)
+  walletAvailablePts  Int      @default(0)
+  walletReservedPts   Int      @default(0)
+  lifetimeEarnedPts   Int      @default(0)
+  giverCapUsedPts     Int      @default(0)
+  streakWeeks         Int      @default(0)
+  // Notification preferences
+  prefEmail           Boolean  @default(true)
+  prefSms             Boolean  @default(true)
+  prefPush            Boolean  @default(true)
+  prefInApp           Boolean  @default(true)
+  quietHoursStart     String?  @default("21:00")
+  quietHoursEnd       String?  @default("08:00")
+  dpdpConsentGiven    Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  givenRecognitions     Recognition[] @relation("RecognitionSender")
+  receivedRecognitions  Recognition[] @relation("RecognitionRecipient")
+  reactions             RecognitionReaction[]
+  comments              RecognitionComment[]
+  managedBudgets        Budget[]      @relation("BudgetManager")
+  nominationsSubmitted  Nomination[]  @relation("NominationNominator")
+  nominationsReceived   Nomination[]  @relation("NominationNominee")
+  nominationsToApprove  Nomination[]  @relation("NominationApprover")
+  walletTransactions    WalletTransaction[]
+  orders                RedemptionOrder[]
+  wishlists             WishlistItem[]
+  userBadges            UserBadge[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+}
+
+// ============================================================
+// M04: COMPANY VALUES, PEER RECOGNITION & SOCIAL FEED
+// ============================================================
+model CompanyValue {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  icon        String   @default("Sparkles")
+  colorHex    String   @default("#5B4FE9")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  recognitions Recognition[]
+  awards       Award[]
+}
+
+model Recognition {
+  id            String   @id @default(cuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  senderId      String?  // Null for system milestone celebrations
+  sender        User?    @relation("RecognitionSender", fields: [senderId], references: [id])
+  recipientId   String
+  recipient     User     @relation("RecognitionRecipient", fields: [recipientId], references: [id])
+  valueId       String?
+  value         CompanyValue? @relation(fields: [valueId], references: [id])
+  type          String   @default("PEER_KUDOS") // PEER_KUDOS, AWARD, BIRTHDAY, ANNIVERSARY
+  title         String?
+  message       String
+  points        Int      @default(0) // 0 for non-monetary kudos
+  mediaUrl      String?
+  visibility    String   @default("PUBLIC") // PUBLIC, TEAM, PRIVATE
+  status        String   @default("PUBLISHED") // PUBLISHED, PENDING, REJECTED
+  createdAt     DateTime @default(now())
+
+  reactions     RecognitionReaction[]
+  comments      RecognitionComment[]
+}
+
+model RecognitionReaction {
+  id            String   @id @default(cuid())
+  recognitionId String
+  recognition   Recognition @relation(fields: [recognitionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji         String   @default("👏")
+  createdAt     DateTime @default(now())
+
+  @@unique([recognitionId, userId, emoji])
+}
+
+model RecognitionComment {
+  id            String   @id @default(cuid())
+  recognitionId String
+  recognition   Recognition @relation(fields: [recognitionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body          String
+  createdAt     DateTime @default(now())
+}
+
+// ============================================================
+// M05, M06, M07, M08: AWARDS, NOMINATIONS, APPROVALS & BUDGETS
+// ============================================================
+model Award {
+  id              String   @id @default(cuid())
+  tenantId        String
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  code            String
+  name            String
+  description     String?
+  category        String   @default("MONETARY") // MONETARY, NON_MONETARY
+  points          Int      @default(0)
+  frequency       String   @default("MONTHLY") // DAILY, WEEKLY, MONTHLY, QUARTERLY, BI_YEARLY, YEARLY
+  scope           String   @default("INDIVIDUAL") // INDIVIDUAL, TEAM
+  requiresApproval Boolean @default(false)
+  thresholdPts    Int      @default(1000)
+  approverRole    String   @default("L2_MANAGER") // L2_MANAGER, DEPT_HEAD, HR_ADMIN
+  valueId         String?
+  value           CompanyValue? @relation(fields: [valueId], references: [id])
+  badgeName       String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  nominations     Nomination[]
+
+  @@unique([tenantId, code])
+}
+
+model Budget {
+  id            String   @id @default(cuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name          String
+  fiscalYear    String   @default("FY 2026-27")
+  level         String   @default("MANAGER") // COMPANY, DEPARTMENT, LOCATION, MANAGER
+  parentId      String?
+  departmentId  String?
+  department    Department? @relation(fields: [departmentId], references: [id])
+  locationId    String?
+  location      Location?   @relation(fields: [locationId], references: [id])
+  managerId     String?
+  manager       User?       @relation("BudgetManager", fields: [managerId], references: [id])
+  allocatedInr  Float    @default(0)
+  committedInr  Float    @default(0)
+  debitedInr    Float    @default(0)
+  isFrozen      Boolean  @default(false)
+  freezeReason  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  nominations   Nomination[]
+}
+
+model Nomination {
+  id               String   @id @default(cuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  awardId          String
+  award            Award    @relation(fields: [awardId], references: [id])
+  budgetId         String?
+  budget           Budget?  @relation(fields: [budgetId], references: [id])
+  nominatorId      String
+  nominator        User     @relation("NominationNominator", fields: [nominatorId], references: [id])
+  nomineeId        String
+  nominee          User     @relation("NominationNominee", fields: [nomineeId], references: [id])
+  approverId       String?
+  approver         User?    @relation("NominationApprover", fields: [approverId], references: [id])
+  points           Int
+  costInr          Float
+  reason           String
+  status           String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  decisionComment  String?
+  decidedAt        DateTime?
+  createdAt        DateTime @default(now())
+}
+
+// ============================================================
+// M10, M11, M12: IMMUTABLE WALLET LEDGER, MARKETPLACE & REDEMPTION
+// ============================================================
+model WalletTransaction {
+  id            String   @id @default(cuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          String   // CREDIT_KUDOS, CREDIT_AWARD, CREDIT_MILESTONE, RESERVE, REDEEM_DEBIT, REFUND, EXPIRE, REVERSAL
+  pointsSigned  Int      // Positive for credit/refund, negative for debit/reserve/expire
+  balanceAfter  Int
+  inrValue      Float
+  rateUsed      Float    @default(1.0)
+  referenceId   String
+  reason        String
+  fiscalYear    String   @default("FY 2026-27")
+  expiresAt     DateTime?
+  reversedTxId  String?
+  createdAt     DateTime @default(now())
+}
+
+model RewardItem {
+  id             String   @id @default(cuid())
+  sku            String   @unique
+  brand          String
+  title          String
+  category       String   // E_COMMERCE, FOOD_DINING, TRAVEL_HOTELS, GROCERY, OTT, FASHION, WELLNESS, ELECTRONICS, CHARITY
+  deliveryFormat String   @default("INSTANT_EVOUCHER") // INSTANT_EVOUCHER, CHARITY_DONATION
+  denominations  String   @default("250,500,1000,2000") // Comma-separated INR values
+  allowCustomAmt Boolean  @default(false)
+  minCustomInr   Int      @default(100)
+  maxCustomInr   Int      @default(10000)
+  inStock        Boolean  @default(true)
+  validityDays   Int      @default(365)
+  terms          String
+  description    String
+  vendorPrimary  String   @default("Qwikcilver")
+  vendorBackup   String   @default("Xoxoday")
+  marginPct      Float    @default(6.5) // Visible ONLY to Platform Super Admin
+  popularity     Int      @default(100)
+  isTaxExempt    Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  orders         RedemptionOrder[]
+  wishlists      WishlistItem[]
+  tenantRules    TenantBrandVisibility[]
+}
+
+model TenantBrandVisibility {
+  id           String     @id @default(cuid())
+  tenantId     String
+  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rewardItemId String
+  rewardItem   RewardItem @relation(fields: [rewardItemId], references: [id], onDelete: Cascade)
+  isEnabled    Boolean    @default(true)
+
+  @@unique([tenantId, rewardItemId])
+}
+
+model WishlistItem {
+  id           String     @id @default(cuid())
+  tenantId     String
+  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rewardItemId String
+  rewardItem   RewardItem @relation(fields: [rewardItemId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+
+  @@unique([userId, rewardItemId])
+}
+
+model RedemptionOrder {
+  id               String     @id @default(cuid())
+  orderNumber      String     @unique
+  tenantId         String
+  tenant           Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId           String
+  user             User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rewardItemId     String
+  rewardItem       RewardItem @relation(fields: [rewardItemId], references: [id])
+  denominationInr  Float
+  pointsDeducted   Int
+  lockedRate       Float
+  deliveryChannel  String     @default("IN_APP_EMAIL") // IN_APP_EMAIL, SMS, BOTH
+  status           String     @default("DELIVERED") // PROCESSING, DELIVERED, FAILED, REFUNDED
+  vendorUsed       String?
+  failoverApplied  Boolean    @default(false)
+  voucherCode      String?
+  voucherPin       String?
+  voucherExpiresAt DateTime?
+  reconciled       Boolean    @default(false)
+  fiscalYear       String     @default("FY 2026-27")
+  failureReason    String?
+  createdAt        DateTime   @default(now())
+}
+
+// ============================================================
+// M13, M14, M15: CELEBRATIONS, GAMIFICATION & SURVEYS
+// ============================================================
+model Badge {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name        String
+  description String
+  icon        String   @default("Award")
+  criteria    String
+  isAuto      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  userBadges  UserBadge[]
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId   String
+  badge     Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  awardedAt DateTime @default(now())
+}
+
+model CelebrationTemplate {
+  id            String   @id @default(cuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  type          String   // BIRTHDAY, ANNIVERSARY
+  title         String
+  messageTpl    String
+  bonusPoints   Int      @default(0)
+  isEnabled     Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+}
+
+model CelebrationRun {
+  id           String   @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  runDate      DateTime @default(now())
+  sentCount    Int      @default(0)
+  skippedCount Int      @default(0)
+  failedCount  Int      @default(0)
+  status       String   @default("COMPLETED")
+}
+
+model Challenge {
+  id           String   @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  title        String
+  description  String
+  rewardPoints Int      @default(500)
+  endsAt       DateTime
+  isActive     Boolean  @default(true)
+  participants Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model PulseSurvey {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  title       String
+  question    String
+  isEnps      Boolean  @default(true)
+  isActive    Boolean  @default(true)
+  minCohort   Int      @default(5)
+  responses   Int      @default(0)
+  avgScore    Float    @default(0)
+  createdAt   DateTime @default(now())
+}
+
+// ============================================================
+// M16, M17, M20, M21: NOTIFICATIONS, INTEGRATIONS, BILLING & AUDIT
+// ============================================================
+model Notification {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model IntegrationConfig {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  provider    String   // SLACK, MS_TEAMS, WHATSAPP, KEKA, GREYTHR, DARWINBOX, RAZORPAY, TALLY, SAML_OKTA
+  category    String   // MESSAGING, HRMS, PAYMENT, ACCOUNTING, SSO
+  status      String   @default("DISCONNECTED") // CONNECTED, DISCONNECTED, SANDBOX
+  configJson  String   @default("{}")
+  lastSyncAt  DateTime?
+  updatedAt   DateTime @updatedAt
+
+  @@unique([tenantId, provider])
+}
+
+model GstInvoice {
+  id            String   @id @default(cuid())
+  invoiceNumber String   @unique
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  period        String
+  planName      String
+  seats         Int
+  subtotalInr   Float
+  gstAmountInr  Float
+  totalInr      Float
+  status        String   @default("PAID") // PAID, PENDING, OVERDUE
+  issuedAt      DateTime @default(now())
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actorId     String
+  actor       User     @relation(fields: [actorId], references: [id])
+  actorRole   String
+  module      String
+  action      String
+  targetId    String?
+  beforeJson  String?
+  afterJson   String?
+  ipAddress   String   @default("127.0.0.1")
+  createdAt   DateTime @default(now())
+}

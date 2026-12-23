@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  --bg-app: #F5F2EB;
+  --bg-sidebar: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-secondary: #EFECE4;
+  --bg-surface-elevated: #FFFFFF;
+  --bg-hover: #EFECE4;
+  --bg-active-nav: #EFECE4;
+  --bg-table-alt: #FAF8F4;
+
+  --brand-primary: #111214;
+  --brand-primary-hover: #27292E;
+  --brand-secondary: #2C2E33;
+  --brand-deep: #090A0B;
+  --brand-lavender: #EFECE4;
+
+  --surface-gradient: linear-gradient(180deg, #FFFFFF 0%, #FCFBF8 100%);
+  --card-shadow: 0 1px 3px rgba(17, 18, 20, 0.05), 0 0 0 1px #E5E0D5;
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --primary-ambient: radial-gradient(circle at 94% 92%, rgba(17, 18, 20, 0.06) 0%, rgba(255, 255, 255, 0) 65%), linear-gradient(135deg, #FFFFFF 0%, #F5F2EB 100%);
+
+  --text-primary: #111214;
+  --text-secondary: #5C5E64;
+  --text-muted: #73757C;
+
+  --border-subtle: #E5E0D5;
+  --divider: #E5E0D5;
+
+  --btn-primary-bg: #111214;
+  --btn-primary-hover: #27292E;
+  --btn-primary-text: #FFFFFF;
+
+  --positive-accent: #111214;
+  --positive-text: #16A34A;
+  --positive-bg: rgba(22, 163, 74, 0.10);
+  --negative-text: #DC2626;
+  --negative-bg: rgba(220, 38, 38, 0.08);
+  --warning-text: #D97706;
+  --warning-bg: rgba(217, 119, 6, 0.10);
+
+  --hatch-stroke: rgba(17, 18, 20, 0.14);
+  --chart-grid: rgba(17, 18, 20, 0.08);
+}
+
+[data-theme="dark"] {
+  --bg-app: #0B0B0C;
+  --bg-sidebar: #121214;
+  --bg-surface: #17171A;
+  --bg-surface-secondary: #202024;
+  --bg-surface-elevated: #222226;
+  --bg-hover: #232328;
+  --bg-active-nav: #26262B;
+  --bg-table-alt: #1A1A1E;
+
+  --brand-primary: #F5F2EB;
+  --brand-primary-hover: #E5E0D5;
+  --brand-secondary: #D6D1C4;
+  --brand-deep: #090A0B;
+  --brand-lavender: #26262B;
+
+  --surface-gradient: linear-gradient(180deg, #19191D 0%, #141417 100%);
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px #27272B;
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --primary-ambient: radial-gradient(circle at 92% 90%, rgba(245, 242, 235, 0.08) 0%, transparent 65%), linear-gradient(135deg, #1B1B1F 0%, #141417 100%);
+
+  --text-primary: #F5F4F0;
+  --text-secondary: #B0AEA8;
+  --text-muted: #8C8A84;
+
+  --border-subtle: #27272B;
+  --divider: #242428;
+
+  --btn-primary-bg: #F5F2EB;
+  --btn-primary-hover: #E5E0D5;
+  --btn-primary-text: #111214;
+
+  --positive-accent: #F5F2EB;
+  --positive-text: #4ADE80;
+  --positive-bg: rgba(74, 222, 128, 0.12);
+  --negative-text: #F87171;
+  --negative-bg: rgba(248, 113, 113, 0.12);
+  --warning-text: #FBBF24;
+  --warning-bg: rgba(251, 191, 36, 0.12);
+
+  --hatch-stroke: rgba(245, 242, 235, 0.16);
+  --chart-grid: rgba(245, 242, 235, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-manrope), "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background: var(--surface-gradient);
+  box-shadow: var(--card-shadow), var(--card-inner-highlight);
+  border-radius: 16px;
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, background 200ms ease-out;
+}
+
+.surface-card-primary {
+  background: var(--primary-ambient);
+  box-shadow: var(--card-shadow), var(--card-inner-highlight);
+  border-radius: 16px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 999px;
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-bar-grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: barGrow 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

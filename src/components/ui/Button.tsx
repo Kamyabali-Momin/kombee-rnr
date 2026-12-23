@@ -1,0 +1,58 @@
+"use client";
+
+import React from "react";
+import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/format";
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "outline";
+  size?: "sm" | "md" | "lg";
+  loading?: boolean;
+  icon?: React.ReactNode;
+}
+
+export function Button({
+  variant = "primary",
+  size = "md",
+  loading = false,
+  icon,
+  children,
+  className,
+  disabled,
+  ...props
+}: ButtonProps) {
+  const variants = {
+    primary:
+      "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] border border-transparent shadow-xs",
+    secondary:
+      "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)]",
+    outline:
+      "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)]",
+    ghost:
+      "bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] border border-transparent",
+    danger:
+      "bg-[var(--negative-bg)] text-[var(--negative-text)] hover:opacity-90 border border-transparent",
+  };
+
+  const sizes = {
+    sm: "h-9 px-3.5 text-[13px] rounded-[10px] gap-2",
+    md: "h-[42px] px-4 text-[14px] rounded-[10px] gap-2",
+    lg: "h-[44px] px-5 text-[14px] rounded-[10px] gap-2.5",
+  };
+
+  return (
+    <button
+      disabled={disabled || loading}
+      className={cn(
+        "inline-flex items-center justify-center font-medium transition-all duration-150 ease-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap",
+        variants[variant],
+        sizes[size],
+        className
+      )}
+      {...props}
+    >
+      {loading ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : icon}
+      {children}
+    </button>
+  );
+}
