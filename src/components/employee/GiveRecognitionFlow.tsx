@@ -248,7 +248,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     onClick={() => setValueId(v.id)}
                     className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium border cursor-pointer transition-colors ${
                       valueId === v.id
-                        ? "[background:var(--brand-gradient)] text-[#041B3D] font-semibold border-transparent"
+                        ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
                         : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >

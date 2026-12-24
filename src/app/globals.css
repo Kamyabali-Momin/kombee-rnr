@@ -47,7 +47,7 @@
 
   --btn-primary-bg: var(--brand-gradient);
   --btn-primary-hover: var(--brand-gradient-hover);
-  --btn-primary-text: #041B3D;
+  --btn-primary-text: #FFFFFF;
 
   --positive-accent: #3ED6FF;
   --positive-text: #16A34A;
@@ -107,7 +107,7 @@
 
   --btn-primary-bg: var(--brand-gradient);
   --btn-primary-hover: var(--brand-gradient-hover);
-  --btn-primary-text: #041B3D;
+  --btn-primary-text: #FFFFFF;
 
   --positive-accent: #3ED6FF;
   --positive-text: #4ADE80;

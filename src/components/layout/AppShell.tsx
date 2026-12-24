@@ -140,7 +140,7 @@ export function AppShell({
           {/* 1. Brand Logo */}
           <div className="h-16 px-4 flex items-center border-b border-[var(--divider)] shrink-0">
             <Link href="/" className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-[10px] [background:var(--brand-gradient)] text-[#041B3D] font-bold text-[14px] flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-8 h-8 rounded-[10px] [background:var(--brand-gradient)] text-white font-bold text-[14px] flex items-center justify-center shrink-0 shadow-xs">
                 K
               </div>
               <span className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] truncate">
@@ -197,7 +197,7 @@ export function AppShell({
             <div className="px-4 pt-2 pb-3 shrink-0">
               <Link
                 href={quickAction.href}
-                className="w-full h-[42px] px-4 rounded-[10px] [background:var(--brand-gradient)] text-[#041B3D] hover:[background:var(--brand-gradient-hover)] text-[14px] font-semibold flex items-center justify-center gap-2 transition-all shadow-xs hover:shadow-sm"
+                className="w-full h-[42px] px-4 rounded-[10px] [background:var(--brand-gradient)] text-white hover:[background:var(--brand-gradient-hover)] text-[14px] font-semibold flex items-center justify-center gap-2 transition-all shadow-xs hover:shadow-sm"
               >
                 <Plus className="w-4 h-4" />
                 <span>{quickAction.label}</span>

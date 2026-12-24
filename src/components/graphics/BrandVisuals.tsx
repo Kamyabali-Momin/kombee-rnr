@@ -114,10 +114,10 @@ export function DigitalWalletCard({
           {showCta && (
             <Link
               href="/employee/marketplace"
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] [background:var(--brand-gradient)] text-[#041B3D] text-[13px] font-semibold hover:brightness-105 transition-all shadow-xs"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] [background:var(--brand-gradient)] text-white text-[13px] font-semibold hover:brightness-105 transition-all shadow-xs"
             >
               <span>Redeem Rewards</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#041B3D]" />
+              <ArrowRight className="w-3.5 h-3.5 text-white" />
             </Link>
           )}
         </div>
@@ -170,7 +170,7 @@ export function SuccessCelebrationGraphic({
         <span className="absolute top-0 -right-2.5 w-2 h-2 rounded-full bg-[#FDB800]" />
         <span className="absolute -bottom-1 -right-1.5 w-2.5 h-2.5 rounded-full bg-[#F57F4D]" />
         <div
-          className="w-16 h-16 rounded-full flex items-center justify-center text-[#041B3D] shadow-md"
+          className="w-16 h-16 rounded-full flex items-center justify-center text-white shadow-md"
           style={{ background: "var(--brand-gradient)" }}
         >
           <CheckCircle2 className="w-8 h-8" />
