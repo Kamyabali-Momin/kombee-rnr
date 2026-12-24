@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Sparkles, AlertCircle } from "lucide-react";
+import { Sparkles, AlertCircle, ShoppingBag, Heart, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -12,20 +12,38 @@ import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
 import { SessionUser } from "@/lib/auth";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
 
+function formatRelativeTime(dateInput: string) {
+  const diffSec = Math.max(1, Math.floor((Date.now() - new Date(dateInput).getTime()) / 1000));
+  if (diffSec < 60) return "Just now";
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  if (diffSec < 604800) return `${Math.floor(diffSec / 86400)}d ago`;
+  return formatDate(dateInput);
+}
+
 export function EmployeeHome({ user }: { user: SessionUser }) {
   const [feed, setFeed] = useState<
     {
       id: string;
+      type: string;
       message: string;
       points: number;
       createdAt: string;
-      sender: { id: string; name: string } | null;
-      recipient: { id: string; name: string };
+      sender: { id: string; name: string; designation?: string | null } | null;
+      recipient: { id: string; name: string; designation?: string | null; department?: { name: string } | null };
       value: { name: string } | null;
+      reactions?: { id: string }[];
+      comments?: { id: string }[];
     }[]
   >([]);
   const [badges, setBadges] = useState<{ id: string; badge: { name: string; criteria: string } }[]>([]);
   const [orders, setOrders] = useState<{ id: string; pointsDeducted: number; status: string }[]>([]);
+  const [walletSummary, setWalletSummary] = useState<{
+    availableBalance: number;
+    lifetimeEarned: number;
+    totalRedeemed: number;
+    expiringSoonPts: number;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -37,28 +55,35 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
       .then(([rec, wal, ord]) => {
         setFeed(rec.recognitions || []);
         setBadges(wal.badges || []);
+        setWalletSummary(wal.summary || null);
         setOrders(ord.orders || []);
       })
       .finally(() => setLoading(false));
   }, []);
 
   const rate = user.tenant?.pointToInrRate || 1;
-  const walletInr = user.walletAvailablePts * rate;
+  const availablePts = walletSummary?.availableBalance ?? user.walletAvailablePts;
+  const lifetimeEarnedPts = walletSummary?.lifetimeEarned ?? user.lifetimeEarnedPts;
+  const expiringSoonPts = walletSummary?.expiringSoonPts ?? 0;
+  const walletInr = availablePts * rate;
   const receivedCount = feed.filter((r) => r.recipient.id === user.id).length;
   const givenCount = feed.filter((r) => r.sender?.id === user.id).length;
-  const redeemedPts = orders
-    .filter((o) => o.status === "DELIVERED")
-    .reduce((s, o) => s + o.pointsDeducted, 0);
+  const redeemedPts =
+    walletSummary?.totalRedeemed ??
+    orders
+      .filter((o) => o.status === "DELIVERED")
+      .reduce((s, o) => s + o.pointsDeducted, 0);
+  const orderCountLabel = `${orders.length} ${orders.length === 1 ? "order" : "orders"}`;
 
   const level =
-    user.lifetimeEarnedPts >= 20000
+    lifetimeEarnedPts >= 20000
       ? "Platinum"
-      : user.lifetimeEarnedPts >= 10000
+      : lifetimeEarnedPts >= 10000
       ? "Gold"
-      : user.lifetimeEarnedPts >= 5000
+      : lifetimeEarnedPts >= 5000
       ? "Silver"
       : "Bronze";
-  const levelPct = Math.min(100, Math.round((user.lifetimeEarnedPts / 20000) * 100));
+  const levelPct = Math.min(100, Math.round((lifetimeEarnedPts / 20000) * 100));
 
   if (loading) {
     return (
@@ -79,24 +104,31 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
         title={`Home — ${user.name}`}
         subtitle={`${user.designation || "Employee"} • ${level} Tier • 1 pt = ₹${rate}`}
         action={
-          <Link href="/employee/recognise">
-            <Button size="md" icon={<Sparkles className="w-4 h-4" />}>
-              Recognise Someone
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <Link href="/employee/marketplace">
+              <Button variant="outline" size="md" icon={<ShoppingBag className="w-4 h-4" />}>
+                Redeem Rewards
+              </Button>
+            </Link>
+            <Link href="/employee/recognise">
+              <Button size="md" icon={<Sparkles className="w-4 h-4" />}>
+                Give Recognition
+              </Button>
+            </Link>
+          </div>
         }
       />
 
-      {user.walletAvailablePts > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-[12px] bg-[var(--warning-bg)] text-[var(--warning-text)] text-[13px]">
+      {expiringSoonPts > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-[12px] bg-[var(--warning-bg)] text-[var(--warning-text)] text-[13px] border border-[var(--warning-text)]/15">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>
-              <strong>Expiring Soon:</strong> 9,500 pts expire within 30 days. Redeem anytime at your locked rate.
+              <strong>Points Expiry Notice:</strong> {formatPoints(expiringSoonPts)} expire within 30 days. Redeem anytime at your locked rate (1 pt = ₹{rate}).
             </span>
           </div>
           <Link href="/employee/marketplace" className="font-semibold underline">
-            Browse Rewards
+            Browse Rewards →
           </Link>
         </div>
       )}
@@ -105,7 +137,7 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
       <KpiRow
         primary={{
           label: "Available Reward Points",
-          value: formatPoints(user.walletAvailablePts),
+          value: formatPoints(availablePts),
           indicator: formatInr(walletInr),
           subtext: `Level: ${level} • ${user.streakWeeks}-week streak`,
           progressPct: levelPct,
@@ -114,7 +146,7 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
           { label: "Recognition Received", value: receivedCount, subtext: "Peer & award posts" },
           { label: "Recognition Given", value: givenCount, subtext: "Peers appreciated" },
           { label: "Badges Earned", value: badges.length, subtext: `${level} progress` },
-          { label: "Points Redeemed", value: formatPoints(redeemedPts), subtext: `${orders.length} orders` },
+          { label: "Points Redeemed", value: formatPoints(redeemedPts), subtext: orderCountLabel },
         ]}
       />
 
@@ -145,19 +177,19 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
           mainValue: formatInr(walletInr),
           statusLabel: "Ready to Redeem",
           progressPct: levelPct,
-          metricA: { label: "Lifetime Earned", value: formatPoints(user.lifetimeEarnedPts) },
+          metricA: { label: "Lifetime Earned", value: formatPoints(lifetimeEarnedPts) },
           metricB: {
-            label: "Giver Cap Left",
+            label: "Monthly Allowance Left",
             value: `${Math.max(0, (user.tenant?.monthlyGiverCapPts || 1000) - user.giverCapUsedPts)} pts`,
           },
           legend: [
-            { label: "Available Balance", value: formatPoints(user.walletAvailablePts), accent: true },
-            { label: "Redeemed YTD", value: formatPoints(redeemedPts) },
+            { label: "Available Balance", value: formatPoints(availablePts), accent: true },
+            { label: "Redeemed Total", value: formatPoints(redeemedPts) },
           ],
         }}
       />
 
-      {/* Row 03: Full-Width Social Recognition Feed Table */}
+      {/* Row 03: Compact Social Recognition Post Cards */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -182,56 +214,58 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
           </div>
         </div>
 
-        <div className="surface-card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[14px]">
-              <thead>
-                <tr className="h-12 border-b border-[var(--divider)] text-[12px] font-medium text-[var(--text-muted)]">
-                  <th className="px-5">Recipient</th>
-                  <th className="px-5">Recognised By</th>
-                  <th className="px-5">Value</th>
-                  <th className="px-5">Date</th>
-                  <th className="px-5 text-right">Reward</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--divider)]">
-                {feed.slice(0, 6).map((r, idx) => (
-                  <tr
-                    key={r.id}
-                    className={`min-h-[64px] hover:bg-[var(--bg-hover)] ${
-                      idx % 2 === 1 ? "bg-[var(--bg-table-alt)]" : ""
-                    }`}
-                  >
-                    <td className="px-5 py-3">
-                      <div className="flex items-center gap-3">
-                        <Avatar name={r.recipient.name} size="md" />
-                        <div className="min-w-0">
-                          <div className="font-medium text-[var(--text-primary)]">{r.recipient.name}</div>
-                          <div className="text-[12px] text-[var(--text-muted)] line-clamp-1 max-w-md">
-                            {r.message}
-                          </div>
-                        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {feed.slice(0, 6).map((r) => (
+            <Link
+              key={r.id}
+              href="/employee/feed"
+              className="surface-card p-5 flex flex-col justify-between gap-3.5 hover:-translate-y-0.5 transition-all group"
+            >
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Avatar name={r.recipient.name} size="md" />
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
+                        {r.recipient.name}
                       </div>
-                    </td>
-                    <td className="px-5 py-3 text-[var(--text-secondary)]">
-                      {r.sender?.name || "Automated Celebration"}
-                    </td>
-                    <td className="px-5 py-3">
-                      {r.value ? <Badge variant="neutral">{r.value.name}</Badge> : <Badge variant="neutral">Milestone</Badge>}
-                    </td>
-                    <td className="px-5 py-3 text-[var(--text-secondary)]">{formatDate(r.createdAt)}</td>
-                    <td className="px-5 py-3 text-right font-medium tabular-nums">
-                      {r.points > 0 ? (
-                        <span className="text-[var(--positive-text)]">+{formatPoints(r.points)}</span>
-                      ) : (
-                        <span className="text-[var(--text-muted)]">Kudos (0 pts)</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      <div className="text-[12px] text-[var(--text-muted)] truncate">
+                        by {r.sender?.name || "Automated Celebration"} • {formatRelativeTime(r.createdAt)}
+                      </div>
+                    </div>
+                  </div>
+                  {r.points > 0 ? (
+                    <span
+                      className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-[#041B3D] tabular-nums shrink-0"
+                      style={{ background: "var(--brand-gradient)" }}
+                    >
+                      +{formatPoints(r.points)}
+                    </span>
+                  ) : (
+                    <Badge variant="neutral">Kudos</Badge>
+                  )}
+                </div>
+
+                <p className="text-[13px] leading-[20px] text-[var(--text-secondary)] line-clamp-2">
+                  {r.message}
+                </p>
+              </div>
+
+              <div className="pt-2.5 border-t border-[var(--divider)] flex items-center justify-between text-[12px] text-[var(--text-muted)]">
+                <Badge variant="primary">{r.value?.name || "Milestone"}</Badge>
+                <div className="flex items-center gap-3 tabular-nums">
+                  <span className="inline-flex items-center gap-1">
+                    <Heart className="w-3.5 h-3.5 text-[#F57F4D]" />
+                    {r.reactions?.length ?? 0}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    {r.comments?.length ?? 0}
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
     </div>

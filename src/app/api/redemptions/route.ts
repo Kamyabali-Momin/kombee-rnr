@@ -64,16 +64,29 @@ export async function POST(req: NextRequest) {
     }
 
     const orderNumber = `ORD-2026-${Math.floor(10000 + Math.random() * 90000)}`;
+    const allowSimulatedFailure = process.env.NODE_ENV !== "production" && Boolean(simulateFailure);
 
-    // Step 1: Atomic reserve + debit or refund if vendor fails
+    // Step 1: Atomic reserve + debit (prevents duplicate/concurrent deductions)
     const order = await prisma.$transaction(async (tx) => {
-      const afterReserveBal = freshUser.walletAvailablePts - pointsRequired;
-
-      // Record reserve/debit on user
-      await tx.user.update({
-        where: { id: freshUser.id },
-        data: { walletAvailablePts: afterReserveBal },
+      const debited = await tx.user.updateMany({
+        where: {
+          id: freshUser.id,
+          walletAvailablePts: { gte: pointsRequired },
+        },
+        data: {
+          walletAvailablePts: { decrement: pointsRequired },
+        },
       });
+
+      if (debited.count === 0) {
+        throw new Error("INSUFFICIENT_BALANCE");
+      }
+
+      const updatedUser = await tx.user.findUnique({
+        where: { id: freshUser.id },
+        select: { walletAvailablePts: true },
+      });
+      const afterReserveBal = updatedUser?.walletAvailablePts ?? 0;
 
       await tx.walletTransaction.create({
         data: {
@@ -90,7 +103,7 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      if (simulateFailure) {
+      if (allowSimulatedFailure) {
         // Confirmed vendor failure -> immediate refund!
         const restoredBal = afterReserveBal + pointsRequired;
         await tx.user.update({
@@ -185,6 +198,12 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true, order });
   } catch (err) {
+    if (err instanceof Error && err.message === "INSUFFICIENT_BALANCE") {
+      return NextResponse.json(
+        { error: "Insufficient wallet balance for this redemption." },
+        { status: 400 }
+      );
+    }
     console.error("Redemption error:", err);
     return NextResponse.json({ error: "Redemption failed." }, { status: 500 });
   }

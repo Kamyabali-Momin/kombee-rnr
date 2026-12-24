@@ -14,7 +14,16 @@ import {
 } from "@/components/graphics/RecognitionArtwork";
 import { EmptyStateGraphic } from "@/components/graphics/BrandVisuals";
 import { useToast } from "@/components/ui/Toast";
-import { formatDate, formatDateTime, formatPoints } from "@/lib/format";
+import { formatDate, formatPoints } from "@/lib/format";
+
+function formatRelativeTime(dateInput: string) {
+  const diffSec = Math.max(1, Math.floor((Date.now() - new Date(dateInput).getTime()) / 1000));
+  if (diffSec < 60) return "Just now";
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  if (diffSec < 604800) return `${Math.floor(diffSec / 86400)}d ago`;
+  return formatDate(dateInput);
+}
 
 interface FeedItem {
   id: string;
@@ -165,7 +174,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                   onClick={() => setValueFilter(valueFilter === v.id ? "" : v.id)}
                   className={`px-2.5 py-1 rounded-full text-[12px] font-medium border cursor-pointer transition-colors ${
                     valueFilter === v.id
-                      ? "[background:var(--brand-gradient)] text-white border-transparent"
+                      ? "[background:var(--brand-gradient)] text-[#041B3D] font-semibold border-transparent"
                       : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                   }`}
                 >
@@ -214,7 +223,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                           <span className="font-semibold">{item.recipient.name}</span>
                         </div>
                         <div className="text-[12px] text-[var(--text-muted)]">
-                          {item.recipient.department?.name || "Acme Tech"} • {formatDateTime(item.createdAt)}
+                          {item.recipient.department?.name || "Acme Tech"} • {formatRelativeTime(item.createdAt)}
                         </div>
                       </div>
                     </div>
@@ -240,6 +249,19 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                     {item.message}
                   </p>
 
+                  {/* Optional Attached Image / GIF */}
+                  {item.mediaUrl && (
+                    <div className="overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-app)] max-h-72">
+                      <img
+                        src={item.mediaUrl}
+                        alt="Recognition attachment"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full max-h-72 object-cover"
+                      />
+                    </div>
+                  )}
+
                   {/* Reactions & Comments Bar */}
                   <div className="pt-3 border-t border-[var(--divider)] flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-1.5">
@@ -263,7 +285,9 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                     </div>
                     <div className="text-[12px] text-[var(--text-muted)] inline-flex items-center gap-1.5">
                       <MessageCircle className="w-4 h-4" />
-                      <span>{item.comments.length} comments</span>
+                      <span>
+                        {item.comments.length} {item.comments.length === 1 ? "comment" : "comments"}
+                      </span>
                     </div>
                   </div>
 

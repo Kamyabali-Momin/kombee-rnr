@@ -44,6 +44,16 @@ export function WalletAndOrders({
   const [challenges, setChallenges] = useState<{ id: string; title: string; description: string; rewardPoints: number; endsAt: string; participants: number }[]>([]);
   const [surveys, setSurveys] = useState<{ id: string; title: string; question: string; responses: number; avgScore: number }[]>([]);
   const [notifications, setNotifications] = useState<{ id: string; title: string; body: string; isRead: boolean; createdAt: string }[]>([]);
+  const [walletSummary, setWalletSummary] = useState<{
+    availableBalance: number;
+    lifetimeEarned: number;
+    totalRedeemed: number;
+    refundedPts: number;
+    expiredPts: number;
+    reservedPts: number;
+    adjustedPts: number;
+    expiringSoonPts: number;
+  } | null>(null);
   const [revealedPins, setRevealedPins] = useState<Record<string, boolean>>({});
   const [enpsScore, setEnpsScore] = useState<number>(9);
   const [prefs, setPrefs] = useState({
@@ -64,6 +74,7 @@ export function WalletAndOrders({
         fetch("/api/redemptions").then((r) => r.json()),
       ]);
       setTransactions(walRes.transactions || []);
+      setWalletSummary(walRes.summary || null);
       setBadges(walRes.badges || []);
       setChallenges(walRes.challenges || []);
       setSurveys(walRes.surveys || []);
@@ -116,9 +127,19 @@ export function WalletAndOrders({
   }
 
   const rate = user.tenant?.pointToInrRate || 1;
-  const totalRedeemedPts = orders
-    .filter((o) => o.status === "DELIVERED")
-    .reduce((s, o) => s + o.pointsDeducted, 0);
+  const availablePts = walletSummary?.availableBalance ?? user.walletAvailablePts;
+  const lifetimeEarnedPts = walletSummary?.lifetimeEarned ?? user.lifetimeEarnedPts;
+  const totalRedeemedPts =
+    walletSummary?.totalRedeemed ??
+    orders
+      .filter((o) => o.status === "DELIVERED")
+      .reduce((s, o) => s + o.pointsDeducted, 0);
+  const reservedPts = walletSummary?.reservedPts ?? user.walletReservedPts;
+  const expiredPts = walletSummary?.expiredPts ?? 0;
+  const refundedPts = walletSummary?.refundedPts ?? 0;
+  const adjustedPts = walletSummary?.adjustedPts ?? 0;
+  const expiringSoonPts = walletSummary?.expiringSoonPts ?? 0;
+  const orderCountLabel = `${orders.length} ${orders.length === 1 ? "order" : "orders"}`;
 
   if (loading) return <Card>Loading...</Card>;
 
@@ -128,7 +149,7 @@ export function WalletAndOrders({
         <>
           <PageHeader
             title="My Digital Wallet"
-            subtitle={`Immutable bank-statement ledger • Conversion rate: 1 pt = ₹${rate}`}
+            subtitle={`Immutable transaction ledger • Conversion rate: 1 pt = ₹${rate}`}
             action={
               <Link href="/employee/orders">
                 <Button variant="outline">My Vouchers</Button>
@@ -137,26 +158,39 @@ export function WalletAndOrders({
           />
 
           <DigitalWalletCard
-            points={user.walletAvailablePts}
+            points={availablePts}
             rate={rate}
-            expiringText="9,500 pts expiring within 30 days • Redeem anytime"
+            expiringText={
+              expiringSoonPts > 0
+                ? `${formatPoints(expiringSoonPts)} expiring within 30 days • Redeem anytime`
+                : "No points expiring in the next 30 days • Locked rate at checkout"
+            }
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <KpiCard
               label="Total Lifetime Earned"
-              value={formatPoints(user.lifetimeEarnedPts)}
-              subtext={formatInr(user.lifetimeEarnedPts * rate)}
+              value={formatPoints(lifetimeEarnedPts)}
+              subtext={`${formatInr(lifetimeEarnedPts * rate)} • Credits`}
             />
             <KpiCard
               label="Total Redeemed"
               value={formatPoints(totalRedeemedPts)}
-              subtext={`${orders.length} orders`}
+              subtext={`${orderCountLabel}${refundedPts > 0 ? ` • ${formatPoints(refundedPts)} refunded` : ""}`}
             />
             <KpiCard
               label="Reserved (In Checkout)"
-              value={formatPoints(user.walletReservedPts)}
+              value={formatPoints(reservedPts)}
               subtext="Released if vendor fails"
+            />
+            <KpiCard
+              label="Expired / Adjusted"
+              value={formatPoints(expiredPts)}
+              subtext={
+                adjustedPts !== 0
+                  ? `Adjusted: ${adjustedPts > 0 ? "+" : ""}${formatPoints(adjustedPts)}`
+                  : "0 pts expired"
+              }
             />
           </div>
 

@@ -192,7 +192,7 @@ async function main() {
       avatarInitials: "PN",
       payrollId: "PAY-103",
       walletAvailablePts: 10000,
-      lifetimeEarnedPts: 16500,
+      lifetimeEarnedPts: 10500,
       giverCapUsedPts: 200,
       streakWeeks: 5,
     },
@@ -541,20 +541,33 @@ async function main() {
     },
   });
 
-  // 9. Wallet Transactions for Priya (10,000 pts)
+  // 9. Wallet Transactions for Priya (10,500 earned - 500 redeemed = 10,000 available)
   await prisma.walletTransaction.createMany({
     data: [
       {
         tenantId: acme.id,
         userId: employee.id,
         type: "CREDIT_AWARD",
-        pointsSigned: 9500,
-        balanceAfter: 9500,
-        inrValue: 9500,
+        pointsSigned: 10000,
+        balanceAfter: 10000,
+        inrValue: 10000,
         rateUsed: 1.0,
         referenceId: "AWD-2026-089",
         reason: "Q2 Innovation Sprint Winner",
-        expiresAt: new Date(Date.now() + 28 * 86400000), // Expiring in 28 days!
+        expiresAt: new Date(Date.now() + 28 * 86400000), // Expiring in 28 days
+        createdAt: new Date(Date.now() - 10 * 86400000),
+      },
+      {
+        tenantId: acme.id,
+        userId: employee.id,
+        type: "REDEEM_DEBIT",
+        pointsSigned: -500,
+        balanceAfter: 9500,
+        inrValue: 500,
+        rateUsed: 1.0,
+        referenceId: "ORD-2026-1001",
+        reason: "Redeemed Swiggy ₹500 e-Gift Voucher",
+        createdAt: new Date(Date.now() - 5 * 86400000),
       },
       {
         tenantId: acme.id,
@@ -567,6 +580,7 @@ async function main() {
         referenceId: rec1.id,
         reason: "Peer Kudos from Rohan Kulkarni (Customer First)",
         expiresAt: new Date(Date.now() + 340 * 86400000),
+        createdAt: new Date(Date.now() - 1 * 86400000),
       },
     ],
   });

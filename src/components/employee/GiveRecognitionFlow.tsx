@@ -2,10 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, CheckCircle2, AlertCircle } from "lucide-react";
+import { Sparkles, CheckCircle2, AlertCircle, Search, ImagePlus, X, ChevronDown } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Select } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import {
@@ -25,12 +24,15 @@ const TEMPLATE_OPTIONS: { key: ArtworkTheme; label: string }[] = [
 export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
   const router = useRouter();
   const { toast } = useToast();
-  const [colleagues, setColleagues] = useState<{ id: string; name: string; designation: string | null; department?: { name: string } | null }[]>([]);
+  const [colleagues, setColleagues] = useState<{ id: string; name: string; designation: string | null; avatarInitials?: string | null; department?: { name: string } | null }[]>([]);
   const [values, setValues] = useState<{ id: string; name: string; description: string; colorHex: string }[]>([]);
   const [recipientId, setRecipientId] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [colleagueSearch, setColleagueSearch] = useState("");
   const [valueId, setValueId] = useState("");
   const [templateTheme, setTemplateTheme] = useState<ArtworkTheme>("THANK_YOU");
   const [message, setMessage] = useState("");
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [points, setPoints] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -54,16 +56,48 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
   );
   const selectedColleague = colleagues.find((c) => c.id === recipientId);
   const selectedValue = values.find((v) => v.id === valueId);
+  const filteredColleagues = colleagues.filter((c) => {
+    const q = colleagueSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      c.name.toLowerCase().includes(q) ||
+      (c.designation || "").toLowerCase().includes(q) ||
+      (c.department?.name || "").toLowerCase().includes(q)
+    );
+  });
+
+  function handleMediaUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+      setError("Unsupported file type. Please upload a PNG, JPG, WebP, or GIF image.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Image size must be under 2 MB.");
+      return;
+    }
+    setError("");
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") setMediaUrl(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (!recipientId) {
+      setError("Please select a colleague to recognise.");
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch("/api/recognitions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ recipientId, valueId, message, points }),
+        body: JSON.stringify({ recipientId, valueId, message, points, mediaUrl }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -99,19 +133,86 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            <Select
-              label="1. Who are you recognising?"
-              value={recipientId}
-              onChange={(e) => setRecipientId(e.target.value)}
-              required
-            >
-              <option value="">Select a colleague (self-recognition blocked)...</option>
-              {colleagues.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} — {c.designation || "Employee"} ({c.department?.name || "Team"})
-                </option>
-              ))}
-            </Select>
+            {/* Searchable Employee Picker */}
+            <div className="relative">
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-1.5">
+                1. Who are you recognising? <span className="text-[var(--negative-text)]">*</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => setPickerOpen(!pickerOpen)}
+                className="w-full h-11 px-3.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#3ED6FF] flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+              >
+                {selectedColleague ? (
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Avatar name={selectedColleague.name} initials={selectedColleague.avatarInitials} size="sm" />
+                    <div className="min-w-0 truncate">
+                      <span className="text-[14px] font-medium text-[var(--text-primary)]">
+                        {selectedColleague.name}
+                      </span>
+                      <span className="text-[12px] text-[var(--text-muted)] ml-2">
+                        {selectedColleague.designation || "Employee"} • {selectedColleague.department?.name || "Team"}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <span className="text-[14px] text-[var(--text-muted)]">
+                    Search &amp; select a colleague (self-recognition blocked)...
+                  </span>
+                )}
+                <ChevronDown className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+              </button>
+
+              {pickerOpen && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setPickerOpen(false)} />
+                  <div className="absolute left-0 right-0 mt-1.5 bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-[12px] shadow-xl z-40 p-2 space-y-2">
+                    <div className="relative">
+                      <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        autoFocus
+                        value={colleagueSearch}
+                        onChange={(e) => setColleagueSearch(e.target.value)}
+                        placeholder="Search by name, role, or department..."
+                        className="w-full h-9 pl-9 pr-3 text-[13px] rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#3ED6FF]"
+                      />
+                    </div>
+                    <div className="max-h-56 overflow-y-auto divide-y divide-[var(--divider)]">
+                      {filteredColleagues.length === 0 ? (
+                        <div className="py-4 text-center text-[12px] text-[var(--text-muted)]">
+                          No matching colleagues found
+                        </div>
+                      ) : (
+                        filteredColleagues.map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => {
+                              setRecipientId(c.id);
+                              setPickerOpen(false);
+                            }}
+                            className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-[8px] text-left hover:bg-[var(--bg-hover)] cursor-pointer ${
+                              c.id === recipientId ? "[background:var(--bg-active-nav)]" : ""
+                            }`}
+                          >
+                            <Avatar name={c.name} initials={c.avatarInitials} size="sm" />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[13px] font-medium text-[var(--text-primary)] truncate">
+                                {c.name}
+                              </div>
+                              <div className="text-[11px] text-[var(--text-muted)] truncate">
+                                {c.designation || "Employee"} • {c.department?.name || "Team"}
+                              </div>
+                            </div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
 
             <div>
               <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
@@ -147,7 +248,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     onClick={() => setValueId(v.id)}
                     className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium border cursor-pointer transition-colors ${
                       valueId === v.id
-                        ? "[background:var(--brand-gradient)] text-white border-transparent"
+                        ? "[background:var(--brand-gradient)] text-[#041B3D] font-semibold border-transparent"
                         : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
@@ -169,6 +270,40 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                 placeholder="Be specific about what they did and the impact it created..."
                 className="w-full p-3.5 text-[14px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] focus:outline-none focus:border-[var(--brand-primary)]"
               />
+            </div>
+
+            {/* Optional Image or GIF Attachment */}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-[13px] font-medium text-[var(--text-secondary)]">
+                  Attach Image or GIF (Optional)
+                </label>
+                <span className="text-[11px] text-[var(--text-muted)]">PNG, JPG, WebP, GIF • Max 2 MB</span>
+              </div>
+              {mediaUrl ? (
+                <div className="relative rounded-[12px] overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-app)]">
+                  <img src={mediaUrl} alt="Attached preview" className="w-full max-h-40 object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => setMediaUrl(null)}
+                    aria-label="Remove attachment"
+                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#041B3D]/80 text-white flex items-center justify-center hover:bg-[#041B3D] cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <label className="flex items-center justify-center gap-2 h-11 px-4 rounded-[10px] border border-dashed border-[var(--border-subtle)] hover:border-[#3ED6FF] bg-[var(--bg-surface)] text-[13px] text-[var(--text-secondary)] cursor-pointer transition-colors">
+                  <ImagePlus className="w-4 h-4 text-[#F57F4D]" />
+                  <span>Upload celebration photo or GIF</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    onChange={handleMediaUpload}
+                    className="hidden"
+                  />
+                </label>
+              )}
             </div>
 
             <div>
@@ -243,6 +378,12 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
             <p className="text-[14px] leading-[22px] text-[var(--text-primary)] min-h-[72px] p-3.5 rounded-[12px] bg-[var(--bg-app)] border border-[var(--border-subtle)]">
               {message || "Your appreciation message will appear here as you type..."}
             </p>
+
+            {mediaUrl && (
+              <div className="overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-app)]">
+                <img src={mediaUrl} alt="Preview attachment" className="w-full max-h-40 object-cover" />
+              </div>
+            )}
           </div>
 
           <div className="space-y-3 pt-3 border-t border-[var(--divider)]">

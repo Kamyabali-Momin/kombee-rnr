@@ -8,7 +8,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const [transactions, badges, challenges, surveys, notifications] = await Promise.all([
+  const [transactions, badges, challenges, surveys, notifications, freshUser] = await Promise.all([
     prisma.walletTransaction.findMany({
       where: { tenantId: user.tenantId, userId: user.id },
       orderBy: { createdAt: "desc" },
@@ -30,7 +30,51 @@ export async function GET() {
       orderBy: { createdAt: "desc" },
       take: 25,
     }),
+    prisma.user.findUnique({
+      where: { id: user.id },
+      select: { walletAvailablePts: true, walletReservedPts: true, lifetimeEarnedPts: true },
+    }),
   ]);
+
+  let earnedPts = 0;
+  let redeemedPts = 0;
+  let refundedPts = 0;
+  let expiredPts = 0;
+  let adjustedPts = 0;
+  let expiringWithin30Days = 0;
+  const nowMs = Date.now();
+  const thirtyDaysMs = 30 * 86400000;
+
+  for (const tx of transactions) {
+    if (tx.type.startsWith("CREDIT")) {
+      earnedPts += tx.pointsSigned;
+      if (tx.expiresAt) {
+        const diff = new Date(tx.expiresAt).getTime() - nowMs;
+        if (diff > 0 && diff <= thirtyDaysMs) {
+          expiringWithin30Days += tx.pointsSigned;
+        }
+      }
+    } else if (tx.type === "REDEEM_DEBIT") {
+      redeemedPts += Math.abs(tx.pointsSigned);
+    } else if (tx.type === "REFUND") {
+      refundedPts += tx.pointsSigned;
+    } else if (tx.type === "EXPIRY" || tx.type === "EXPIRED") {
+      expiredPts += Math.abs(tx.pointsSigned);
+    } else if (tx.type === "ADJUSTMENT") {
+      adjustedPts += tx.pointsSigned;
+    }
+  }
+
+  const reservedPts = freshUser?.walletReservedPts ?? user.walletReservedPts ?? 0;
+  const hasLedgerEntries = transactions.length > 0;
+  const ledgerBalance = hasLedgerEntries
+    ? Math.max(0, earnedPts + refundedPts + adjustedPts - redeemedPts - expiredPts - reservedPts)
+    : freshUser?.walletAvailablePts ?? user.walletAvailablePts;
+  const lifetimeEarned = hasLedgerEntries
+    ? earnedPts
+    : freshUser?.lifetimeEarnedPts ?? user.lifetimeEarnedPts;
+  const netRedeemedPts = Math.max(0, redeemedPts - refundedPts);
+  const expiringSoonPts = Math.min(ledgerBalance, expiringWithin30Days);
 
   return NextResponse.json({
     transactions,
@@ -38,6 +82,18 @@ export async function GET() {
     challenges,
     surveys,
     notifications,
+    summary: {
+      availableBalance: ledgerBalance,
+      lifetimeEarned,
+      totalRedeemed: netRedeemedPts,
+      grossRedeemed: redeemedPts,
+      refundedPts,
+      expiredPts,
+      reservedPts,
+      adjustedPts,
+      expiringSoonPts,
+      hasLedgerEntries,
+    },
   });
 }
 

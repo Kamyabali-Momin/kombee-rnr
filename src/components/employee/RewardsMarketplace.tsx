@@ -68,7 +68,6 @@ export function RewardsMarketplace({
   const [selected, setSelected] = useState<RewardItem | null>(null);
   const [denomInr, setDenomInr] = useState<number>(500);
   const [channel, setChannel] = useState("IN_APP_EMAIL");
-  const [simulateFailure, setSimulateFailure] = useState(false);
   const [redeeming, setRedeeming] = useState(false);
   const [redeemResult, setRedeemResult] = useState<{
     status: string;
@@ -114,7 +113,6 @@ export function RewardsMarketplace({
   function openCheckout(item: RewardItem) {
     setSelected(item);
     setDenomInr(item.denominations[0] || 500);
-    setSimulateFailure(false);
     setRedeemResult(null);
   }
 
@@ -129,7 +127,6 @@ export function RewardsMarketplace({
           rewardItemId: selected.id,
           denominationInr: denomInr,
           deliveryChannel: channel,
-          simulateFailure,
         }),
       });
       const data = await res.json();
@@ -450,7 +447,7 @@ export function RewardsMarketplace({
                     onClick={() => setDenomInr(d)}
                     className={`px-3.5 h-9 rounded-[10px] text-[13px] font-medium border cursor-pointer transition-colors ${
                       denomInr === d
-                        ? "[background:var(--brand-gradient)] text-white border-transparent"
+                        ? "[background:var(--brand-gradient)] text-[#041B3D] font-semibold border-transparent"
                         : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]"
                     }`}
                   >
@@ -493,18 +490,16 @@ export function RewardsMarketplace({
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-[12px] text-[var(--text-muted)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={simulateFailure}
-                onChange={(e) => setSimulateFailure(e.target.checked)}
-                className="accent-[var(--brand-primary)]"
-              />
-              <span>QA Test Mode: Simulate vendor failure (verifies instant point refund)</span>
-            </label>
-
-            <div className="text-[11px] text-[var(--text-muted)]">
-              <strong>Validity:</strong> {selected.validityDays} days • {selected.terms}
+            <div className="p-3 rounded-[10px] bg-[var(--bg-app)] border border-[var(--border-subtle)] text-[12px] text-[var(--text-secondary)] space-y-1">
+              <div>
+                <strong className="text-[var(--text-primary)]">Validity:</strong> {selected.validityDays} days from issue
+              </div>
+              <div>
+                <strong className="text-[var(--text-primary)]">How to Redeem:</strong> Instant e-Gift code &amp; PIN delivered in-app and via email. Apply at checkout on {selected.brand}.
+              </div>
+              <div>
+                <strong className="text-[var(--text-primary)]">Terms:</strong> {selected.terms}
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 pt-1">
