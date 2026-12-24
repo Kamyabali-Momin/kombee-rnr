@@ -464,7 +464,7 @@ export function RewardsMarketplace({
                     onClick={() => setDenomInr(d)}
                     className={`px-3.5 h-9 rounded-[10px] text-[13px] font-medium border cursor-pointer transition-colors ${
                       denomInr === d
-                        ? "[background:var(--brand-gradient)] text-[#041B3D] font-semibold border-transparent"
+                        ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
                         : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]"
                     }`}
                   >

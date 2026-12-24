@@ -14,7 +14,7 @@ const DEMO_ACCOUNTS = [
   { role: "PLATFORM_SUPER_ADMIN", label: "Platform Super Admin", name: "Vikramaditya Rao", email: "superadmin@kombee.io", desc: "Organisations, plans, trials & margins" },
   { role: "HR_ADMIN", label: "HR Admin", name: "Ananya Sharma", email: "hr@acmetech.in", desc: "Onboarding, budgets, awards, policies & reports" },
   { role: "MANAGER", label: "Manager (L2)", name: "Rohan Kulkarni", email: "manager@acmetech.in", desc: "Team budget ₹100,000, nominations & approvals" },
-  { role: "EMPLOYEE", label: "Employee", name: "Priya Nair", email: "employee@acmetech.in", desc: "10,000 pts wallet, peer kudos & marketplace" },
+  { role: "EMPLOYEE", label: "Employee", name: "Kamyabali Momin", email: "employee@acmetech.in", desc: "10,000 pts wallet, peer kudos & marketplace" },
   { role: "FINANCE", label: "Finance", name: "Siddharth Mehta", email: "finance@acmetech.in", desc: "Ledger, GST invoices, recon & FY payroll export" },
   { role: "AUDITOR", label: "Auditor", name: "Kavita Deshmukh", email: "auditor@acmetech.in", desc: "Read-only audit logs, approvals & ledger" },
 ];
