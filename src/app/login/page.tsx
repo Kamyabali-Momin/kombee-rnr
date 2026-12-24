@@ -236,42 +236,41 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right Demo Role Selector with Deep Navy & Brand Gradient Ambient */}
+      {/* Right Demo Role Selector with Uploaded Gradient Banner Background */}
       <div
-        className="lg:w-[460px] bg-[#041B3D] border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col justify-center text-white"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 86% 12%, rgba(62, 214, 255, 0.24) 0%, transparent 44%), radial-gradient(circle at 12% 86%, rgba(245, 127, 77, 0.20) 0%, transparent 42%), radial-gradient(circle at 90% 90%, rgba(253, 184, 0, 0.16) 0%, transparent 38%)",
-        }}
+        className="lg:w-[460px] bg-[#041B3D] bg-cover bg-center border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col justify-center text-white relative overflow-hidden"
+        style={{ backgroundImage: "url('/images/login-bg.jpg')" }}
       >
-        <LoginHeroIllustration />
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#3ED6FF] mb-1">
-          Interactive Demo Access
-        </div>
-        <h2 className="text-[18px] font-semibold text-white">Explore all 6 roles</h2>
-        <p className="mt-0.5 text-[12px] text-white/75 mb-4">
-          Password: <code className="px-1.5 py-0.5 rounded bg-white/15 text-[#FDB800] text-[11px]">Password@123</code>
-        </p>
+        <div className="relative z-10">
+          <LoginHeroIllustration />
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-white/90 drop-shadow-xs mb-1">
+            Interactive Demo Access
+          </div>
+          <h2 className="text-[18px] font-semibold text-white drop-shadow-xs">Explore all 6 roles</h2>
+          <p className="mt-0.5 text-[12px] text-white/90 mb-4 drop-shadow-xs">
+            Password: <code className="px-1.5 py-0.5 rounded bg-[#041B3D]/35 text-white text-[11px]">Password@123</code>
+          </p>
 
-        <div className="space-y-2.5">
-          {DEMO_ACCOUNTS.map((acc) => (
-            <button
-              key={acc.role}
-              type="button"
-              disabled={loading}
-              onClick={() => handleDemoRole(acc.email)}
-              className="w-full text-left px-4 py-3 rounded-[12px] bg-white hover:bg-[#F0F8FC] text-[#041B3D] shadow-sm transition-all flex items-center justify-between gap-3 cursor-pointer group"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-[13px] font-semibold text-[#041B3D]">{acc.label}</span>
-                  <span className="text-[12px] text-[#475569]">• {acc.name}</span>
+          <div className="space-y-2.5">
+            {DEMO_ACCOUNTS.map((acc) => (
+              <button
+                key={acc.role}
+                type="button"
+                disabled={loading}
+                onClick={() => handleDemoRole(acc.email)}
+                className="w-full text-left px-4 py-3 rounded-[12px] bg-white/95 hover:bg-white text-[#041B3D] shadow-sm transition-all flex items-center justify-between gap-3 cursor-pointer group"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13px] font-semibold text-[#041B3D]">{acc.label}</span>
+                    <span className="text-[12px] text-[#475569]">• {acc.name}</span>
+                  </div>
+                  <div className="text-[12px] text-[#64748B] truncate mt-0.5">{acc.desc}</div>
                 </div>
-                <div className="text-[12px] text-[#64748B] truncate mt-0.5">{acc.desc}</div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-[#F57F4D] group-hover:translate-x-0.5 transition-transform shrink-0" />
-            </button>
-          ))}
+                <ArrowRight className="w-4 h-4 text-[#F57F4D] group-hover:translate-x-0.5 transition-transform shrink-0" />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

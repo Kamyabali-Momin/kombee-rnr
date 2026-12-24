@@ -8,9 +8,9 @@ import { formatInr, formatPoints } from "@/lib/format";
 export function LoginHeroIllustration() {
   return (
     <div
-      className="relative w-full rounded-[16px] overflow-hidden p-5 text-white mb-6 border border-white/25 backdrop-blur-md"
+      className="relative w-full rounded-[16px] overflow-hidden p-5 text-white mb-6 border border-white/30 backdrop-blur-md shadow-sm"
       style={{
-        background: "linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%)",
+        background: "linear-gradient(135deg, rgba(4, 27, 61, 0.40) 0%, rgba(4, 27, 61, 0.24) 100%)",
       }}
     >
       <svg
