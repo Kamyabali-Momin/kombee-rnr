@@ -27,41 +27,34 @@ const THEME_CONFIG: Record<
   {
     badge: string;
     imageSrc: string;
-    accentColor: string;
     dark?: boolean;
   }
 > = {
   THANK_YOU: {
     badge: "Thank You & Appreciation",
     imageSrc: "/images/recognitions/appreciation.jpg",
-    accentColor: "#F48050",
   },
   TEAMWORK: {
     badge: "Great Teamwork",
     imageSrc: "/images/recognitions/teamwork.jpg",
-    accentColor: "#40D2F5",
   },
   INNOVATION: {
     badge: "Innovation & Bias for Action",
     imageSrc: "/images/recognitions/trophy.jpg",
-    accentColor: "#40D2F5",
     dark: true,
   },
   BEST_PERFORMER: {
     badge: "Best Performer",
     imageSrc: "/images/recognitions/trophy.jpg",
-    accentColor: "#FFBC00",
     dark: true,
   },
   BIRTHDAY: {
     badge: "Happy Birthday",
     imageSrc: "/images/recognitions/birthday.png",
-    accentColor: "#F48050",
   },
   ANNIVERSARY: {
     badge: "Work Anniversary Milestone",
     imageSrc: "/images/recognitions/trophy.jpg",
-    accentColor: "#FFBC00",
     dark: true,
   },
 };
@@ -98,8 +91,8 @@ export function RecognitionArtworkCard({
         className="absolute inset-0 pointer-events-none"
         style={{
           background: isDarkSurface
-            ? "linear-gradient(90deg, rgba(22, 6, 40, 0.78) 0%, rgba(22, 6, 40, 0.45) 48%, rgba(22, 6, 40, 0) 75%)"
-            : "linear-gradient(90deg, rgba(247, 240, 253, 0.88) 0%, rgba(247, 240, 253, 0.55) 48%, rgba(247, 240, 253, 0) 75%)",
+            ? "linear-gradient(90deg, rgba(4, 27, 61, 0.86) 0%, rgba(4, 27, 61, 0.56) 48%, rgba(4, 27, 61, 0) 78%)"
+            : "linear-gradient(90deg, rgba(245, 245, 247, 0.92) 0%, rgba(245, 245, 247, 0.62) 48%, rgba(245, 245, 247, 0) 78%)",
         }}
       />
 
@@ -107,18 +100,18 @@ export function RecognitionArtworkCard({
       <div className="relative z-10 space-y-2 max-w-[68%]">
         <div className="flex flex-wrap items-center gap-2.5">
           <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold ${
               isDarkSurface
-                ? "bg-white/15 text-white border-white/20 backdrop-blur-xs"
-                : "bg-white/95 text-[#0F172A] border-[#E8E8EF] shadow-xs"
+                ? "bg-[#40D2F5]/20 text-[#40D2F5] border border-[#40D2F5]/30 backdrop-blur-xs"
+                : "bg-white text-[#041B3D] shadow-xs border border-[#E2E8F0]"
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" style={{ color: cfg.accentColor }} />
+            <Sparkles className={`w-3.5 h-3.5 ${isDarkSurface ? "text-[#FFBC00]" : "text-[#F48050]"}`} />
             {awardTitle || valueName || cfg.badge}
           </span>
           <span
             className={`text-[12px] font-medium ${
-              isDarkSurface ? "text-white/80" : "text-[#475467]"
+              isDarkSurface ? "text-white/80" : "text-[#475569]"
             }`}
           >
             {dateLabel}
@@ -127,7 +120,7 @@ export function RecognitionArtworkCard({
 
         <div
           className={`text-[20px] leading-[26px] font-semibold tracking-[-0.015em] truncate ${
-            isDarkSurface ? "text-white" : "text-[#0F172A]"
+            isDarkSurface ? "text-white" : "text-[#041B3D]"
           }`}
         >
           {recipientName}
@@ -135,7 +128,7 @@ export function RecognitionArtworkCard({
 
         <div
           className={`text-[13px] flex flex-wrap items-center gap-2 ${
-            isDarkSurface ? "text-white/85" : "text-[#334155]"
+            isDarkSurface ? "text-white/85" : "text-[#475569]"
           }`}
         >
           <span>Kombee R&amp;R Verified Recognition</span>
@@ -143,8 +136,8 @@ export function RecognitionArtworkCard({
             <span
               className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold tabular-nums ${
                 isDarkSurface
-                  ? "bg-[#7E00E2] text-white border border-white/20"
-                  : "bg-white text-[#7E00E2] border border-[#E8E8EF] shadow-xs"
+                  ? "bg-[#FFBC00] text-[#041B3D]"
+                  : "bg-[#041B3D] text-[#FFBC00] shadow-xs"
               }`}
             >
               +{points} pts

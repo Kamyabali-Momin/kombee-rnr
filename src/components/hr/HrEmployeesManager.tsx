@@ -244,7 +244,7 @@ export function HrEmployeesManager() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, employee ID, or work email..."
-              className="w-full h-10 pl-10 pr-3.5 text-[14px] border border-[#D0D5DD] rounded-[8px] focus:outline-none focus:border-[#5B4FE9]"
+              className="w-full h-10 pl-10 pr-3.5 text-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[8px] focus:outline-none focus:border-[var(--brand-primary)]"
             />
           </div>
           <div className="w-full sm:w-44">
@@ -453,7 +453,7 @@ export function HrEmployeesManager() {
                   key={lbl}
                   className={`px-2 py-1 rounded ${
                     step === idx + 1
-                      ? "bg-[#5B4FE9] text-white"
+                      ? "bg-[#041B3D] text-white"
                       : step > idx + 1
                       ? "bg-[#ECFDF3] text-[#067647]"
                       : "bg-[#F2F4F7]"
@@ -484,7 +484,7 @@ export function HrEmployeesManager() {
                 rows={6}
                 value={csvText}
                 onChange={(e) => setCsvText(e.target.value)}
-                className="w-full p-3 font-mono text-[12px] border border-[#D0D5DD] rounded-[8px] focus:outline-none focus:border-[#5B4FE9]"
+                className="w-full p-3 font-mono text-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[8px] focus:outline-none focus:border-[var(--brand-primary)]"
               />
               <div className="flex justify-end gap-3">
                 <Button variant="outline" onClick={() => setImportOpen(false)}>
@@ -600,7 +600,7 @@ export function HrEmployeesManager() {
 
           {step === 6 && validationResult && (
             <div className="space-y-4">
-              <div className="p-4 rounded-[10px] bg-[#F0EEFF] border border-[#D9D6FE] text-[14px] text-[#101828]">
+              <div className="p-4 rounded-[10px] bg-[#E4F7FD] border border-[#B5ECFA] text-[14px] text-[#041B3D]">
                 Ready to create <strong>{validationResult.validCount}</strong> active employee accounts.
                 {validationResult.errorCount > 0 && (
                   <span> ({validationResult.errorCount} invalid rows will be skipped.)</span>

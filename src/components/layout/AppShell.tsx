@@ -140,7 +140,7 @@ export function AppShell({
           {/* 1. Brand Logo */}
           <div className="h-16 px-4 flex items-center border-b border-[var(--divider)] shrink-0">
             <Link href="/" className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-[10px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-semibold text-[14px] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-[10px] bg-[#40D2F5] text-[#041B3D] font-bold text-[14px] flex items-center justify-center shrink-0 shadow-xs">
                 K
               </div>
               <span className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] truncate">
@@ -169,7 +169,7 @@ export function AppShell({
                         className={cn(
                           "flex items-center gap-3 min-h-[42px] px-2.5 py-1.5 rounded-[10px] text-[14px] leading-[20px] font-medium transition-colors duration-150",
                           active
-                            ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)]"
+                            ? "bg-[var(--bg-active-nav)] text-[var(--text-primary)]"
                             : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                         )}
                       >
@@ -177,7 +177,7 @@ export function AppShell({
                           className={cn(
                             "w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0 transition-colors",
                             active
-                              ? "bg-[var(--bg-surface)] border-[var(--brand-primary)]/30 text-[var(--brand-primary)]"
+                              ? "bg-[var(--bg-surface)] border-[var(--brand-primary)]/50 text-[var(--brand-primary-text)]"
                               : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]"
                           )}
                         >
@@ -211,7 +211,7 @@ export function AppShell({
               href={user.tenantId ? "/employee/profile" : "/platform"}
               className="flex items-center gap-2.5 min-w-0 flex-1"
             >
-              <div className="w-8 h-8 rounded-full bg-[var(--bg-active-nav)] text-[var(--brand-primary)] text-[12px] font-semibold flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[var(--bg-active-nav)] text-[var(--brand-primary-text)] text-[12px] font-semibold flex items-center justify-center shrink-0">
                 {user.avatarInitials || user.name.slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -291,7 +291,7 @@ export function AppShell({
                             className={cn(
                               "flex items-center gap-2.5 h-10 px-2 rounded-[10px] text-[14px] font-medium",
                               active
-                                ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)]"
+                                ? "bg-[var(--bg-active-nav)] text-[var(--text-primary)]"
                                 : "text-[var(--text-secondary)]"
                             )}
                           >
@@ -299,7 +299,7 @@ export function AppShell({
                               className={cn(
                                 "w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0",
                                 active
-                                  ? "bg-[var(--bg-surface)] border-[var(--brand-primary)]/30 text-[var(--brand-primary)]"
+                                  ? "bg-[var(--bg-surface)] border-[var(--brand-primary)]/50 text-[var(--brand-primary-text)]"
                                   : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]"
                               )}
                             >
@@ -339,7 +339,7 @@ export function AppShell({
               <Home className="w-5 h-5 mb-0.5" />
               <span>Home</span>
             </Link>
-            <Link href="/employee/recognise" className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[11px] font-medium text-[var(--brand-primary)]">
+            <Link href="/employee/recognise" className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[11px] font-medium text-[var(--brand-primary-text)]">
               <Sparkles className="w-5 h-5 mb-0.5" />
               <span>Recognise</span>
             </Link>

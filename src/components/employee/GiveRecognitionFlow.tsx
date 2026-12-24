@@ -125,7 +125,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     onClick={() => setTemplateTheme(t.key)}
                     className={`h-10 px-3 rounded-[10px] text-[12px] font-medium border cursor-pointer transition-colors ${
                       templateTheme === t.key
-                        ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)] border-[var(--brand-primary)]"
+                        ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
                         : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]"
                     }`}
                   >
@@ -189,7 +189,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     onClick={() => setPoints(amt)}
                     className={`h-[42px] rounded-[10px] text-[13px] font-medium border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                       points === amt
-                        ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)] border-[var(--brand-primary)]"
+                        ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[var(--brand-primary)]"
                         : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]"
                     }`}
                   >
@@ -212,7 +212,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Live Recognition Card Preview
               </span>
-              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)]">
+              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-secondary)] text-[var(--brand-primary-text)]">
                 Public Feed
               </span>
             </div>
@@ -261,7 +261,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               </div>
               <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)]">
                 <div className="text-[11px] text-[var(--text-muted)]">Reward</div>
-                <div className="text-[12px] font-semibold text-[var(--brand-primary)] mt-0.5 tabular-nums">
+                <div className="text-[12px] font-semibold text-[var(--brand-primary-text)] mt-0.5 tabular-nums">
                   {points > 0 ? `+${points} pts` : "0 pts"}
                 </div>
               </div>

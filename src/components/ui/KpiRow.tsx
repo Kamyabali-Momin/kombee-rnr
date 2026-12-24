@@ -42,7 +42,7 @@ export function SegmentedDots({
           style={
             idx < filled
               ? {
-                  background: "linear-gradient(90deg, #7E00E2 0%, #40D2F5 100%)",
+                  background: "linear-gradient(90deg, #40D2F5 0%, #0EA5E9 100%)",
                 }
               : undefined
           }
@@ -64,7 +64,7 @@ export function KpiRow({
       aria-label="Key Performance Indicators"
       className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-4"
     >
-      {/* Card 01 — Primary Metric with Lavender-to-White Gradient & Soft Purple Ambient */}
+      {/* Card 01 — Primary Metric with Sky Blue Ambient Highlight */}
       <div className="col-span-2 md:col-span-3 xl:col-span-1 surface-card-primary p-5 min-h-[144px] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
@@ -75,7 +75,7 @@ export function KpiRow({
               className={cn(
                 "text-[12px] font-medium px-2.5 py-0.5 rounded-full",
                 primary.indicatorPositive !== false
-                  ? "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)]"
+                  ? "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary-text)]"
                   : "bg-[var(--warning-bg)] text-[var(--warning-text)]"
               )}
             >
@@ -103,21 +103,14 @@ export function KpiRow({
       </div>
 
       {/* Cards 02–05 — Secondary Metrics */}
-      {secondary.map((item, idx) => {
-        const accentDots = ["#40D2F5", "#F48050", "#FFBC00", "#7E00E2"];
-        const dotColor = accentDots[idx % accentDots.length];
-        return (
+      {secondary.map((item, idx) => (
         <div
           key={idx}
           className="surface-card p-5 min-h-[144px] flex flex-col justify-between"
         >
           <div className="flex items-center justify-between gap-1.5">
-            <span className="inline-flex items-center gap-2 text-[14px] leading-[20px] font-medium text-[var(--text-secondary)] truncate">
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: dotColor }}
-              />
-              <span className="truncate">{item.label}</span>
+            <span className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)] truncate">
+              {item.label}
             </span>
             <span title={item.tooltip || item.label} className="text-[var(--text-muted)] shrink-0">
               <Info className="w-3.5 h-3.5" />
@@ -145,8 +138,7 @@ export function KpiRow({
             </div>
           </div>
         </div>
-        );
-      })}
+      ))}
     </section>
   );
 }
