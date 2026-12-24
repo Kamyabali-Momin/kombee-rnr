@@ -174,7 +174,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                   onClick={() => setValueFilter(valueFilter === v.id ? "" : v.id)}
                   className={`px-2.5 py-1 rounded-full text-[12px] font-medium border cursor-pointer transition-colors ${
                     valueFilter === v.id
-                      ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
+                      ? "[background:var(--brand-gradient)] text-[#041B3D] font-semibold border-transparent"
                       : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                   }`}
                 >

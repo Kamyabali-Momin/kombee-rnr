@@ -238,7 +238,7 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
                   </div>
                   {r.points > 0 ? (
                     <span
-                      className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-white tabular-nums shrink-0"
+                      className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-[#041B3D] tabular-nums shrink-0"
                       style={{ background: "var(--brand-gradient)" }}
                     >
                       +{formatPoints(r.points)}

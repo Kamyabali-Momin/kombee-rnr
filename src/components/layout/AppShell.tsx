@@ -102,6 +102,53 @@ const CONTEXTUAL_ACTION: Record<RoleKey, { label: string; href: string }> = {
   AUDITOR: { label: "View Audit Logs", href: "/auditor/logs" },
 };
 
+const MOBILE_BOTTOM_NAV: Record<
+  RoleKey,
+  { label: string; href?: string; icon: string; isMore?: boolean }[]
+> = {
+  PLATFORM_SUPER_ADMIN: [
+    { label: "Home", href: "/platform", icon: "LayoutDashboard" },
+    { label: "Organisations", href: "/platform/organisations", icon: "Building2" },
+    { label: "Billing", href: "/platform/billing", icon: "Receipt" },
+    { label: "More", icon: "Menu", isMore: true },
+  ],
+  HR_ADMIN: [
+    { label: "Home", href: "/hr", icon: "LayoutDashboard" },
+    { label: "Employees", href: "/hr/employees", icon: "Users" },
+    { label: "Budgets", href: "/hr/budgets", icon: "Wallet" },
+    { label: "Reports", href: "/hr/reports", icon: "BarChart3" },
+    { label: "More", icon: "Menu", isMore: true },
+  ],
+  MANAGER: [
+    { label: "Home", href: "/manager", icon: "LayoutDashboard" },
+    { label: "Team", href: "/manager/team", icon: "Users" },
+    { label: "Recognise", href: "/employee/recognise", icon: "Sparkles" },
+    { label: "Approvals", href: "/manager/approvals", icon: "CheckSquare" },
+    { label: "More", icon: "Menu", isMore: true },
+  ],
+  EMPLOYEE: [
+    { label: "Home", href: "/employee", icon: "Home" },
+    { label: "Feed", href: "/employee/feed", icon: "Sparkles" },
+    { label: "Recognise", href: "/employee/recognise", icon: "HeartHandshake" },
+    { label: "Wallet", href: "/employee/wallet", icon: "Wallet" },
+    { label: "Rewards", href: "/employee/marketplace", icon: "ShoppingBag" },
+  ],
+  FINANCE: [
+    { label: "Home", href: "/finance", icon: "LayoutDashboard" },
+    { label: "Ledger", href: "/finance/ledger", icon: "BookOpen" },
+    { label: "Budgets", href: "/finance/budgets", icon: "PieChart" },
+    { label: "Reports", href: "/finance/reports", icon: "FileSpreadsheet" },
+    { label: "More", icon: "Menu", isMore: true },
+  ],
+  AUDITOR: [
+    { label: "Home", href: "/auditor", icon: "LayoutDashboard" },
+    { label: "Logs", href: "/auditor/logs", icon: "FileSearch" },
+    { label: "History", href: "/auditor/recognitions", icon: "Sparkles" },
+    { label: "Reports", href: "/auditor/reports", icon: "FileSpreadsheet" },
+    { label: "More", icon: "Menu", isMore: true },
+  ],
+};
+
 export function AppShell({
   user,
   children,
@@ -154,7 +201,7 @@ export function AppShell({
           {/* 1. Brand Logo */}
           <div className="h-16 px-4 flex items-center border-b border-[var(--divider)] shrink-0">
             <Link href="/" className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-[10px] [background:var(--brand-gradient)] text-white font-bold text-[14px] flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-8 h-8 rounded-[10px] [background:var(--brand-gradient)] text-[#041B3D] font-bold text-[14px] flex items-center justify-center shrink-0 shadow-xs">
                 K
               </div>
               <span className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] truncate">
@@ -211,7 +258,7 @@ export function AppShell({
             <div className="px-4 pt-2 pb-3 shrink-0">
               <Link
                 href={quickAction.href}
-                className="w-full h-[42px] px-4 rounded-[10px] [background:var(--brand-gradient)] text-white hover:[background:var(--brand-gradient-hover)] text-[14px] font-semibold flex items-center justify-center gap-2 transition-all shadow-xs hover:shadow-sm"
+                className="w-full h-[42px] px-4 rounded-[10px] [background:var(--brand-gradient)] text-[#041B3D] hover:[background:var(--brand-gradient-hover)] text-[14px] font-semibold flex items-center justify-center gap-2 transition-all shadow-xs hover:shadow-sm"
               >
                 <Plus className="w-4 h-4" />
                 <span>{quickAction.label}</span>
@@ -343,37 +390,42 @@ export function AppShell({
           </main>
         </div>
 
-        {/* Mobile Bottom Navigation */}
-        {user.tenantId && (
-          <nav
-            className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-[var(--bg-sidebar)] border-t border-[var(--border-subtle)] flex items-center justify-around px-2 z-30"
-            aria-label="Mobile navigation"
-          >
-            <Link href="/employee" className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[11px] font-medium text-[var(--text-secondary)]">
-              <Home className="w-5 h-5 mb-0.5" />
-              <span>Home</span>
-            </Link>
-            <Link href="/employee/recognise" className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[11px] font-medium text-[#F57F4D]">
-              <Sparkles className="w-5 h-5 mb-0.5" />
-              <span>Recognise</span>
-            </Link>
-            <Link href="/employee/wallet" className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[11px] font-medium text-[var(--text-secondary)]">
-              <Wallet className="w-5 h-5 mb-0.5" />
-              <span>Wallet</span>
-            </Link>
-            <Link href="/employee/marketplace" className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[11px] font-medium text-[var(--text-secondary)]">
-              <ShoppingBag className="w-5 h-5 mb-0.5" />
-              <span>Rewards</span>
-            </Link>
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] text-[11px] font-medium text-[var(--text-secondary)]"
-            >
-              <Menu className="w-5 h-5 mb-0.5" />
-              <span>More</span>
-            </button>
-          </nav>
-        )}
+        {/* Role-Wise Mobile Bottom Navigation */}
+        <nav
+          className="lg:hidden fixed bottom-0 inset-x-0 min-h-16 pb-[env(safe-area-inset-bottom)] bg-[var(--bg-sidebar)] border-t border-[var(--border-subtle)] flex items-center justify-around px-1 z-30"
+          aria-label="Mobile navigation"
+        >
+          {(MOBILE_BOTTOM_NAV[user.activeRole] || MOBILE_BOTTOM_NAV.EMPLOYEE).map((item) => {
+            const Icon = ICON_MAP[item.icon] || Menu;
+            const active = item.href ? pathname === item.href : false;
+            if (item.isMore) {
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-1 text-[11px] font-medium text-[var(--text-secondary)]"
+                >
+                  <Menu className="w-5 h-5 mb-0.5" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            }
+            return (
+              <Link
+                key={item.href}
+                href={item.href!}
+                className={cn(
+                  "flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-1 text-[11px] font-medium transition-colors",
+                  active ? "text-[#F57F4D] font-semibold" : "text-[var(--text-secondary)]"
+                )}
+              >
+                <Icon className="w-5 h-5 mb-0.5" />
+                <span className="truncate max-w-[64px]">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
       <ConfirmDialog
         open={logoutConfirmOpen}

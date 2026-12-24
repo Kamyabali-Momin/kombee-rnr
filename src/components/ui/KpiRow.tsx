@@ -62,10 +62,10 @@ export function KpiRow({
   return (
     <section
       aria-label="Key Performance Indicators"
-      className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-4"
+      className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-4"
     >
-      {/* Card 01 — Primary Metric with Lavender-to-White Gradient & Soft Purple Ambient */}
-      <div className="col-span-2 md:col-span-3 xl:col-span-1 surface-card-primary p-5 min-h-[144px] flex flex-col justify-between">
+      {/* Card 01 — Primary Metric */}
+      <div className="col-span-1 min-[420px]:col-span-2 md:col-span-3 xl:col-span-1 surface-card-primary p-5 min-h-[144px] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
             {primary.label}

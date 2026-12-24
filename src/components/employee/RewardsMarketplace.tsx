@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Heart, AlertCircle, RotateCcw, Sparkles } from "lucide-react";
+import { Search, Heart, AlertCircle, RotateCcw, Sparkles, SlidersHorizontal } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -76,6 +76,7 @@ export function RewardsMarketplace({
     voucherPin?: string | null;
     failureReason?: string | null;
   } | null>(null);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   const rate = user.tenant?.pointToInrRate || 1;
   const [walletPts, setWalletPts] = useState(user.walletAvailablePts);
@@ -247,10 +248,26 @@ export function RewardsMarketplace({
         </div>
       )}
 
+      {!wishlistOnly && (
+        <div className="lg:hidden flex items-center justify-between gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            icon={<SlidersHorizontal className="w-4 h-4" />}
+            onClick={() => setMobileFilterOpen(true)}
+          >
+            Filters &amp; Categories
+          </Button>
+          <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
+            {items.length} {items.length === 1 ? "reward" : "rewards"}
+          </span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left-Rail Faceted Filters */}
+        {/* Left-Rail Faceted Filters (Desktop) */}
         {!wishlistOnly && (
-          <Card padding="sm" className="lg:col-span-3 space-y-5">
+          <Card padding="sm" className="hidden lg:block lg:col-span-3 space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">Filters</h2>
               <button
@@ -447,7 +464,7 @@ export function RewardsMarketplace({
                     onClick={() => setDenomInr(d)}
                     className={`px-3.5 h-9 rounded-[10px] text-[13px] font-medium border cursor-pointer transition-colors ${
                       denomInr === d
-                        ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
+                        ? "[background:var(--brand-gradient)] text-[#041B3D] font-semibold border-transparent"
                         : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]"
                     }`}
                   >
@@ -550,6 +567,100 @@ export function RewardsMarketplace({
             </div>
           </div>
         )}
+      </Drawer>
+
+      {/* Mobile Filter Drawer */}
+      <Drawer
+        open={mobileFilterOpen}
+        onClose={() => setMobileFilterOpen(false)}
+        title="Filter Rewards"
+        description="Narrow rewards by balance, stock, category, and points."
+      >
+        <div className="space-y-5">
+          <div className="space-y-2.5">
+            <label className="flex items-center gap-2.5 text-[14px] text-[var(--text-primary)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={withinBalance}
+                onChange={(e) => setWithinBalance(e.target.checked)}
+                className="accent-[var(--brand-primary)] w-4 h-4"
+              />
+              <span>Within My Wallet Balance</span>
+            </label>
+            <label className="flex items-center gap-2.5 text-[14px] text-[var(--text-primary)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={inStockOnly}
+                onChange={(e) => setInStockOnly(e.target.checked)}
+                className="accent-[var(--brand-primary)] w-4 h-4"
+              />
+              <span>In-Stock Only</span>
+            </label>
+          </div>
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+              Category
+            </div>
+            <div className="space-y-1">
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c.key}
+                  onClick={() => setCategory(c.key)}
+                  className={`w-full text-left px-3 py-2 rounded-[8px] text-[14px] cursor-pointer ${
+                    category === c.key
+                      ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] font-semibold"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+                  }`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+              Points Range
+            </div>
+            <div className="space-y-1">
+              {[
+                { key: "ALL", label: "Any Points" },
+                { key: "UNDER_500", label: "Under 500 pts" },
+                { key: "500_2000", label: "500 – 2,000 pts" },
+                { key: "2000_PLUS", label: "2,000+ pts" },
+              ].map((p) => (
+                <button
+                  key={p.key}
+                  onClick={() => setPointsRange(p.key)}
+                  className={`w-full text-left px-3 py-2 rounded-[8px] text-[14px] cursor-pointer ${
+                    pointsRange === p.key
+                      ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] font-semibold"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex gap-2.5 pt-2">
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => {
+                setCategory("");
+                setPointsRange("ALL");
+                setWithinBalance(false);
+                setInStockOnly(false);
+                setSearch("");
+              }}
+            >
+              Reset
+            </Button>
+            <Button className="flex-1" onClick={() => setMobileFilterOpen(false)}>
+              Apply ({items.length})
+            </Button>
+          </div>
+        </div>
       </Drawer>
     </div>
   );
