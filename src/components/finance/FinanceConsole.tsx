@@ -5,8 +5,10 @@ import { Download, CheckCircle2, Receipt } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
 
@@ -22,6 +24,8 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
     users: { id: string; employeeCode: string; name: string; payrollId: string | null; walletAvailablePts: number; lifetimeEarnedPts: number }[];
   } | null>(null);
   const [topupAmt, setTopupAmt] = useState("50000");
+  const [reconcileTarget, setReconcileTarget] = useState<{ id: string; orderNumber: string; denominationInr: number } | null>(null);
+  const [reconciling, setReconciling] = useState(false);
 
   async function loadAll() {
     setLoading(true);
@@ -37,15 +41,22 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
     loadAll();
   }, []);
 
-  async function reconcileOrder(orderId: string) {
-    const res = await fetch("/api/finance", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "reconcile_order", orderId }),
-    });
-    if (res.ok) {
-      toast("Order marked reconciled");
-      loadAll();
+  async function reconcileOrder() {
+    if (!reconcileTarget) return;
+    setReconciling(true);
+    try {
+      const res = await fetch("/api/finance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reconcile_order", orderId: reconcileTarget.id }),
+      });
+      if (res.ok) {
+        toast("Order marked reconciled");
+        setReconcileTarget(null);
+        loadAll();
+      }
+    } finally {
+      setReconciling(false);
     }
   }
 
@@ -263,7 +274,12 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                 {data.orders.map((o) => (
                   <tr key={o.id} className="h-16">
                     <td className="px-5 font-mono text-[13px]">{o.orderNumber}</td>
-                    <td className="px-5">{o.user.name}</td>
+                    <td className="px-5">
+                      <div className="flex items-center gap-2.5">
+                        <Avatar name={o.user.name} size="sm" />
+                        <span>{o.user.name}</span>
+                      </div>
+                    </td>
                     <td className="px-5">{o.rewardItem.brand}</td>
                     <td className="px-5 text-right tabular-nums font-medium">{formatInr(o.denominationInr)}</td>
                     <td className="px-5"><Badge variant={o.status === "DELIVERED" ? "success" : "error"}>{o.status}</Badge></td>
@@ -273,7 +289,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                           <CheckCircle2 className="w-3.5 h-3.5" /> Reconciled
                         </span>
                       ) : o.status === "DELIVERED" ? (
-                        <Button size="sm" variant="outline" onClick={() => reconcileOrder(o.id)}>Reconcile</Button>
+                        <Button size="sm" variant="outline" onClick={() => setReconcileTarget(o)}>Reconcile</Button>
                       ) : (
                         <span className="text-[12px] text-[var(--text-muted)]">—</span>
                       )}
@@ -317,7 +333,12 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                       }`}
                     >
                       <td className="px-5 py-3 text-[var(--text-muted)]">{formatDate(t.createdAt)}</td>
-                      <td className="px-5 py-3 font-medium">{t.user.name}</td>
+                      <td className="px-5 py-3 font-medium">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar name={t.user.name} size="sm" />
+                          <span>{t.user.name}</span>
+                        </div>
+                      </td>
                       <td className="px-5 py-3"><Badge variant="neutral">{t.type}</Badge></td>
                       <td className="px-5 py-3 text-[var(--text-secondary)]">{t.reason}</td>
                       <td
@@ -336,6 +357,17 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
           </div>
         </section>
       )}
+
+      <ConfirmDialog
+        open={!!reconcileTarget}
+        onClose={() => setReconcileTarget(null)}
+        onConfirm={reconcileOrder}
+        loading={reconciling}
+        title={`Reconcile ${reconcileTarget?.orderNumber}?`}
+        description={`Confirm settlement reconciliation for ${formatInr(reconcileTarget?.denominationInr || 0)}. This will be recorded in the audit log.`}
+        confirmLabel="Mark Reconciled"
+        variant="primary"
+      />
     </div>
   );
 }

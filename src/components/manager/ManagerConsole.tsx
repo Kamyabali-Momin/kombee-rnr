@@ -4,9 +4,11 @@ import React, { useEffect, useState } from "react";
 import { Award, CheckCircle2, XCircle, Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Modal } from "@/components/ui/Modal";
+import { Drawer } from "@/components/ui/Drawer";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Select } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
 import { useToast } from "@/components/ui/Toast";
@@ -48,6 +50,7 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
   const [nomForm, setNomForm] = useState({ awardId: "", nomineeId: "", reason: "" });
   const [submitting, setSubmitting] = useState(false);
   const [rejectTarget, setRejectTarget] = useState<NominationRow | null>(null);
+  const [approveTarget, setApproveTarget] = useState<NominationRow | null>(null);
   const [rejectReason, setRejectReason] = useState("");
 
   async function loadAll() {
@@ -124,6 +127,7 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
         decision === "APPROVE" ? "success" : "info"
       );
       setRejectTarget(null);
+      setApproveTarget(null);
       setRejectReason("");
       loadAll();
     } finally {
@@ -297,9 +301,14 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
                         }`}
                       >
                         <td className="px-5 py-3">
-                          <div className="font-medium text-[var(--text-primary)]">{n.nominee.name}</div>
-                          <div className="text-[12px] text-[var(--text-muted)]">
-                            {n.award.name} • by {n.nominator.name}
+                          <div className="flex items-center gap-3">
+                            <Avatar name={n.nominee.name} size="md" />
+                            <div className="min-w-0">
+                              <div className="font-medium text-[var(--text-primary)]">{n.nominee.name}</div>
+                              <div className="text-[12px] text-[var(--text-muted)]">
+                                {n.award.name} • by {n.nominator.name}
+                              </div>
+                            </div>
                           </div>
                         </td>
                         <td className="px-5 py-3 max-w-xs">
@@ -325,7 +334,7 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
                                 size="sm"
                                 variant="outline"
                                 icon={<CheckCircle2 className="w-3.5 h-3.5 text-[var(--positive-text)]" />}
-                                onClick={() => handleDecision(n.id, "APPROVE")}
+                                onClick={() => setApproveTarget(n)}
                               >
                                 Approve
                               </Button>
@@ -360,9 +369,12 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
           <div className="divide-y divide-[var(--divider)]">
             {team.map((m) => (
               <div key={m.id} className="px-5 py-3.5 flex items-center justify-between">
-                <div>
-                  <div className="font-medium text-[14px]">{m.name}</div>
-                  <div className="text-[12px] text-[var(--text-muted)]">{m.designation} • {m.email}</div>
+                <div className="flex items-center gap-3">
+                  <Avatar name={m.name} size="md" />
+                  <div>
+                    <div className="font-medium text-[14px]">{m.name}</div>
+                    <div className="text-[12px] text-[var(--text-muted)]">{m.designation} • {m.email}</div>
+                  </div>
                 </div>
                 <Badge variant="success">Active</Badge>
               </div>
@@ -371,7 +383,7 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
         </div>
       )}
 
-      <Modal
+      <Drawer
         open={nomOpen}
         onClose={() => setNomOpen(false)}
         title="Nominate Employee for Award"
@@ -421,9 +433,9 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
             <Button type="submit" loading={submitting}>Submit Nomination</Button>
           </div>
         </form>
-      </Modal>
+      </Drawer>
 
-      <Modal
+      <Drawer
         open={!!rejectTarget}
         onClose={() => setRejectTarget(null)}
         title="Reject Nomination"
@@ -449,7 +461,20 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
             <Button type="submit" variant="danger" loading={submitting}>Confirm Rejection</Button>
           </div>
         </form>
-      </Modal>
+      </Drawer>
+
+      <ConfirmDialog
+        open={!!approveTarget}
+        onClose={() => setApproveTarget(null)}
+        onConfirm={() => {
+          if (approveTarget) return handleDecision(approveTarget.id, "APPROVE");
+        }}
+        loading={submitting}
+        title={`Approve ${approveTarget?.award.name}?`}
+        description={`This will debit ${formatInr(approveTarget?.costInr || 0)} from the budget and credit ${formatPoints(approveTarget?.points || 0)} to ${approveTarget?.nominee.name}'s wallet.`}
+        confirmLabel="Confirm Approval"
+        variant="primary"
+      />
     </div>
   );
 }

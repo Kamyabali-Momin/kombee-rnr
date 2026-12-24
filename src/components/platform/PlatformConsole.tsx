@@ -5,9 +5,11 @@ import Link from "next/link";
 import { Plus, Gift, ShieldCheck, CheckCircle2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Modal } from "@/components/ui/Modal";
+import { Drawer } from "@/components/ui/Drawer";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input, Select } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
 import { useToast } from "@/components/ui/Toast";
@@ -71,6 +73,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
   const [newSeats, setNewSeats] = useState("250");
   const [newStatus, setNewStatus] = useState("TRIAL");
   const [submitting, setSubmitting] = useState(false);
+  const [statusConfirm, setStatusConfirm] = useState<{ tenant: TenantRow; nextStatus: string } | null>(null);
 
   async function loadData() {
     setLoading(true);
@@ -121,15 +124,26 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
     }
   }
 
-  async function handleStatusChange(tenantId: string, status: string) {
-    const res = await fetch("/api/platform", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "update_tenant_status", tenantId, status }),
-    });
-    if (res.ok) {
-      toast(`Organisation status updated to ${status}`);
-      loadData();
+  async function handleStatusChange() {
+    if (!statusConfirm) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/platform", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_tenant_status",
+          tenantId: statusConfirm.tenant.id,
+          status: statusConfirm.nextStatus,
+        }),
+      });
+      if (res.ok) {
+        toast(`Organisation status updated to ${statusConfirm.nextStatus}`);
+        setStatusConfirm(null);
+        loadData();
+      }
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -308,7 +322,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => handleStatusChange(t.id, "ACTIVE")}
+                              onClick={() => setStatusConfirm({ tenant: t, nextStatus: "ACTIVE" })}
                             >
                               Activate
                             </Button>
@@ -316,7 +330,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                             <Button
                               size="sm"
                               variant="ghost"
-                              onClick={() => handleStatusChange(t.id, "SUSPENDED")}
+                              onClick={() => setStatusConfirm({ tenant: t, nextStatus: "SUSPENDED" })}
                             >
                               Suspend
                             </Button>
@@ -401,7 +415,12 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                   <tr key={log.id} className="h-14 hover:bg-[var(--bg-hover)]">
                     <td className="px-5 py-3 text-[var(--text-muted)]">{formatDate(log.createdAt)}</td>
                     <td className="px-5 py-3 font-medium">{log.tenant?.name || "Platform"}</td>
-                    <td className="px-5 py-3">{log.actor.name}</td>
+                    <td className="px-5 py-3">
+                      <div className="flex items-center gap-2.5">
+                        <Avatar name={log.actor.name} size="sm" />
+                        <span>{log.actor.name}</span>
+                      </div>
+                    </td>
                     <td className="px-5 py-3">
                       <Badge variant="neutral">{log.module}</Badge>{" "}
                       <span className="ml-1 font-medium">{log.action}</span>
@@ -415,7 +434,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
         </div>
       )}
 
-      <Modal
+      <Drawer
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         title="Create Subscribing Organisation"
@@ -453,7 +472,26 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
             <Button type="submit" loading={submitting}>Provision Tenant</Button>
           </div>
         </form>
-      </Modal>
+      </Drawer>
+
+      <ConfirmDialog
+        open={!!statusConfirm}
+        onClose={() => setStatusConfirm(null)}
+        onConfirm={handleStatusChange}
+        loading={submitting}
+        title={
+          statusConfirm?.nextStatus === "ACTIVE"
+            ? `Activate ${statusConfirm?.tenant.name}?`
+            : `Suspend ${statusConfirm?.tenant.name}?`
+        }
+        description={
+          statusConfirm?.nextStatus === "ACTIVE"
+            ? "Activating this organisation will enable full production access for all assigned seats."
+            : "Suspending this organisation will temporarily block tenant users from signing in."
+        }
+        confirmLabel={statusConfirm?.nextStatus === "ACTIVE" ? "Activate" : "Suspend"}
+        variant={statusConfirm?.nextStatus === "ACTIVE" ? "primary" : "danger"}
+      />
     </div>
   );
 }

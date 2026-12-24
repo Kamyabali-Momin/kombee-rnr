@@ -6,7 +6,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Modal } from "@/components/ui/Modal";
+import { Drawer } from "@/components/ui/Drawer";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input, Select } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { formatInr } from "@/lib/format";
@@ -43,6 +44,7 @@ export function HrBudgetsManager() {
   });
   const [topupTarget, setTopupTarget] = useState<BudgetRow | null>(null);
   const [topupAmount, setTopupAmount] = useState("25000");
+  const [freezeTarget, setFreezeTarget] = useState<BudgetRow | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function loadAll() {
@@ -113,19 +115,26 @@ export function HrBudgetsManager() {
     }
   }
 
-  async function handleToggleFreeze(b: BudgetRow) {
-    const res = await fetch("/api/budgets", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "toggle_freeze",
-        budgetId: b.id,
-        reason: b.isFrozen ? "" : "Frozen for quarterly review",
-      }),
-    });
-    if (res.ok) {
-      toast(b.isFrozen ? `${b.name} unfrozen` : `${b.name} frozen`, "info");
-      loadAll();
+  async function handleToggleFreeze() {
+    if (!freezeTarget) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/budgets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "toggle_freeze",
+          budgetId: freezeTarget.id,
+          reason: freezeTarget.isFrozen ? "" : "Frozen for quarterly review",
+        }),
+      });
+      if (res.ok) {
+        toast(freezeTarget.isFrozen ? `${freezeTarget.name} unfrozen` : `${freezeTarget.name} frozen`, "info");
+        setFreezeTarget(null);
+        loadAll();
+      }
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -198,7 +207,7 @@ export function HrBudgetsManager() {
                       size="sm"
                       variant="ghost"
                       icon={b.isFrozen ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-                      onClick={() => handleToggleFreeze(b)}
+                      onClick={() => setFreezeTarget(b)}
                     >
                       {b.isFrozen ? "Unfreeze" : "Freeze"}
                     </Button>
@@ -254,8 +263,8 @@ export function HrBudgetsManager() {
         )}
       </div>
 
-      {/* Allocate Modal */}
-      <Modal
+      {/* Allocate Off-Canvas Drawer */}
+      <Drawer
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         title="Allocate Recognition Budget"
@@ -314,10 +323,10 @@ export function HrBudgetsManager() {
             <Button type="submit" loading={submitting}>Allocate</Button>
           </div>
         </form>
-      </Modal>
+      </Drawer>
 
-      {/* Top-Up Modal */}
-      <Modal
+      {/* Top-Up Off-Canvas Drawer */}
+      <Drawer
         open={!!topupTarget}
         onClose={() => setTopupTarget(null)}
         title={`Top Up: ${topupTarget?.name}`}
@@ -336,7 +345,22 @@ export function HrBudgetsManager() {
             <Button type="submit" loading={submitting}>Confirm Top-Up</Button>
           </div>
         </form>
-      </Modal>
+      </Drawer>
+
+      <ConfirmDialog
+        open={!!freezeTarget}
+        onClose={() => setFreezeTarget(null)}
+        onConfirm={handleToggleFreeze}
+        loading={submitting}
+        title={freezeTarget?.isFrozen ? `Unfreeze ${freezeTarget?.name}?` : `Freeze ${freezeTarget?.name}?`}
+        description={
+          freezeTarget?.isFrozen
+            ? "Unfreezing this budget will allow managers to submit and approve awards again."
+            : "Freezing this budget will immediately pause all new nominations and pending approvals."
+        }
+        confirmLabel={freezeTarget?.isFrozen ? "Unfreeze Budget" : "Freeze Budget"}
+        variant={freezeTarget?.isFrozen ? "primary" : "danger"}
+      />
     </div>
   );
 }

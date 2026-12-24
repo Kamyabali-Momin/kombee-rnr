@@ -2,20 +2,15 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Search,
-  Heart,
-  ShoppingBag,
-  CheckCircle2,
-  AlertCircle,
-  RotateCcw,
-} from "lucide-react";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Search, Heart, AlertCircle, RotateCcw, Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Modal } from "@/components/ui/Modal";
+import { Drawer } from "@/components/ui/Drawer";
 import { Select } from "@/components/ui/Input";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { GiftCardArtwork } from "@/components/graphics/GiftCardArtwork";
+import { EmptyStateGraphic, SuccessCelebrationGraphic } from "@/components/graphics/BrandVisuals";
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
 import { formatInr, formatPoints } from "@/lib/format";
@@ -70,7 +65,6 @@ export function RewardsMarketplace({
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sort, setSort] = useState("popular");
 
-  // Checkout Modal
   const [selected, setSelected] = useState<RewardItem | null>(null);
   const [denomInr, setDenomInr] = useState<number>(500);
   const [channel, setChannel] = useState("IN_APP_EMAIL");
@@ -193,35 +187,63 @@ export function RewardsMarketplace({
         subtitle={`Available Balance: ${formatPoints(walletPts)} (${formatInr(walletPts * rate)})`}
         action={
           <div className="flex items-center gap-2">
-            <div className="relative w-48 sm:w-64">
+            <div className="relative w-44 sm:w-64">
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search Swiggy, Amazon..."
-                className="w-full h-9 pl-9 pr-3 text-[13px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[9px] focus:outline-none"
+                className="w-full h-[42px] pl-9 pr-3 text-[13px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] focus:outline-none focus:border-[var(--brand-primary)]"
               />
             </div>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              className="h-9 px-3 text-[13px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[9px]"
-            >
-              <option value="popular">Most Popular</option>
-              <option value="pts_asc">Points: Low to High</option>
-              <option value="pts_desc">Points: High to Low</option>
-            </select>
+            <div className="w-44">
+              <Select
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+                className="h-[42px] text-[13px]"
+              >
+                <option value="popular">Most Popular</option>
+                <option value="pts_asc">Points: Low to High</option>
+                <option value="pts_desc">Points: High to Low</option>
+              </Select>
+            </div>
           </div>
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      {/* Marketplace Banner */}
+      {!wishlistOnly && (
+        <div
+          className="relative overflow-hidden rounded-[16px] p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          style={{
+            background: "linear-gradient(135deg, #30054F 0%, #7E00E2 65%, #CF00FF 100%)",
+          }}
+        >
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/80">
+              <Sparkles className="w-3.5 h-3.5" /> Instant Digital Gift Cards
+            </div>
+            <h2 className="text-[18px] font-semibold">
+              Redeem points across {items.length} curated Indian &amp; global brands
+            </h2>
+            <p className="text-[13px] text-white/80">
+              Rate locked at checkout (1 pt = ₹{rate}) • Instant code &amp; PIN delivery under 60s
+            </p>
+          </div>
+          <div className="px-4 py-2.5 rounded-[12px] bg-white/15 border border-white/25 backdrop-blur-xs shrink-0">
+            <div className="text-[11px] text-white/75">Spendable Balance</div>
+            <div className="text-[20px] font-semibold tabular-nums">{formatPoints(walletPts)}</div>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left-Rail Faceted Filters */}
         {!wishlistOnly && (
-          <Card className="h-fit space-y-5">
+          <Card padding="sm" className="lg:col-span-3 space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-[14px] font-semibold text-[#101828]">Filters</h2>
+              <h2 className="text-[14px] font-semibold text-[var(--text-primary)]">Filters</h2>
               <button
                 onClick={() => {
                   setCategory("");
@@ -230,35 +252,35 @@ export function RewardsMarketplace({
                   setInStockOnly(false);
                   setSearch("");
                 }}
-                className="text-[12px] text-[#5B4FE9] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-[12px] text-[var(--brand-primary)] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" /> Reset all
               </button>
             </div>
 
             <div className="space-y-2">
-              <label className="flex items-center gap-2 text-[13px] text-[#344054] cursor-pointer">
+              <label className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={withinBalance}
                   onChange={(e) => setWithinBalance(e.target.checked)}
-                  className="rounded border-[#D0D5DD] accent-[#5B4FE9]"
+                  className="accent-[var(--brand-primary)]"
                 />
                 <span>Within My Wallet Balance</span>
               </label>
-              <label className="flex items-center gap-2 text-[13px] text-[#344054] cursor-pointer">
+              <label className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={inStockOnly}
                   onChange={(e) => setInStockOnly(e.target.checked)}
-                  className="rounded border-[#D0D5DD] accent-[#5B4FE9]"
+                  className="accent-[var(--brand-primary)]"
                 />
                 <span>In-Stock Only</span>
               </label>
             </div>
 
             <div>
-              <div className="text-[12px] font-semibold uppercase tracking-wider text-[#667085] mb-2">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
                 Category
               </div>
               <div className="space-y-1">
@@ -266,10 +288,10 @@ export function RewardsMarketplace({
                   <button
                     key={c.key}
                     onClick={() => setCategory(c.key)}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-[6px] text-[13px] cursor-pointer ${
+                    className={`w-full text-left px-2.5 py-1.5 rounded-[8px] text-[13px] cursor-pointer transition-colors ${
                       category === c.key
-                        ? "bg-[#F0EEFF] text-[#5B4FE9] font-medium"
-                        : "text-[#475467] hover:bg-[#F2F4F7]"
+                        ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)] font-medium"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
                     {c.label}
@@ -279,7 +301,7 @@ export function RewardsMarketplace({
             </div>
 
             <div>
-              <div className="text-[12px] font-semibold uppercase tracking-wider text-[#667085] mb-2">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
                 Points Range
               </div>
               <div className="space-y-1">
@@ -292,10 +314,10 @@ export function RewardsMarketplace({
                   <button
                     key={p.key}
                     onClick={() => setPointsRange(p.key)}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-[6px] text-[13px] cursor-pointer ${
+                    className={`w-full text-left px-2.5 py-1.5 rounded-[8px] text-[13px] cursor-pointer transition-colors ${
                       pointsRange === p.key
-                        ? "bg-[#F0EEFF] text-[#5B4FE9] font-medium"
-                        : "text-[#475467] hover:bg-[#F2F4F7]"
+                        ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)] font-medium"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
                     {p.label}
@@ -306,52 +328,68 @@ export function RewardsMarketplace({
           </Card>
         )}
 
-        {/* Product Grid */}
-        <div className={wishlistOnly ? "lg:col-span-4" : "lg:col-span-3"}>
+        {/* Gift Card Grid (4 cols xl, 3 cols md, 2 cols sm) */}
+        <div className={wishlistOnly ? "lg:col-span-12" : "lg:col-span-9"}>
           {loading ? (
-            <Card>Loading rewards catalogue...</Card>
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="surface-card h-64 animate-pulse" />
+              ))}
+            </div>
           ) : filtered.length === 0 ? (
-            <Card className="text-center py-12">
-              <ShoppingBag className="w-10 h-10 text-[#667085] mx-auto mb-3" />
-              <div className="text-[16px] font-semibold text-[#101828]">No matching rewards</div>
-              <p className="text-[13px] text-[#667085] mt-1">
-                Try clearing your filters or searching another brand.
-              </p>
-            </Card>
+            <EmptyStateGraphic
+              title="No matching rewards"
+              description="Try clearing your filters or searching for another gift card brand."
+            />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
               {filtered.map((item) => {
                 const minPts = Math.ceil((item.denominations[0] || 250) / rate);
                 const canAfford = walletPts >= minPts;
                 return (
-                  <Card key={item.id} className="flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <Badge variant="neutral">{item.category.replace("_", " ")}</Badge>
+                  <Card
+                    key={item.id}
+                    padding="sm"
+                    className="flex flex-col justify-between gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
+                  >
+                    <div className="space-y-3">
+                      <div className="relative">
+                        <GiftCardArtwork
+                          brand={item.brand}
+                          minDenomInr={item.denominations[0] || 250}
+                          isCharity={item.deliveryFormat === "CHARITY_DONATION"}
+                          hideCornerIcon
+                        />
                         <button
                           onClick={() => toggleWishlist(item.id)}
                           aria-label="Toggle wishlist"
-                          className="p-1.5 rounded-full hover:bg-[#F2F4F7] cursor-pointer"
+                          className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/95 text-[#111723] flex items-center justify-center shadow-xs hover:scale-110 transition-transform cursor-pointer z-20"
                         >
                           <Heart
-                            className={`w-4 h-4 ${
-                              item.wishlisted ? "fill-[#B42318] text-[#B42318]" : "text-[#667085]"
+                            className={`w-3.5 h-3.5 ${
+                              item.wishlisted ? "fill-[#DC2626] text-[#DC2626]" : "text-[#667085]"
                             }`}
                           />
                         </button>
                       </div>
-                      <div className="mt-3 text-[16px] font-semibold text-[#101828]">{item.brand}</div>
-                      <div className="text-[13px] font-medium text-[#344054]">{item.title}</div>
-                      <p className="text-[12px] text-[#667085] mt-2 line-clamp-2">{item.description}</p>
+
+                      <div>
+                        <div className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
+                          {item.title}
+                        </div>
+                        <div className="text-[12px] text-[var(--text-muted)] mt-0.5">
+                          {item.denominations.map((d) => `₹${d}`).join(" • ")}
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-[#E4E7EC] flex items-center justify-between gap-2">
+                    <div className="pt-2.5 border-t border-[var(--divider)] flex items-center justify-between gap-2">
                       <div>
-                        <div className="text-[15px] font-semibold text-[#5B4FE9] tabular-nums">
-                          From {formatPoints(minPts)}
+                        <div className="text-[14px] font-semibold text-[var(--brand-primary)] tabular-nums">
+                          {formatPoints(minPts)}
                         </div>
-                        <div className="text-[11px] text-[#667085]">
-                          {canAfford ? "Instant e-Voucher" : "Insufficient balance"}
+                        <div className="text-[11px] text-[var(--text-muted)]">
+                          {canAfford ? "Eligible" : "Low balance"}
                         </div>
                       </div>
                       <Button
@@ -370,17 +408,26 @@ export function RewardsMarketplace({
         </div>
       </div>
 
-      {/* Checkout Modal */}
-      <Modal
+      {/* Gift Card Detail & Redemption Off-Canvas Drawer */}
+      <Drawer
         open={!!selected}
         onClose={() => setSelected(null)}
-        title={selected ? `Redeem ${selected.brand}` : ""}
+        title={selected ? selected.brand : ""}
         description={selected?.title}
       >
         {selected && !redeemResult && (
-          <div className="space-y-5">
+          <div className="space-y-4">
+            <GiftCardArtwork
+              brand={selected.brand}
+              minDenomInr={denomInr}
+              isCharity={selected.deliveryFormat === "CHARITY_DONATION"}
+              large
+            />
+
+            <p className="text-[13px] text-[var(--text-secondary)]">{selected.description}</p>
+
             <div>
-              <label className="block text-[13px] font-medium text-[#344054] mb-2">
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
                 Select Denomination (INR)
               </label>
               <div className="flex flex-wrap gap-2">
@@ -389,10 +436,10 @@ export function RewardsMarketplace({
                     key={d}
                     type="button"
                     onClick={() => setDenomInr(d)}
-                    className={`px-3.5 h-9 rounded-[8px] text-[13px] font-medium border cursor-pointer ${
+                    className={`px-3.5 h-9 rounded-[10px] text-[13px] font-medium border cursor-pointer transition-colors ${
                       denomInr === d
-                        ? "bg-[#5B4FE9] text-white border-[#5B4FE9]"
-                        : "bg-white text-[#344054] border-[#D0D5DD]"
+                        ? "bg-[var(--btn-primary-bg)] text-white border-transparent"
+                        : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]"
                     }`}
                   >
                     ₹{d}
@@ -411,20 +458,22 @@ export function RewardsMarketplace({
               <option value="BOTH">Both Email &amp; SMS</option>
             </Select>
 
-            <div className="p-4 rounded-[10px] bg-[#F7F8FA] border border-[#E4E7EC] space-y-2 text-[13px]">
+            <div className="p-4 rounded-[12px] bg-[var(--bg-app)] border border-[var(--border-subtle)] space-y-2 text-[13px]">
               <div className="flex justify-between">
-                <span className="text-[#475467]">Locked Conversion Rate</span>
+                <span className="text-[var(--text-secondary)]">Locked Conversion Rate</span>
                 <span className="font-medium">1 pt = ₹{rate}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#475467]">Points Required</span>
-                <span className="font-semibold text-[#101828] tabular-nums">{formatPoints(requiredPts)}</span>
+                <span className="text-[var(--text-secondary)]">Points Required</span>
+                <span className="font-semibold text-[var(--text-primary)] tabular-nums">
+                  {formatPoints(requiredPts)}
+                </span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#E4E7EC]">
-                <span className="text-[#475467]">Balance After Redemption</span>
+              <div className="flex justify-between pt-2 border-t border-[var(--divider)]">
+                <span className="text-[var(--text-secondary)]">Remaining Balance After</span>
                 <span
                   className={`font-semibold tabular-nums ${
-                    balanceAfter < 0 ? "text-[#B42318]" : "text-[#067647]"
+                    balanceAfter < 0 ? "text-[var(--negative-text)]" : "text-[var(--positive-text)]"
                   }`}
                 >
                   {formatPoints(balanceAfter)}
@@ -432,19 +481,21 @@ export function RewardsMarketplace({
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-[12px] text-[#475467] cursor-pointer">
+            <label className="flex items-center gap-2 text-[12px] text-[var(--text-muted)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={simulateFailure}
                 onChange={(e) => setSimulateFailure(e.target.checked)}
-                className="accent-[#5B4FE9]"
+                className="accent-[var(--brand-primary)]"
               />
-              <span>QA Test Mode: Simulate vendor out-of-stock failure (verifies instant point refund)</span>
+              <span>QA Test Mode: Simulate vendor failure (verifies instant point refund)</span>
             </label>
 
-            <p className="text-[11px] text-[#667085]">{selected.terms}</p>
+            <div className="text-[11px] text-[var(--text-muted)]">
+              <strong>Validity:</strong> {selected.validityDays} days • {selected.terms}
+            </div>
 
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-3 pt-1">
               <Button variant="outline" onClick={() => setSelected(null)}>Cancel</Button>
               <Button
                 loading={redeeming}
@@ -458,34 +509,41 @@ export function RewardsMarketplace({
         )}
 
         {redeemResult && (
-          <div className="space-y-4 text-center py-2">
+          <div className="space-y-4 py-2">
             {redeemResult.status === "DELIVERED" ? (
               <>
-                <CheckCircle2 className="w-12 h-12 text-[#067647] mx-auto" />
-                <div className="text-[18px] font-semibold text-[#101828]">Voucher Delivered!</div>
-                <p className="text-[13px] text-[#475467]">Order {redeemResult.orderNumber}</p>
-                <div className="p-4 rounded-[10px] bg-[#F7F8FA] border border-[#E4E7EC] text-left space-y-2">
+                <SuccessCelebrationGraphic
+                  title="Voucher Delivered!"
+                  subtitle={`Order ${redeemResult.orderNumber} • Instant e-Gift Card`}
+                />
+                <div className="p-4 rounded-[12px] bg-[var(--bg-app)] border border-[var(--border-subtle)] space-y-2">
                   <div className="flex justify-between text-[13px]">
-                    <span className="text-[#667085]">Voucher Code</span>
-                    <span className="font-mono font-semibold text-[#101828]">{redeemResult.voucherCode}</span>
+                    <span className="text-[var(--text-muted)]">Voucher Code</span>
+                    <span className="font-mono font-semibold text-[var(--text-primary)]">
+                      {redeemResult.voucherCode}
+                    </span>
                   </div>
                   <div className="flex justify-between text-[13px]">
-                    <span className="text-[#667085]">PIN</span>
-                    <span className="font-mono font-semibold text-[#101828]">{redeemResult.voucherPin}</span>
+                    <span className="text-[var(--text-muted)]">PIN</span>
+                    <span className="font-mono font-semibold text-[var(--text-primary)]">
+                      {redeemResult.voucherPin}
+                    </span>
                   </div>
                 </div>
               </>
             ) : (
-              <>
-                <AlertCircle className="w-12 h-12 text-[#B42318] mx-auto" />
-                <div className="text-[18px] font-semibold text-[#101828]">Vendor Failed — Points Restored</div>
-                <p className="text-[13px] text-[#475467]">{redeemResult.failureReason}</p>
-              </>
+              <div className="text-center space-y-2">
+                <AlertCircle className="w-12 h-12 text-[var(--negative-text)] mx-auto" />
+                <div className="text-[18px] font-semibold">Vendor Failed — Points Restored</div>
+                <p className="text-[13px] text-[var(--text-secondary)]">{redeemResult.failureReason}</p>
+              </div>
             )}
-            <Button onClick={() => setSelected(null)}>Done</Button>
+            <div className="flex justify-center">
+              <Button onClick={() => setSelected(null)}>Done</Button>
+            </div>
           </div>
         )}
-      </Modal>
+      </Drawer>
     </div>
   );
 }

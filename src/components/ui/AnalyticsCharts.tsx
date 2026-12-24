@@ -164,7 +164,7 @@ export function AnalyticsRow({
                               <div
                                 className="w-full h-full rounded-[10px]"
                                 style={{
-                                  background: "var(--brand-primary)",
+                                  background: "linear-gradient(180deg, #CF00FF 0%, #7E00E2 100%)",
                                 }}
                               />
                             ) : (
@@ -204,8 +204,8 @@ export function AnalyticsRow({
                             className={cn(
                               "absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full border-2 transition-all duration-200 z-10",
                               isActive
-                                ? "bg-[var(--bg-surface)] border-[var(--brand-primary)] scale-110"
-                                : "bg-[var(--text-secondary)] border-[var(--bg-surface)]"
+                                ? "bg-white border-[#CF00FF] scale-110"
+                                : "bg-[#7E00E2]/70 border-[var(--bg-surface)]"
                             )}
                           />
                         </div>

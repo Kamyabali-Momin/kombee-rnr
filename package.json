@@ -4,7 +4,8 @@
   "description": "Kombee Employee Rewards & Recognition SaaS Platform",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
+    "postinstall": "prisma generate",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",

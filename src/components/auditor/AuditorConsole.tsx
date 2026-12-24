@@ -5,6 +5,7 @@ import { Search, Download } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
 import { formatDateTime, formatInr } from "@/lib/format";
@@ -174,7 +175,12 @@ export function AuditorConsole({ section = "overview" }: { section?: string }) {
                       }`}
                     >
                       <td className="px-5 py-3 text-[var(--text-muted)] whitespace-nowrap">{formatDateTime(l.createdAt)}</td>
-                      <td className="px-5 py-3 font-medium">{l.actor.name}</td>
+                      <td className="px-5 py-3 font-medium">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar name={l.actor.name} size="sm" />
+                          <span>{l.actor.name}</span>
+                        </div>
+                      </td>
                       <td className="px-5 py-3"><Badge variant="neutral">{l.module}</Badge></td>
                       <td className="px-5 py-3">
                         <span className="font-medium">{l.action}</span>
@@ -214,7 +220,12 @@ export function AuditorConsole({ section = "overview" }: { section?: string }) {
                   ? data.transactions.map((t) => (
                       <tr key={t.id} className="h-14">
                         <td className="px-5 text-[var(--text-muted)]">{formatDateTime(t.createdAt)}</td>
-                        <td className="px-5 font-medium">{t.user.name}</td>
+                        <td className="px-5 font-medium">
+                          <div className="flex items-center gap-2.5">
+                            <Avatar name={t.user.name} size="sm" />
+                            <span>{t.user.name}</span>
+                          </div>
+                        </td>
                         <td className="px-5">{t.reason} ({t.type})</td>
                         <td className="px-5 text-right tabular-nums font-medium">{t.pointsSigned} pts</td>
                       </tr>
@@ -222,7 +233,12 @@ export function AuditorConsole({ section = "overview" }: { section?: string }) {
                   : data.orders.map((o) => (
                       <tr key={o.id} className="h-14">
                         <td className="px-5 text-[var(--text-muted)]">{formatDateTime(o.createdAt)}</td>
-                        <td className="px-5 font-medium">{o.user.name}</td>
+                        <td className="px-5 font-medium">
+                          <div className="flex items-center gap-2.5">
+                            <Avatar name={o.user.name} size="sm" />
+                            <span>{o.user.name}</span>
+                          </div>
+                        </td>
                         <td className="px-5">{o.rewardItem.brand} ({o.orderNumber})</td>
                         <td className="px-5 text-right tabular-nums font-medium">{formatInr(o.denominationInr)}</td>
                       </tr>

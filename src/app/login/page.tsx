@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { LoginHeroIllustration } from "@/components/graphics/BrandVisuals";
 
 const DEMO_ACCOUNTS = [
   { role: "PLATFORM_SUPER_ADMIN", label: "Platform Super Admin", name: "Vikramaditya Rao", email: "superadmin@kombee.io", desc: "Organisations, plans, trials & margins" },
@@ -235,33 +236,37 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right Demo Role Selector */}
-      <div className="lg:w-[440px] bg-[var(--bg-sidebar)] border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] p-6 sm:p-10 flex flex-col justify-center">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--positive-text)] mb-1.5">
+      {/* Right Demo Role Selector with Kombee Purple Banner Background */}
+      <div
+        className="lg:w-[460px] bg-[#30054F] bg-cover bg-center border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col justify-center text-white"
+        style={{ backgroundImage: "url('/images/login-bg.jpg')" }}
+      >
+        <LoginHeroIllustration />
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-white/80 mb-1">
           Interactive Demo Access
         </div>
-        <h2 className="text-[18px] font-semibold text-[var(--text-primary)]">Explore all 6 roles</h2>
-        <p className="mt-1 text-[13px] text-[var(--text-muted)] mb-5">
-          Password: <code className="px-1.5 py-0.5 rounded bg-[var(--bg-hover)] text-[12px]">Password@123</code>
+        <h2 className="text-[18px] font-semibold text-white">Explore all 6 roles</h2>
+        <p className="mt-0.5 text-[12px] text-white/75 mb-4">
+          Password: <code className="px-1.5 py-0.5 rounded bg-white/15 text-white text-[11px]">Password@123</code>
         </p>
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {DEMO_ACCOUNTS.map((acc) => (
             <button
               key={acc.role}
               type="button"
               disabled={loading}
               onClick={() => handleDemoRole(acc.email)}
-              className="w-full text-left p-3.5 rounded-[12px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] transition-colors flex items-center justify-between gap-3 cursor-pointer"
+              className="w-full text-left px-4 py-3 rounded-[12px] bg-white hover:bg-[#F7F0FD] text-[#111723] shadow-sm transition-all flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-[13px] font-semibold text-[var(--text-primary)]">{acc.label}</span>
-                  <span className="text-[12px] text-[var(--text-muted)]">• {acc.name}</span>
+                  <span className="text-[13px] font-semibold text-[#111723]">{acc.label}</span>
+                  <span className="text-[12px] text-[#667085]">• {acc.name}</span>
                 </div>
-                <div className="text-[12px] text-[var(--text-secondary)] truncate mt-0.5">{acc.desc}</div>
+                <div className="text-[12px] text-[#667085] truncate mt-0.5">{acc.desc}</div>
               </div>
-              <ArrowRight className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[#667085] shrink-0" />
             </button>
           ))}
         </div>

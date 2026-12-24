@@ -3,12 +3,24 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles, CheckCircle2, AlertCircle } from "lucide-react";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
+import { Select } from "@/components/ui/Input";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Avatar } from "@/components/ui/Avatar";
+import {
+  ArtworkTheme,
+  RecognitionArtworkCard,
+} from "@/components/graphics/RecognitionArtwork";
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
+
+const TEMPLATE_OPTIONS: { key: ArtworkTheme; label: string }[] = [
+  { key: "THANK_YOU", label: "Thank You" },
+  { key: "TEAMWORK", label: "Great Teamwork" },
+  { key: "INNOVATION", label: "Innovation" },
+  { key: "BEST_PERFORMER", label: "Best Performer" },
+];
 
 export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
   const router = useRouter();
@@ -17,6 +29,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
   const [values, setValues] = useState<{ id: string; name: string; description: string; colorHex: string }[]>([]);
   const [recipientId, setRecipientId] = useState("");
   const [valueId, setValueId] = useState("");
+  const [templateTheme, setTemplateTheme] = useState<ArtworkTheme>("THANK_YOU");
   const [message, setMessage] = useState("");
   const [points, setPoints] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -76,38 +89,55 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
         subtitle="Appreciate a colleague in under 60 seconds — send 0-pt kudos or attach points from your allowance"
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <Card className="lg:col-span-3">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <Card className="lg:col-span-7 flex flex-col justify-between">
           {error && (
-            <div className="mb-4 p-3 rounded-[8px] bg-[#FEF3F2] border border-[#FECDCA] text-[13px] text-[#B42318] flex items-center gap-2">
+            <div className="mb-4 p-3 rounded-[10px] bg-[var(--negative-bg)] text-[13px] text-[var(--negative-text)] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
+            <Select
+              label="1. Who are you recognising?"
+              value={recipientId}
+              onChange={(e) => setRecipientId(e.target.value)}
+              required
+            >
+              <option value="">Select a colleague (self-recognition blocked)...</option>
+              {colleagues.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} — {c.designation || "Employee"} ({c.department?.name || "Team"})
+                </option>
+              ))}
+            </Select>
+
             <div>
-              <label className="block text-[14px] font-medium text-[#344054] mb-1.5">
-                1. Who are you recognising? <span className="text-[#B42318]">*</span>
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
+                2. Choose Artwork Card Template
               </label>
-              <select
-                value={recipientId}
-                onChange={(e) => setRecipientId(e.target.value)}
-                required
-                className="w-full h-11 px-3.5 text-[14px] border border-[#D0D5DD] rounded-[8px] bg-white focus:outline-none focus:border-[#5B4FE9]"
-              >
-                <option value="">Select a colleague (self-recognition blocked)...</option>
-                {colleagues.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} — {c.designation || "Employee"} ({c.department?.name || "Team"})
-                  </option>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {TEMPLATE_OPTIONS.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setTemplateTheme(t.key)}
+                    className={`h-10 px-3 rounded-[10px] text-[12px] font-medium border cursor-pointer transition-colors ${
+                      templateTheme === t.key
+                        ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)] border-[var(--brand-primary)]"
+                        : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
                 ))}
-              </select>
+              </div>
             </div>
 
             <div>
-              <label className="block text-[14px] font-medium text-[#344054] mb-2">
-                2. Tag a Company Value
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
+                3. Tag a Company Value
               </label>
               <div className="flex flex-wrap gap-2">
                 {values.map((v) => (
@@ -115,10 +145,10 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     key={v.id}
                     type="button"
                     onClick={() => setValueId(v.id)}
-                    className={`px-3 py-1.5 rounded-full text-[13px] font-medium border cursor-pointer transition-colors ${
+                    className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium border cursor-pointer transition-colors ${
                       valueId === v.id
-                        ? "bg-[#5B4FE9] text-white border-[#5B4FE9]"
-                        : "bg-white text-[#344054] border-[#D0D5DD] hover:bg-[#F9FAFB]"
+                        ? "bg-[var(--btn-primary-bg)] text-white border-transparent"
+                        : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
                     {v.name}
@@ -128,8 +158,8 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
             </div>
 
             <div>
-              <label className="block text-[14px] font-medium text-[#344054] mb-1.5">
-                3. Write your appreciation message <span className="text-[#B42318]">*</span>
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
+                4. Write your appreciation message <span className="text-[var(--negative-text)]">*</span>
               </label>
               <textarea
                 rows={4}
@@ -137,30 +167,30 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Be specific about what they did and the impact it created..."
-                className="w-full p-3.5 text-[14px] border border-[#D0D5DD] rounded-[8px] focus:outline-none focus:border-[#5B4FE9]"
+                className="w-full p-3.5 text-[14px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] focus:outline-none focus:border-[var(--brand-primary)]"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-[14px] font-medium text-[#344054]">
-                  4. Attach Points (Optional)
+                <label className="text-[13px] font-medium text-[var(--text-secondary)]">
+                  5. Attach Points (Optional)
                 </label>
-                <span className="text-[12px] text-[#667085]">
+                <span className="text-[12px] text-[var(--text-muted)]">
                   Remaining monthly allowance: <strong>{remainingCap} pts</strong>
                 </span>
               </div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[0, 100, 250, 500].map((amt) => (
                   <button
                     key={amt}
                     type="button"
                     disabled={amt > remainingCap}
                     onClick={() => setPoints(amt)}
-                    className={`h-10 rounded-[8px] text-[13px] font-medium border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`h-[42px] rounded-[10px] text-[13px] font-medium border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                       points === amt
-                        ? "bg-[#F0EEFF] text-[#5B4FE9] border-[#5B4FE9]"
-                        : "bg-white text-[#344054] border-[#D0D5DD]"
+                        ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)] border-[var(--brand-primary)]"
+                        : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]"
                     }`}
                   >
                     {amt === 0 ? "0 pts (Kudos)" : `+${amt} pts`}
@@ -175,29 +205,72 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
           </form>
         </Card>
 
-        {/* Live Preview */}
-        <Card className="lg:col-span-2 bg-[#F9FAFB]">
-          <div className="text-[12px] font-semibold uppercase tracking-wider text-[#667085] mb-3">
-            Live Feed Preview
-          </div>
-          <div className="bg-white border border-[#E4E7EC] rounded-[12px] p-4 space-y-3">
+        {/* Live Custom Artwork Preview — Matched Height */}
+        <Card className="lg:col-span-5 h-full flex flex-col justify-between gap-5">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <div className="text-[13px]">
-                <strong>{selectedColleague?.name || "Colleague Name"}</strong>{" "}
-                <span className="text-[#667085]">by</span> <strong>{user.name}</strong>
-              </div>
-              <Badge variant={points > 0 ? "success" : "neutral"}>
-                {points > 0 ? `+${points} pts` : "Appreciation"}
-              </Badge>
+              <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                Live Recognition Card Preview
+              </span>
+              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)]">
+                Public Feed
+              </span>
             </div>
-            <p className="text-[13px] text-[#475467] min-h-[48px]">
-              {message || "Your appreciation message will appear here..."}
+
+            {/* Simulated Social Post Header */}
+            <div className="flex items-center gap-3 pt-1">
+              <Avatar name={user.name} initials={user.avatarInitials} size="md" />
+              <div className="min-w-0">
+                <div className="text-[13px] text-[var(--text-primary)] truncate">
+                  <span className="font-semibold">{user.name}</span>{" "}
+                  <span className="text-[var(--text-secondary)]">recognised</span>{" "}
+                  <span className="font-semibold">{selectedColleague?.name || "Colleague"}</span>
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)]">
+                  {selectedColleague?.department?.name || "Company Feed"} • Just now
+                </div>
+              </div>
+            </div>
+
+            <RecognitionArtworkCard
+              theme={templateTheme}
+              recipientName={selectedColleague?.name || "Colleague Name"}
+              valueName={selectedValue?.name || "Company Value"}
+              points={points}
+              dateLabel="Just now"
+            />
+
+            <p className="text-[14px] leading-[22px] text-[var(--text-primary)] min-h-[72px] p-3.5 rounded-[12px] bg-[var(--bg-app)] border border-[var(--border-subtle)]">
+              {message || "Your appreciation message will appear here as you type..."}
             </p>
-            {selectedValue && <Badge variant="primary">{selectedValue.name}</Badge>}
           </div>
-          <div className="mt-4 flex items-start gap-2 text-[12px] text-[#667085]">
-            <CheckCircle2 className="w-4 h-4 text-[#067647] shrink-0 mt-0.5" />
-            <span>Publishes immediately to the company feed &amp; notifies your colleague.</span>
+
+          <div className="space-y-3 pt-3 border-t border-[var(--divider)]">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)]">
+                <div className="text-[11px] text-[var(--text-muted)]">Template</div>
+                <div className="text-[12px] font-semibold text-[var(--text-primary)] truncate mt-0.5">
+                  {TEMPLATE_OPTIONS.find((t) => t.key === templateTheme)?.label}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)]">
+                <div className="text-[11px] text-[var(--text-muted)]">Value</div>
+                <div className="text-[12px] font-semibold text-[var(--text-primary)] truncate mt-0.5">
+                  {selectedValue?.name || "—"}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)]">
+                <div className="text-[11px] text-[var(--text-muted)]">Reward</div>
+                <div className="text-[12px] font-semibold text-[var(--brand-primary)] mt-0.5 tabular-nums">
+                  {points > 0 ? `+${points} pts` : "0 pts"}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
+              <CheckCircle2 className="w-4 h-4 text-[var(--positive-text)] shrink-0" />
+              <span>Publishes immediately to the company social feed &amp; notifies your colleague.</span>
+            </div>
           </div>
         </Card>
       </div>

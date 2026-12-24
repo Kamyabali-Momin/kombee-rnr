@@ -6,6 +6,7 @@ import { Sparkles, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
 import { SessionUser } from "@/lib/auth";
@@ -202,9 +203,14 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
                     }`}
                   >
                     <td className="px-5 py-3">
-                      <div className="font-medium text-[var(--text-primary)]">{r.recipient.name}</div>
-                      <div className="text-[12px] text-[var(--text-muted)] line-clamp-1 max-w-md">
-                        {r.message}
+                      <div className="flex items-center gap-3">
+                        <Avatar name={r.recipient.name} size="md" />
+                        <div className="min-w-0">
+                          <div className="font-medium text-[var(--text-primary)]">{r.recipient.name}</div>
+                          <div className="text-[12px] text-[var(--text-muted)] line-clamp-1 max-w-md">
+                            {r.message}
+                          </div>
+                        </div>
                       </div>
                     </td>
                     <td className="px-5 py-3 text-[var(--text-secondary)]">

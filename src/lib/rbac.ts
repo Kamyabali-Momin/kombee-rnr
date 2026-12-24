@@ -136,7 +136,6 @@ export const ROLE_NAVIGATION: Record<RoleKey, NavGroup[]> = {
         { label: "Achievements", href: "/employee/achievements", icon: "Trophy" },
         { label: "Celebrations", href: "/employee/celebrations", icon: "Cake" },
         { label: "Notifications", href: "/employee/notifications", icon: "Bell" },
-        { label: "My Profile", href: "/employee/profile", icon: "User" },
         { label: "Preferences", href: "/employee/preferences", icon: "Settings" },
       ],
     },

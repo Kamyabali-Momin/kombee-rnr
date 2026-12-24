@@ -3,11 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { Plus, Upload, Search, UserCheck, UserX, CheckCircle2, AlertCircle, Download } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Input, Select } from "@/components/ui/Input";
-import { Modal } from "@/components/ui/Modal";
+import { Drawer } from "@/components/ui/Drawer";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import { formatPoints } from "@/lib/format";
 
@@ -75,6 +77,7 @@ export function HrEmployeesManager() {
     validRows: ParsedCsvRow[];
   } | null>(null);
   const [importResult, setImportResult] = useState<{ importedCount: number; skippedCount: number } | null>(null);
+  const [statusTarget, setStatusTarget] = useState<EmployeeRow | null>(null);
 
   async function loadAll() {
     setLoading(true);
@@ -118,19 +121,26 @@ export function HrEmployeesManager() {
     }
   }
 
-  async function handleToggleStatus(userId: string) {
-    const res = await fetch("/api/employees", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "toggle_status", userId }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      toast(data.error || "Action failed", "error");
-      return;
+  async function handleToggleStatus() {
+    if (!statusTarget) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/employees", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "toggle_status", userId: statusTarget.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast(data.error || "Action failed", "error");
+        return;
+      }
+      toast(`Employee status updated to ${data.employee.status}`);
+      setStatusTarget(null);
+      loadAll();
+    } finally {
+      setSubmitting(false);
     }
-    toast(`Employee status updated to ${data.employee.status}`);
-    loadAll();
   }
 
   function parseCsvAndMap() {
@@ -237,15 +247,17 @@ export function HrEmployeesManager() {
               className="w-full h-10 pl-10 pr-3.5 text-[14px] border border-[#D0D5DD] rounded-[8px] focus:outline-none focus:border-[#5B4FE9]"
             />
           </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-10 px-3 text-[14px] border border-[#D0D5DD] rounded-[8px] bg-white"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="ACTIVE">Active Only</option>
-            <option value="INACTIVE">Inactive Only</option>
-          </select>
+          <div className="w-full sm:w-44">
+            <Select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="h-10 text-[14px]"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="ACTIVE">Active Only</option>
+              <option value="INACTIVE">Inactive Only</option>
+            </Select>
+          </div>
         </div>
       </Card>
 
@@ -281,9 +293,14 @@ export function HrEmployeesManager() {
                 filtered.map((emp) => (
                   <tr key={emp.id} className="hover:bg-[#F9FAFB]">
                     <td className="py-3.5 px-4">
-                      <div className="font-medium text-[#101828]">{emp.name}</div>
-                      <div className="text-[12px] text-[#667085]">
-                        {emp.employeeCode} • {emp.email}
+                      <div className="flex items-center gap-3">
+                        <Avatar name={emp.name} size="md" />
+                        <div className="min-w-0">
+                          <div className="font-medium text-[var(--text-primary)]">{emp.name}</div>
+                          <div className="text-[12px] text-[var(--text-muted)]">
+                            {emp.employeeCode} • {emp.email}
+                          </div>
+                        </div>
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
@@ -312,7 +329,7 @@ export function HrEmployeesManager() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => handleToggleStatus(emp.id)}
+                        onClick={() => setStatusTarget(emp)}
                         icon={
                           emp.status === "ACTIVE" ? (
                             <UserX className="w-3.5 h-3.5" />
@@ -332,8 +349,8 @@ export function HrEmployeesManager() {
         </div>
       </Card>
 
-      {/* Add Employee Modal */}
-      <Modal
+      {/* Add Employee Off-Canvas Drawer */}
+      <Drawer
         open={addOpen}
         onClose={() => setAddOpen(false)}
         title="Add Employee"
@@ -418,15 +435,15 @@ export function HrEmployeesManager() {
             </Button>
           </div>
         </form>
-      </Modal>
+      </Drawer>
 
-      {/* 7-Step Bulk CSV Import Wizard */}
-      <Modal
+      {/* 7-Step Bulk CSV Import Off-Canvas Drawer */}
+      <Drawer
         open={importOpen}
         onClose={() => setImportOpen(false)}
         title="Bulk Employee CSV Import"
         description={`Step ${step} of 7: Upload → Map → Validate → Resolve → Preview → Confirm → Result`}
-        maxWidth="max-w-2xl"
+        width="max-w-[640px]"
       >
         <div className="space-y-4">
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#667085]">
@@ -610,7 +627,26 @@ export function HrEmployeesManager() {
             </div>
           )}
         </div>
-      </Modal>
+      </Drawer>
+
+      <ConfirmDialog
+        open={!!statusTarget}
+        onClose={() => setStatusTarget(null)}
+        onConfirm={handleToggleStatus}
+        loading={submitting}
+        title={
+          statusTarget?.status === "ACTIVE"
+            ? `Deactivate ${statusTarget?.name}?`
+            : `Activate ${statusTarget?.name}?`
+        }
+        description={
+          statusTarget?.status === "ACTIVE"
+            ? "Deactivating this employee will revoke sign-in access and apply your organisation's exit wallet policy."
+            : "Activating this employee will restore sign-in access and programme eligibility."
+        }
+        confirmLabel={statusTarget?.status === "ACTIVE" ? "Deactivate" : "Activate"}
+        variant={statusTarget?.status === "ACTIVE" ? "danger" : "primary"}
+      />
     </div>
   );
 }

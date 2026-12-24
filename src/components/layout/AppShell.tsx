@@ -40,11 +40,7 @@ import {
   FileCheck2,
   ArrowUpCircle,
   FileSpreadsheet,
-  PanelLeftClose,
-  PanelLeftOpen,
   LogOut,
-  ChevronDown,
-  ChevronRight,
   Menu,
   X,
   Plus,
@@ -56,6 +52,7 @@ import { ROLE_LABELS, ROLE_NAVIGATION, RoleKey } from "@/lib/rbac";
 import { cn } from "@/lib/format";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { SessionProvider } from "./SessionContext";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   LayoutDashboard,
@@ -116,110 +113,87 @@ export function AppShell({
   const pathname = usePathname();
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
-  const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Record<number, boolean>>({ 0: true, 1: true, 2: true });
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const navGroups = ROLE_NAVIGATION[user.activeRole] || ROLE_NAVIGATION.EMPLOYEE;
   const quickAction = CONTEXTUAL_ACTION[user.activeRole];
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setLogoutConfirmOpen(false);
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
   }
 
   return (
     <SessionProvider user={user}>
       <div className="min-h-[100dvh] w-full flex bg-[var(--bg-app)] text-[var(--text-primary)]">
-        {/* Desktop Sidebar (Floating rounded card: 248px expanded / 72px collapsed) */}
-        <aside
-          className={cn(
-            "hidden lg:flex flex-col bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[20px] shadow-[0_1px_4px_rgba(17,18,20,0.05)] sticky top-3 my-3 ml-3 h-[calc(100dvh-24px)] shrink-0 transition-[width] duration-250 ease-out z-30 overflow-hidden",
-            collapsed ? "w-[72px]" : "w-[248px]"
-          )}
-        >
-          {/* 1. Brand Logo & Collapse */}
-          <div className="h-16 px-4 flex items-center justify-between border-b border-[var(--divider)] shrink-0">
+        {/* Desktop Sidebar (Floating rounded card: 248px) */}
+        <aside className="hidden lg:flex flex-col w-[248px] bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[20px] shadow-[0_1px_4px_rgba(17,18,20,0.05)] sticky top-3 my-3 ml-3 h-[calc(100dvh-24px)] shrink-0 z-30 overflow-hidden">
+          {/* 1. Brand Logo */}
+          <div className="h-16 px-4 flex items-center border-b border-[var(--divider)] shrink-0">
             <Link href="/" className="flex items-center gap-3 min-w-0">
-              <div
-                className="w-8 h-8 rounded-[10px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-semibold text-[14px] flex items-center justify-center shrink-0"
-              >
+              <div className="w-8 h-8 rounded-[10px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-semibold text-[14px] flex items-center justify-center shrink-0">
                 K
               </div>
-              {!collapsed && (
-                <span className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] truncate">
-                  Kombee R&amp;R
-                </span>
-              )}
+              <span className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] truncate">
+                Kombee R&amp;R
+              </span>
             </Link>
-            <button
-              type="button"
-              onClick={() => setCollapsed(!collapsed)}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="p-2 rounded-[8px] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--brand-primary)] cursor-pointer shrink-0"
-            >
-              {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
-            </button>
           </div>
 
-          {/* 2. Expandable Navigation */}
+          {/* 2. Static Navigation Groups (No Collapse) */}
           <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main navigation">
-            {navGroups.map((group, idx) => {
-              const isOpen = openGroups[idx] !== false;
-              return (
-                <div key={idx}>
-                  {group.title && !collapsed && (
-                    <button
-                      type="button"
-                      onClick={() => setOpenGroups((p) => ({ ...p, [idx]: !isOpen }))}
-                      className="w-full px-2.5 mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                    >
-                      <span>{group.title}</span>
-                      {isOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-                    </button>
-                  )}
-                  {(isOpen || collapsed) && (
-                    <div className="space-y-1.5">
-                      {group.items.map((item) => {
-                        const Icon = ICON_MAP[item.icon] || LayoutDashboard;
-                        const active = pathname === item.href;
-                        return (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            title={collapsed ? item.label : undefined}
-                            className={cn(
-                              "flex items-center gap-3 min-h-[42px] px-2.5 py-1.5 rounded-[10px] text-[14px] leading-[20px] font-medium transition-colors duration-150",
-                              active
-                                ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)]"
-                                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]",
-                              collapsed && "justify-center px-0"
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                "w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0 transition-colors",
-                                active
-                                  ? "bg-[var(--bg-surface)] border-[var(--brand-primary)]/30 text-[var(--brand-primary)]"
-                                  : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]"
-                              )}
-                            >
-                              <Icon className="w-[15px] h-[15px]" />
-                            </span>
-                            {!collapsed && <span className="truncate">{item.label}</span>}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
+            {navGroups.map((group, idx) => (
+              <div key={idx}>
+                {group.title && (
+                  <div className="px-2.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    {group.title}
+                  </div>
+                )}
+                <div className="space-y-1.5">
+                  {group.items.map((item) => {
+                    const Icon = ICON_MAP[item.icon] || LayoutDashboard;
+                    const active = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={cn(
+                          "flex items-center gap-3 min-h-[42px] px-2.5 py-1.5 rounded-[10px] text-[14px] leading-[20px] font-medium transition-colors duration-150",
+                          active
+                            ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)]"
+                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0 transition-colors",
+                            active
+                              ? "bg-[var(--bg-surface)] border-[var(--brand-primary)]/30 text-[var(--brand-primary)]"
+                              : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]"
+                          )}
+                        >
+                          <Icon className="w-[15px] h-[15px]" />
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </nav>
 
           {/* 3. Bottom-Aligned Primary Action */}
-          {!collapsed && quickAction && (
+          {quickAction && (
             <div className="px-4 pt-2 pb-3 shrink-0">
               <Link
                 href={quickAction.href}
@@ -240,28 +214,24 @@ export function AppShell({
               <div className="w-8 h-8 rounded-full bg-[var(--bg-active-nav)] text-[var(--brand-primary)] text-[12px] font-semibold flex items-center justify-center shrink-0">
                 {user.avatarInitials || user.name.slice(0, 2).toUpperCase()}
               </div>
-              {!collapsed && (
-                <div className="min-w-0">
-                  <div className="text-[13px] font-medium text-[var(--text-primary)] truncate">
-                    {user.name}
-                  </div>
-                  <div className="text-[11px] text-[var(--text-muted)] truncate">
-                    {user.designation || ROLE_LABELS[user.activeRole]}
-                  </div>
+              <div className="min-w-0">
+                <div className="text-[13px] font-medium text-[var(--text-primary)] truncate">
+                  {user.name}
                 </div>
-              )}
+                <div className="text-[11px] text-[var(--text-muted)] truncate">
+                  {user.designation || ROLE_LABELS[user.activeRole]}
+                </div>
+              </div>
             </Link>
-            {!collapsed && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                title="Sign out"
-                aria-label="Sign out"
-                className="p-1.5 rounded-[8px] text-[var(--text-muted)] hover:bg-[var(--negative-bg)] hover:text-[var(--negative-text)] cursor-pointer shrink-0"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setLogoutConfirmOpen(true)}
+              title="Sign out"
+              aria-label="Sign out"
+              className="p-1.5 rounded-[8px] text-[var(--text-muted)] hover:bg-[var(--negative-bg)] hover:text-[var(--negative-text)] cursor-pointer shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </aside>
 
@@ -343,7 +313,7 @@ export function AppShell({
                   ))}
                 </nav>
                 <button
-                  onClick={handleLogout}
+                  onClick={() => setLogoutConfirmOpen(true)}
                   className="h-10 px-3 rounded-[10px] text-[14px] font-medium text-[var(--negative-text)] flex items-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
@@ -391,6 +361,16 @@ export function AppShell({
           </nav>
         )}
       </div>
+      <ConfirmDialog
+        open={logoutConfirmOpen}
+        onClose={() => setLogoutConfirmOpen(false)}
+        onConfirm={handleLogout}
+        loading={loggingOut}
+        title="Sign out of Kombee R&R?"
+        description="You will be signed out of your current workspace session and returned to the login screen."
+        confirmLabel="Sign out"
+        variant="danger"
+      />
     </SessionProvider>
   );
 }

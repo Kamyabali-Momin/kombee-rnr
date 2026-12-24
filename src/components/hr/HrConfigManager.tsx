@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { Plus, Download, Play, Plug, ShieldCheck } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -125,10 +127,10 @@ export function HrConfigManager({ section }: { section: string }) {
     <div className="space-y-6">
       {section === "organisation" && (
         <>
-          <div>
-            <h1 className="text-[24px] font-semibold text-[#101828]">Organisation Structure</h1>
-            <p className="text-[14px] text-[#475467]">Manage departments, office locations, and employee grades.</p>
-          </div>
+          <PageHeader
+            title="Organisation Structure"
+            subtitle="Manage departments, office locations, and employee grades"
+          />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <h2 className="text-[16px] font-semibold mb-4">Departments</h2>
@@ -403,7 +405,12 @@ export function HrConfigManager({ section }: { section: string }) {
               <tbody className="divide-y divide-[#E4E7EC]">
                 {(finData?.users || []).map((u) => (
                   <tr key={u.id}>
-                    <td className="py-3 px-4 font-medium">{u.name} <span className="text-[12px] text-[#667085]">({u.employeeCode})</span></td>
+                    <td className="py-3 px-4 font-medium">
+                      <div className="flex items-center gap-2.5">
+                        <Avatar name={u.name} size="sm" />
+                        <span>{u.name} <span className="text-[12px] text-[#667085]">({u.employeeCode})</span></span>
+                      </div>
+                    </td>
                     <td className="py-3 px-4 text-right tabular-nums">{u.walletAvailablePts} pts</td>
                     <td className="py-3 px-4 text-right tabular-nums">{u.lifetimeEarnedPts} pts</td>
                   </tr>
@@ -498,7 +505,12 @@ export function HrConfigManager({ section }: { section: string }) {
                 {(finData?.auditLogs || []).map((l) => (
                   <tr key={l.id}>
                     <td className="py-3 px-4 text-[#667085]">{formatDateTime(l.createdAt)}</td>
-                    <td className="py-3 px-4 font-medium">{l.actor.name}</td>
+                    <td className="py-3 px-4 font-medium">
+                      <div className="flex items-center gap-2.5">
+                        <Avatar name={l.actor.name} size="sm" />
+                        <span>{l.actor.name}</span>
+                      </div>
+                    </td>
                     <td className="py-3 px-4"><Badge variant="neutral">{l.module}</Badge></td>
                     <td className="py-3 px-4">{l.action}</td>
                     <td className="py-3 px-4 text-[#475467]">{l.targetId || "—"}</td>

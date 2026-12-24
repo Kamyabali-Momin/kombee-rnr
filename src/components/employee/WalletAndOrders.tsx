@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Wallet,
   Eye,
   EyeOff,
   Copy,
@@ -13,10 +12,15 @@ import {
   CheckCheck,
   Cake,
 } from "lucide-react";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, KpiCard } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Avatar } from "@/components/ui/Avatar";
+import { Select } from "@/components/ui/Input";
+import { DigitalWalletCard, EmptyStateGraphic } from "@/components/graphics/BrandVisuals";
+import { GiftCardArtwork } from "@/components/graphics/GiftCardArtwork";
+import { RecognitionArtworkCard } from "@/components/graphics/RecognitionArtwork";
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
 import { formatDate, formatDateTime, formatInr, formatPoints } from "@/lib/format";
@@ -112,6 +116,9 @@ export function WalletAndOrders({
   }
 
   const rate = user.tenant?.pointToInrRate || 1;
+  const totalRedeemedPts = orders
+    .filter((o) => o.status === "DELIVERED")
+    .reduce((s, o) => s + o.pointsDeducted, 0);
 
   if (loading) return <Card>Loading...</Card>;
 
@@ -120,102 +127,130 @@ export function WalletAndOrders({
       {section === "wallet" && (
         <>
           <PageHeader
-            title="My Points Wallet"
+            title="My Digital Wallet"
             subtitle={`Immutable bank-statement ledger • Conversion rate: 1 pt = ₹${rate}`}
             action={
-              <Link href="/employee/marketplace">
-                <Button>Redeem Points</Button>
+              <Link href="/employee/orders">
+                <Button variant="outline">My Vouchers</Button>
               </Link>
             }
           />
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+
+          <DigitalWalletCard
+            points={user.walletAvailablePts}
+            rate={rate}
+            expiringText="9,500 pts expiring within 30 days • Redeem anytime"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <KpiCard
-              label="Available Balance"
-              value={formatPoints(user.walletAvailablePts)}
-              subtext={`≈ ${formatInr(user.walletAvailablePts * rate)}`}
-              icon={<Wallet className="w-5 h-5" />}
+              label="Total Lifetime Earned"
+              value={formatPoints(user.lifetimeEarnedPts)}
+              subtext={formatInr(user.lifetimeEarnedPts * rate)}
+            />
+            <KpiCard
+              label="Total Redeemed"
+              value={formatPoints(totalRedeemedPts)}
+              subtext={`${orders.length} orders`}
             />
             <KpiCard
               label="Reserved (In Checkout)"
               value={formatPoints(user.walletReservedPts)}
-              subtext="Released immediately if vendor fails"
-            />
-            <KpiCard
-              label="Lifetime Earned"
-              value={formatPoints(user.lifetimeEarnedPts)}
-              subtext="Cumulative recognition points"
+              subtext="Released if vendor fails"
             />
           </div>
-          <Card padding="none">
-            <div className="px-6 py-4 border-b border-[#E4E7EC]">
-              <h2 className="text-[16px] font-semibold text-[#101828]">Transaction History</h2>
+
+          <div className="surface-card overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--divider)]">
+              <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">Transaction History</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
-                  <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB] text-[12px] text-[#475467]">
-                    <th className="py-3 px-4">Date</th>
-                    <th className="py-3 px-4">Reference &amp; Reason</th>
-                    <th className="py-3 px-4">Type</th>
-                    <th className="py-3 px-4 text-right">Points</th>
-                    <th className="py-3 px-4 text-right">Balance After</th>
+                  <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
+                    <th className="px-5">Date</th>
+                    <th className="px-5">Reference &amp; Reason</th>
+                    <th className="px-5">Type</th>
+                    <th className="px-5 text-right">Points</th>
+                    <th className="px-5 text-right">Balance After</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E4E7EC]">
+                <tbody className="divide-y divide-[var(--divider)]">
                   {transactions.map((t) => (
-                    <tr key={t.id} className="hover:bg-[#F9FAFB]">
-                      <td className="py-3 px-4 text-[#667085]">{formatDateTime(t.createdAt)}</td>
-                      <td className="py-3 px-4">
-                        <div className="font-medium text-[#101828]">{t.reason}</div>
-                        <div className="text-[12px] text-[#667085]">Ref: {t.referenceId}</div>
+                    <tr key={t.id} className="min-h-[60px] hover:bg-[var(--bg-hover)]">
+                      <td className="px-5 py-3 text-[var(--text-muted)]">{formatDateTime(t.createdAt)}</td>
+                      <td className="px-5 py-3">
+                        <div className="font-medium text-[var(--text-primary)]">{t.reason}</div>
+                        <div className="text-[12px] text-[var(--text-muted)]">Ref: {t.referenceId}</div>
                       </td>
-                      <td className="py-3 px-4"><Badge variant="neutral">{t.type}</Badge></td>
+                      <td className="px-5 py-3"><Badge variant="neutral">{t.type}</Badge></td>
                       <td
-                        className={`py-3 px-4 text-right font-semibold tabular-nums ${
-                          t.pointsSigned >= 0 ? "text-[#067647]" : "text-[#B42318]"
+                        className={`px-5 py-3 text-right font-semibold tabular-nums ${
+                          t.pointsSigned >= 0 ? "text-[var(--positive-text)]" : "text-[var(--negative-text)]"
                         }`}
                       >
                         {t.pointsSigned >= 0 ? `+${t.pointsSigned}` : t.pointsSigned}
                       </td>
-                      <td className="py-3 px-4 text-right tabular-nums font-medium">{t.balanceAfter} pts</td>
+                      <td className="px-5 py-3 text-right tabular-nums font-medium">{t.balanceAfter} pts</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </Card>
+          </div>
         </>
       )}
 
       {section === "orders" && (
         <>
-          <div>
-            <h1 className="text-[24px] font-semibold text-[#101828]">My Orders &amp; Vouchers</h1>
-            <p className="text-[14px] text-[#475467]">View voucher codes, reveal masked PINs, or resend delivery.</p>
-          </div>
+          <PageHeader
+            title="My Orders & Vouchers"
+            subtitle="View voucher codes, reveal masked PINs, or resend delivery"
+            action={
+              <Link href="/employee/marketplace">
+                <Button>Browse Rewards</Button>
+              </Link>
+            }
+          />
           <div className="space-y-4">
             {orders.length === 0 ? (
-              <Card className="text-center py-10 text-[#667085]">No voucher orders yet.</Card>
+              <EmptyStateGraphic
+                title="No voucher orders yet"
+                description="Redeem your reward points for instant gift vouchers across India's top brands."
+                action={
+                  <Link href="/employee/marketplace">
+                    <Button>Browse Marketplace</Button>
+                  </Link>
+                }
+              />
             ) : (
               orders.map((o) => {
                 const showPin = !!revealedPins[o.id];
                 return (
-                  <Card key={o.id}>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[16px] font-semibold text-[#101828]">
-                            {o.rewardItem.brand} — ₹{o.denominationInr}
-                          </span>
-                          <Badge variant={o.status === "DELIVERED" ? "success" : "error"}>{o.status}</Badge>
+                    <Card key={o.id}>
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
+                          <div className="w-full sm:w-48 shrink-0">
+                            <GiftCardArtwork
+                              brand={o.rewardItem.brand}
+                              minDenomInr={o.denominationInr}
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-[16px] font-semibold text-[var(--text-primary)]">
+                                {o.rewardItem.brand} — ₹{o.denominationInr}
+                              </span>
+                              <Badge variant={o.status === "DELIVERED" ? "success" : "error"}>{o.status}</Badge>
+                            </div>
+                            <div className="text-[12px] text-[var(--text-muted)] mt-1">
+                              Order {o.orderNumber} • {formatPoints(o.pointsDeducted)} • {formatDateTime(o.createdAt)}
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-[12px] text-[#667085] mt-1">
-                          Order {o.orderNumber} • {formatPoints(o.pointsDeducted)} • {formatDateTime(o.createdAt)}
-                        </div>
-                      </div>
                       {o.status === "DELIVERED" && o.voucherCode && (
                         <div className="flex flex-wrap items-center gap-2">
-                          <div className="px-3 py-1.5 rounded-[8px] bg-[#F7F8FA] border border-[#E4E7EC] font-mono text-[13px]">
+                          <div className="px-3 py-1.5 rounded-[8px] bg-[var(--bg-app)] border border-[var(--border-subtle)] font-mono text-[13px]">
                             {o.voucherCode}
                           </div>
                           <Button size="sm" variant="outline" icon={<Copy className="w-3.5 h-3.5" />} onClick={() => copyText(o.voucherCode!, "Voucher code")}>
@@ -243,7 +278,7 @@ export function WalletAndOrders({
                       )}
                     </div>
                     {o.failureReason && (
-                      <div className="mt-3 p-3 rounded-[8px] bg-[#FEF3F2] text-[13px] text-[#B42318]">
+                      <div className="mt-3 p-3 rounded-[10px] bg-[var(--negative-bg)] text-[13px] text-[var(--negative-text)]">
                         {o.failureReason}
                       </div>
                     )}
@@ -257,20 +292,24 @@ export function WalletAndOrders({
 
       {section === "achievements" && (
         <>
-          <div>
-            <h1 className="text-[24px] font-semibold text-[#101828]">Achievements, Challenges &amp; Pulse</h1>
-            <p className="text-[14px] text-[#475467]">Badges, level progress, active R2 challenges, and anonymous eNPS check-ins.</p>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <PageHeader
+            title="Achievements, Challenges & Pulse"
+            subtitle="Badges, Bronze–Platinum tier progress, active R2 challenges, and anonymous eNPS check-ins"
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card>
               <h2 className="text-[16px] font-semibold mb-4">Earned Badges</h2>
               <div className="space-y-3">
                 {badges.map((b) => (
-                  <div key={b.id} className="p-3 rounded-[8px] bg-[#F7F8FA] flex items-center gap-3">
-                    <Trophy className="w-5 h-5 text-[#5B4FE9]" />
+                  <div key={b.id} className="p-3 rounded-[10px] bg-[var(--bg-app)] flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-[10px] bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)] flex items-center justify-center shrink-0">
+                      <Trophy className="w-4 h-4" />
+                    </div>
                     <div>
                       <div className="font-medium text-[14px]">{b.badge.name}</div>
-                      <div className="text-[12px] text-[#667085]">{b.badge.description} • {formatDate(b.awardedAt)}</div>
+                      <div className="text-[12px] text-[var(--text-muted)]">
+                        {b.badge.description} • {formatDate(b.awardedAt)}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -280,18 +319,18 @@ export function WalletAndOrders({
               <h2 className="text-[16px] font-semibold mb-4">Active Challenges &amp; Anonymous eNPS</h2>
               <div className="space-y-4">
                 {challenges.map((c) => (
-                  <div key={c.id} className="p-3.5 rounded-[10px] border border-[#E4E7EC]">
+                  <div key={c.id} className="p-3.5 rounded-[12px] border border-[var(--border-subtle)]">
                     <div className="flex justify-between">
                       <span className="font-semibold text-[14px]">{c.title}</span>
                       <Badge variant="success">+{c.rewardPoints} pts</Badge>
                     </div>
-                    <p className="text-[12px] text-[#475467] mt-1">{c.description}</p>
+                    <p className="text-[12px] text-[var(--text-secondary)] mt-1">{c.description}</p>
                   </div>
                 ))}
                 {surveys.map((s) => (
-                  <div key={s.id} className="p-3.5 rounded-[10px] bg-[#F0EEFF]/50 border border-[#D9D6FE] space-y-2">
+                  <div key={s.id} className="p-4 rounded-[12px] bg-[var(--bg-surface-secondary)] space-y-2.5">
                     <div className="font-semibold text-[14px]">{s.title}</div>
-                    <p className="text-[12px] text-[#475467]">{s.question}</p>
+                    <p className="text-[12px] text-[var(--text-secondary)]">{s.question}</p>
                     <div className="flex items-center gap-3">
                       <input
                         type="range"
@@ -299,12 +338,14 @@ export function WalletAndOrders({
                         max={10}
                         value={enpsScore}
                         onChange={(e) => setEnpsScore(Number(e.target.value))}
-                        className="flex-1 accent-[#5B4FE9]"
+                        className="flex-1 accent-[var(--brand-primary)]"
                       />
                       <span className="font-semibold text-[14px] w-8 text-center">{enpsScore}</span>
                       <Button size="sm" onClick={() => submitSurvey(s.id)}>Submit</Button>
                     </div>
-                    <p className="text-[11px] text-[#667085]">Anonymous: individual responses are never shown to managers.</p>
+                    <p className="text-[11px] text-[var(--text-muted)]">
+                      Anonymous: individual responses are never shown to managers.
+                    </p>
                   </div>
                 ))}
               </div>
@@ -314,94 +355,110 @@ export function WalletAndOrders({
       )}
 
       {section === "celebrations" && (
-        <Card>
-          <div className="flex items-center gap-2 mb-4">
-            <Cake className="w-5 h-5 text-[#5B4FE9]" />
-            <h1 className="text-[20px] font-semibold">Upcoming Birthdays &amp; Work Anniversaries</h1>
-          </div>
-          <div className="space-y-3 text-[14px]">
-            <div className="p-3.5 rounded-[8px] bg-[#F7F8FA] flex justify-between">
-              <span><strong>Ananya Sharma</strong> — Birthday</span>
-              <Badge variant="primary">Today</Badge>
-            </div>
-            <div className="p-3.5 rounded-[8px] bg-[#F7F8FA] flex justify-between">
-              <span><strong>Rohan Kulkarni</strong> — 5-Year Work Anniversary</span>
-              <Badge variant="info">Today</Badge>
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {section === "notifications" && (
         <>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Bell className="w-5 h-5 text-[#5B4FE9]" />
-              <h1 className="text-[24px] font-semibold">Notifications Inbox</h1>
+          <PageHeader
+            title="Upcoming Birthdays & Work Anniversaries"
+            subtitle="Automated daily milestone celebrations across Acme Tech India"
+          />
+          <Card>
+            <div className="flex items-center gap-2 mb-4">
+              <Cake className="w-5 h-5 text-[var(--brand-primary)]" />
+              <h2 className="text-[16px] font-semibold">Today&apos;s Milestones</h2>
             </div>
-            <Button variant="outline" size="sm" icon={<CheckCheck className="w-4 h-4" />} onClick={markAllRead}>
-              Mark all read
-            </Button>
-          </div>
-          <Card padding="none">
-            <div className="divide-y divide-[#E4E7EC]">
-              {notifications.map((n) => (
-                <div key={n.id} className={`p-4 ${n.isRead ? "bg-white" : "bg-[#F0EEFF]/40"}`}>
-                  <div className="flex justify-between">
-                    <span className="font-medium text-[14px] text-[#101828]">{n.title}</span>
-                    <span className="text-[12px] text-[#667085]">{formatDateTime(n.createdAt)}</span>
-                  </div>
-                  <p className="text-[13px] text-[#475467] mt-1">{n.body}</p>
-                </div>
-              ))}
+            <div className="space-y-4">
+              <RecognitionArtworkCard
+                theme="BIRTHDAY"
+                recipientName="Ananya Sharma"
+                awardTitle="Happy Birthday!"
+                points={500}
+                dateLabel="Today"
+              />
+              <RecognitionArtworkCard
+                theme="ANNIVERSARY"
+                recipientName="Rohan Kulkarni"
+                awardTitle="5-Year Work Anniversary"
+                points={1000}
+                dateLabel="Today"
+              />
             </div>
           </Card>
         </>
       )}
 
+      {section === "notifications" && (
+        <>
+          <PageHeader
+            title="Notifications Inbox"
+            subtitle="Stay updated on kudos received, approvals, and voucher deliveries"
+            action={
+              <Button variant="outline" size="sm" icon={<CheckCheck className="w-4 h-4" />} onClick={markAllRead}>
+                Mark all read
+              </Button>
+            }
+          />
+          {notifications.length === 0 ? (
+            <EmptyStateGraphic
+              title="All caught up!"
+              description="You have no unread notifications right now."
+            />
+          ) : (
+            <div className="surface-card overflow-hidden">
+              <div className="divide-y divide-[var(--divider)]">
+                {notifications.map((n) => (
+                  <div key={n.id} className={`p-4 ${n.isRead ? "" : "bg-[var(--bg-surface-secondary)]"}`}>
+                    <div className="flex justify-between gap-2">
+                      <span className="font-medium text-[14px] text-[var(--text-primary)]">{n.title}</span>
+                      <span className="text-[12px] text-[var(--text-muted)]">{formatDateTime(n.createdAt)}</span>
+                    </div>
+                    <p className="text-[13px] text-[var(--text-secondary)] mt-1">{n.body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
       {(section === "profile" || section === "preferences") && (
         <>
-          <div>
-            <h1 className="text-[24px] font-semibold text-[#101828]">
-              {section === "profile" ? "My Profile & DPDP Privacy" : "Notification & Language Preferences"}
-            </h1>
-            <p className="text-[14px] text-[#475467]">
-              {user.name} ({user.employeeCode}) • {user.email}
-            </p>
-          </div>
+          <PageHeader
+            title={section === "profile" ? "My Profile & DPDP Privacy" : "Notification & Language Preferences"}
+            subtitle={`${user.name} (${user.employeeCode}) • ${user.email}`}
+          />
           <Card className="max-w-xl">
             <form onSubmit={savePrefs} className="space-y-4">
-              <div className="space-y-2">
-                <label className="flex items-center gap-2 text-[14px]">
-                  <input type="checkbox" checked={prefs.prefEmail} onChange={(e) => setPrefs({ ...prefs, prefEmail: e.target.checked })} className="accent-[#5B4FE9]" />
+              <div className="space-y-2.5">
+                <label className="flex items-center gap-2.5 text-[14px]">
+                  <input type="checkbox" checked={prefs.prefEmail} onChange={(e) => setPrefs({ ...prefs, prefEmail: e.target.checked })} className="accent-[var(--brand-primary)]" />
                   Email notifications
                 </label>
-                <label className="flex items-center gap-2 text-[14px]">
-                  <input type="checkbox" checked={prefs.prefSms} onChange={(e) => setPrefs({ ...prefs, prefSms: e.target.checked })} className="accent-[#5B4FE9]" />
+                <label className="flex items-center gap-2.5 text-[14px]">
+                  <input type="checkbox" checked={prefs.prefSms} onChange={(e) => setPrefs({ ...prefs, prefSms: e.target.checked })} className="accent-[var(--brand-primary)]" />
                   SMS voucher delivery alerts
                 </label>
-                <label className="flex items-center gap-2 text-[14px]">
-                  <input type="checkbox" checked={prefs.prefInApp} onChange={(e) => setPrefs({ ...prefs, prefInApp: e.target.checked })} className="accent-[#5B4FE9]" />
+                <label className="flex items-center gap-2.5 text-[14px]">
+                  <input type="checkbox" checked={prefs.prefInApp} onChange={(e) => setPrefs({ ...prefs, prefInApp: e.target.checked })} className="accent-[var(--brand-primary)]" />
                   In-app inbox alerts
                 </label>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[13px] font-medium mb-1">Quiet Hours Start</label>
-                  <input type="time" value={prefs.quietHoursStart} onChange={(e) => setPrefs({ ...prefs, quietHoursStart: e.target.value })} className="w-full h-10 px-3 border border-[#D0D5DD] rounded-[8px]" />
+                  <input type="time" value={prefs.quietHoursStart} onChange={(e) => setPrefs({ ...prefs, quietHoursStart: e.target.value })} className="w-full h-11 px-3 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px]" />
                 </div>
                 <div>
                   <label className="block text-[13px] font-medium mb-1">Quiet Hours End</label>
-                  <input type="time" value={prefs.quietHoursEnd} onChange={(e) => setPrefs({ ...prefs, quietHoursEnd: e.target.value })} className="w-full h-10 px-3 border border-[#D0D5DD] rounded-[8px]" />
+                  <input type="time" value={prefs.quietHoursEnd} onChange={(e) => setPrefs({ ...prefs, quietHoursEnd: e.target.value })} className="w-full h-11 px-3 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px]" />
                 </div>
               </div>
-              <div>
-                <label className="block text-[13px] font-medium mb-1">Preferred Language (i18n)</label>
-                <select value={prefs.preferredLanguage} onChange={(e) => setPrefs({ ...prefs, preferredLanguage: e.target.value })} className="w-full h-10 px-3 border border-[#D0D5DD] rounded-[8px] bg-white">
-                  <option value="en">English (India)</option>
-                  <option value="hi">हिन्दी (Hindi — R2 Preview)</option>
-                </select>
-              </div>
+              <Select
+                label="Preferred Language (i18n)"
+                value={prefs.preferredLanguage}
+                onChange={(e) => setPrefs({ ...prefs, preferredLanguage: e.target.value })}
+              >
+                <option value="en">English (India)</option>
+                <option value="hi">हिन्दी (Hindi — R2 Preview)</option>
+              </Select>
               <Button type="submit">Save Preferences</Button>
             </form>
           </Card>
