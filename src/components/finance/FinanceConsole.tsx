@@ -226,7 +226,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
       {/* Dedicated Budget Summary View */}
       {section === "budgets" && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4">
             <KpiCard label="Total Allocated" value={formatInr(allocated)} subtext="Company master cap" />
             <KpiCard label="Committed" value={formatInr(committed)} subtext="Pending nominations" />
             <KpiCard label="Debited" value={formatInr(debited)} subtext="Approved & spent" />
@@ -359,15 +359,15 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
             <h2 className="text-[16px] font-semibold">Prepaid Reward Escrow Top-Up</h2>
             <p className="text-[13px] text-[var(--text-muted)]">Current balance: {formatInr(data.tenant?.prepaidEscrowInr || 0)}</p>
           </div>
-          <form onSubmit={topupEscrow} className="flex items-center gap-2">
+          <form onSubmit={topupEscrow} className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-2">
             <input
               type="number"
               min={5000}
               value={topupAmt}
               onChange={(e) => setTopupAmt(e.target.value)}
-              className="h-10 w-36 px-3 text-[14px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] tabular-nums"
+              className="h-10 w-full min-[420px]:w-36 px-3 text-[14px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] tabular-nums"
             />
-            <Button type="submit">Add Funds (Sandbox)</Button>
+            <Button type="submit" className="shrink-0">Add Funds (Sandbox)</Button>
           </form>
         </div>
       )}

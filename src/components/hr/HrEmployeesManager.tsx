@@ -215,7 +215,7 @@ export function HrEmployeesManager() {
         title="Employee Master & Bulk Import"
         subtitle="Manage employee directory, roles, reporting lines, and bulk CSV onboarding"
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               icon={<Upload className="w-4 h-4" />}

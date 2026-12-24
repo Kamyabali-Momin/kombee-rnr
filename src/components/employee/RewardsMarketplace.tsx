@@ -184,8 +184,8 @@ export function RewardsMarketplace({
         title={wishlistOnly ? "My Saved Rewards" : "Rewards Marketplace"}
         subtitle={`Available Balance: ${formatPoints(walletPts)} (${formatInr(walletPts * rate)})`}
         action={
-          <div className="flex items-center gap-2">
-            <div className="relative w-44 sm:w-64">
+          <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-2 w-full sm:w-auto">
+            <div className="relative w-full min-[420px]:w-44 sm:w-64">
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -195,7 +195,7 @@ export function RewardsMarketplace({
                 className="w-full h-[42px] pl-9 pr-3 text-[13px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] focus:outline-none focus:border-[var(--brand-primary)]"
               />
             </div>
-            <div className="w-44">
+            <div className="w-full min-[420px]:w-44">
               <Select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
@@ -357,7 +357,7 @@ export function RewardsMarketplace({
         {/* Gift Card Grid (4 cols xl, 3 cols md, 2 cols sm) */}
         <div className={wishlistOnly ? "lg:col-span-12" : "lg:col-span-9"}>
           {loading ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="surface-card h-64 animate-pulse" />
               ))}
@@ -368,7 +368,7 @@ export function RewardsMarketplace({
               description="Try clearing your filters or searching for another gift card brand."
             />
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
               {filtered.map((item) => {
                 const minPts = Math.ceil((item.denominations[0] || 250) / rate);
                 const canAfford = walletPts >= minPts;

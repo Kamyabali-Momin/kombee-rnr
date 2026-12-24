@@ -306,12 +306,12 @@ export function HrConfigManager({ section }: { section: string }) {
 
       {section === "celebrations" && (
         <>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 className="text-[24px] font-semibold text-[#101828]">Celebrations &amp; Daily Cron</h1>
               <p className="text-[14px] text-[#475467]">Automated 9:00 AM IST birthday and work-anniversary wishes.</p>
             </div>
-            <Button icon={<Play className="w-4 h-4" />} onClick={() => postConfig({ entity: "run_celebrations" }, "Celebration cron executed")}>
+            <Button icon={<Play className="w-4 h-4" />} onClick={() => postConfig({ entity: "run_celebrations" }, "Celebration cron executed")} className="self-start sm:self-auto">
               Trigger Run Now
             </Button>
           </div>
@@ -356,40 +356,54 @@ export function HrConfigManager({ section }: { section: string }) {
             <p className="text-[14px] text-[#475467]">Control reward brands visible to employees. Supplier margins are hidden from tenant roles.</p>
           </div>
           <Card padding="none">
-            <table className="w-full text-left border-collapse text-[14px]">
-              <thead>
-                <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB] text-[12px] text-[#475467]">
-                  <th className="py-3 px-4">Brand</th>
-                  <th className="py-3 px-4">Reward Title</th>
-                  <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Stock</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E4E7EC]">
-                {rewards.map((r) => (
-                  <tr key={r.id}>
-                    <td className="py-3 px-4 font-medium">{r.brand}</td>
-                    <td className="py-3 px-4">{r.title}</td>
-                    <td className="py-3 px-4 text-[#667085]">{r.category}</td>
-                    <td className="py-3 px-4">
-                      <Badge variant={r.inStock ? "success" : "error"}>{r.inStock ? "Enabled" : "Out of Stock"}</Badge>
-                    </td>
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {rewards.map((r) => (
+                <div key={r.id} className="p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[14px] text-[var(--text-primary)] truncate">{r.brand}</div>
+                    <div className="text-[13px] text-[var(--text-secondary)] truncate">{r.title}</div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{r.category}</div>
+                  </div>
+                  <Badge variant={r.inStock ? "success" : "error"}>{r.inStock ? "Enabled" : "Out of Stock"}</Badge>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[14px]">
+                <thead>
+                  <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB] text-[12px] text-[#475467]">
+                    <th className="py-3 px-4">Brand</th>
+                    <th className="py-3 px-4">Reward Title</th>
+                    <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4">Stock</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[#E4E7EC]">
+                  {rewards.map((r) => (
+                    <tr key={r.id}>
+                      <td className="py-3 px-4 font-medium">{r.brand}</td>
+                      <td className="py-3 px-4">{r.title}</td>
+                      <td className="py-3 px-4 text-[#667085]">{r.category}</td>
+                      <td className="py-3 px-4">
+                        <Badge variant={r.inStock ? "success" : "error"}>{r.inStock ? "Enabled" : "Out of Stock"}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Card>
         </>
       )}
 
       {section === "reports" && (
         <>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 className="text-[24px] font-semibold text-[#101828]">Reports &amp; Analytics</h1>
               <p className="text-[14px] text-[#475467]">Participation, wallet balances, and CSV exports.</p>
             </div>
-            <Button icon={<Download className="w-4 h-4" />} onClick={exportParticipationCsv}>
+            <Button icon={<Download className="w-4 h-4" />} onClick={exportParticipationCsv} className="self-start sm:self-auto">
               Export Participation CSV
             </Button>
           </div>
@@ -448,13 +462,13 @@ export function HrConfigManager({ section }: { section: string }) {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {cfg.integrations.map((intg) => (
-              <Card key={intg.id} className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-[8px] [background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] flex items-center justify-center">
+              <Card key={intg.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-[8px] [background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] flex items-center justify-center shrink-0">
                     <Plug className="w-5 h-5" />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-[15px]">{intg.provider.replace("_", " ")}</span>
                       <Badge variant={intg.status === "SANDBOX" ? "warning" : intg.status === "CONNECTED" ? "success" : "neutral"}>
                         {intg.status === "SANDBOX" ? "Sandbox" : intg.status === "DISCONNECTED" ? "Disconnected" : intg.status}
@@ -466,6 +480,7 @@ export function HrConfigManager({ section }: { section: string }) {
                 <Button
                   size="sm"
                   variant={intg.status === "SANDBOX" ? "outline" : "primary"}
+                  className="self-start sm:self-auto shrink-0"
                   onClick={() =>
                     postConfig({ entity: "toggle_integration", provider: intg.provider, category: intg.category }, `${intg.provider} updated`)
                   }
