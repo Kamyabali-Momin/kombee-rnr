@@ -32,7 +32,18 @@ export async function GET() {
     }),
     prisma.user.findUnique({
       where: { id: user.id },
-      select: { walletAvailablePts: true, walletReservedPts: true, lifetimeEarnedPts: true },
+      select: {
+        walletAvailablePts: true,
+        walletReservedPts: true,
+        lifetimeEarnedPts: true,
+        prefEmail: true,
+        prefSms: true,
+        prefPush: true,
+        prefInApp: true,
+        quietHoursStart: true,
+        quietHoursEnd: true,
+        preferredLanguage: true,
+      },
     }),
   ]);
 
@@ -82,6 +93,17 @@ export async function GET() {
     challenges,
     surveys,
     notifications,
+    preferences: freshUser
+      ? {
+          prefEmail: freshUser.prefEmail,
+          prefSms: freshUser.prefSms,
+          prefPush: freshUser.prefPush,
+          prefInApp: freshUser.prefInApp,
+          quietHoursStart: freshUser.quietHoursStart || "21:00",
+          quietHoursEnd: freshUser.quietHoursEnd || "08:00",
+          preferredLanguage: freshUser.preferredLanguage || "en",
+        }
+      : null,
     summary: {
       availableBalance: ledgerBalance,
       lifetimeEarned,

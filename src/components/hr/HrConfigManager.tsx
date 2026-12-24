@@ -394,29 +394,48 @@ export function HrConfigManager({ section }: { section: string }) {
             </Button>
           </div>
           <Card padding="none">
-            <table className="w-full text-left border-collapse text-[14px]">
-              <thead>
-                <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB] text-[12px] text-[#475467]">
-                  <th className="py-3 px-4">Employee</th>
-                  <th className="py-3 px-4 text-right">Available Wallet</th>
-                  <th className="py-3 px-4 text-right">Lifetime Earned</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E4E7EC]">
-                {(finData?.users || []).map((u) => (
-                  <tr key={u.id}>
-                    <td className="py-3 px-4 font-medium">
-                      <div className="flex items-center gap-2.5">
-                        <Avatar name={u.name} size="sm" />
-                        <span>{u.name} <span className="text-[12px] text-[#667085]">({u.employeeCode})</span></span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-right tabular-nums">{u.walletAvailablePts} pts</td>
-                    <td className="py-3 px-4 text-right tabular-nums">{u.lifetimeEarnedPts} pts</td>
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {(finData?.users || []).map((u) => (
+                <div key={u.id} className="p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Avatar name={u.name} size="sm" />
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[14px] text-[var(--text-primary)] truncate">{u.name}</div>
+                      <div className="text-[12px] text-[var(--text-muted)]">{u.employeeCode}</div>
+                    </div>
+                  </div>
+                  <div className="text-right tabular-nums shrink-0">
+                    <div className="text-[13px] font-semibold">{u.walletAvailablePts} pts</div>
+                    <div className="text-[11px] text-[var(--text-muted)]">Earned: {u.lifetimeEarnedPts}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[14px]">
+                <thead>
+                  <tr className="border-b border-[var(--divider)] bg-[var(--bg-table-alt)] text-[12px] text-[var(--text-muted)]">
+                    <th className="py-3 px-4">Employee</th>
+                    <th className="py-3 px-4 text-right">Available Wallet</th>
+                    <th className="py-3 px-4 text-right">Lifetime Earned</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[var(--divider)]">
+                  {(finData?.users || []).map((u) => (
+                    <tr key={u.id}>
+                      <td className="py-3 px-4 font-medium">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar name={u.name} size="sm" />
+                          <span>{u.name} <span className="text-[12px] text-[var(--text-muted)]">({u.employeeCode})</span></span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-right tabular-nums">{u.walletAvailablePts} pts</td>
+                      <td className="py-3 px-4 text-right tabular-nums">{u.lifetimeEarnedPts} pts</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Card>
         </>
       )}
@@ -496,33 +515,47 @@ export function HrConfigManager({ section }: { section: string }) {
             </div>
           </div>
           <Card padding="none">
-            <table className="w-full text-left border-collapse text-[13px]">
-              <thead>
-                <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB] text-[12px] text-[#475467]">
-                  <th className="py-3 px-4">Timestamp</th>
-                  <th className="py-3 px-4">Actor</th>
-                  <th className="py-3 px-4">Module</th>
-                  <th className="py-3 px-4">Action</th>
-                  <th className="py-3 px-4">Target</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E4E7EC]">
-                {(finData?.auditLogs || []).map((l) => (
-                  <tr key={l.id}>
-                    <td className="py-3 px-4 text-[#667085]">{formatDateTime(l.createdAt)}</td>
-                    <td className="py-3 px-4 font-medium">
-                      <div className="flex items-center gap-2.5">
-                        <Avatar name={l.actor.name} size="sm" />
-                        <span>{l.actor.name}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4"><Badge variant="neutral">{l.module}</Badge></td>
-                    <td className="py-3 px-4">{l.action}</td>
-                    <td className="py-3 px-4 text-[#475467]">{l.targetId || "—"}</td>
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {(finData?.auditLogs || []).map((l) => (
+                <div key={l.id} className="p-4 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[13px] text-[var(--text-primary)]">{l.actor.name}</span>
+                    <Badge variant="neutral">{l.module}</Badge>
+                  </div>
+                  <div className="text-[12px] font-medium">{l.action} • {l.targetId || "—"}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">{formatDateTime(l.createdAt)}</div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[13px]">
+                <thead>
+                  <tr className="border-b border-[var(--divider)] bg-[var(--bg-table-alt)] text-[12px] text-[var(--text-muted)]">
+                    <th className="py-3 px-4">Timestamp</th>
+                    <th className="py-3 px-4">Actor</th>
+                    <th className="py-3 px-4">Module</th>
+                    <th className="py-3 px-4">Action</th>
+                    <th className="py-3 px-4">Target</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[var(--divider)]">
+                  {(finData?.auditLogs || []).map((l) => (
+                    <tr key={l.id}>
+                      <td className="py-3 px-4 text-[var(--text-muted)]">{formatDateTime(l.createdAt)}</td>
+                      <td className="py-3 px-4 font-medium">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar name={l.actor.name} size="sm" />
+                          <span>{l.actor.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4"><Badge variant="neutral">{l.module}</Badge></td>
+                      <td className="py-3 px-4">{l.action}</td>
+                      <td className="py-3 px-4 text-[var(--text-secondary)]">{l.targetId || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Card>
         </>
       )}

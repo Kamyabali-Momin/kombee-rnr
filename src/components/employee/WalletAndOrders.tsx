@@ -75,6 +75,7 @@ export function WalletAndOrders({
       ]);
       setTransactions(walRes.transactions || []);
       setWalletSummary(walRes.summary || null);
+      if (walRes.preferences) setPrefs(walRes.preferences);
       setBadges(walRes.badges || []);
       setChallenges(walRes.challenges || []);
       setSurveys(walRes.surveys || []);
