@@ -104,7 +104,7 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
         title={`Home — ${user.name}`}
         subtitle={`${user.designation || "Employee"} • ${level} Tier • 1 pt = ₹${rate}`}
         action={
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link href="/employee/marketplace">
               <Button variant="outline" size="md" icon={<ShoppingBag className="w-4 h-4" />}>
                 Redeem Rewards
