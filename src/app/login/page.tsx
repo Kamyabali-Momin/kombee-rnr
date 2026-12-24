@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, Smartphone, Mail, ArrowRight, Moon, Sun } from "lucide-react";
+import { ShieldCheck, Smartphone, Mail, ArrowRight, Moon, Sun, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
@@ -26,6 +26,7 @@ export default function LoginPage() {
   const [tab, setTab] = useState<"password" | "otp">("password");
   const [email, setEmail] = useState("employee@acmetech.in");
   const [password, setPassword] = useState("Password@123");
+  const [showPassword, setShowPassword] = useState(false);
   const [phone, setPhone] = useState("+91 98450 20003");
   const [otp, setOtp] = useState("123456");
   const [otpSent, setOtpSent] = useState(false);
@@ -170,13 +171,24 @@ export default function LoginPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                   />
-                  <Input
-                    label="Password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
+                  <div className="relative">
+                    <Input
+                      label="Password"
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="pr-10"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-2.5 top-[34px] w-8 h-8 rounded-[8px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </>
               ) : (
                 <>

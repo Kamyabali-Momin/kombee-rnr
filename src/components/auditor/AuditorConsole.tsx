@@ -198,7 +198,23 @@ export function AuditorConsole({ section = "overview" }: { section?: string }) {
           <div className="px-5 py-4 border-b border-[var(--divider)]">
             <h2 className="text-[15px] font-semibold">Read-Only Budget State</h2>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className="md:hidden divide-y divide-[var(--divider)]">
+            {(data.budgets || []).map((b) => (
+              <div key={b.id} className="p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[13px]">{b.name}</span>
+                  <Badge variant="neutral">{b.level}</Badge>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-[12px] tabular-nums">
+                  <div>Alloc: <strong>{formatInr(b.allocatedInr)}</strong></div>
+                  <div>Comm: <strong>{formatInr(b.committedInr)}</strong></div>
+                  <div>Deb: <strong>{formatInr(b.debitedInr)}</strong></div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
                 <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
@@ -261,7 +277,37 @@ export function AuditorConsole({ section = "overview" }: { section?: string }) {
             </div>
           </div>
           <div className="surface-card overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {logs.length === 0 ? (
+                <div className="p-6 text-center text-[var(--text-muted)]">No audit events match the current filter.</div>
+              ) : (
+                logs.map((l) => (
+                  <div key={l.id} className="p-4 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Avatar name={l.actor.name} size="sm" />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[13px] truncate">{l.actor.name}</div>
+                          <div className="text-[11px] text-[var(--text-muted)]">{formatDateTime(l.createdAt)}</div>
+                        </div>
+                      </div>
+                      <Badge variant="neutral">{l.module}</Badge>
+                    </div>
+                    <div className="text-[13px] font-medium">
+                      {l.action.replace(/_/g, " ")}
+                      {l.targetId ? ` • ${l.targetId}` : ""}
+                    </div>
+                    <div className="text-[12px] text-[var(--text-secondary)]">
+                      {formatAuditSnapshot(l.afterJson || l.beforeJson)}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
@@ -319,7 +365,33 @@ export function AuditorConsole({ section = "overview" }: { section?: string }) {
               {section === "ledger" ? "Immutable Point Ledger" : "Redemption History"}
             </h2>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className="md:hidden divide-y divide-[var(--divider)]">
+            {section === "ledger"
+              ? data.transactions.map((t) => (
+                  <div key={t.id} className="p-4 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[13px]">{t.user.name}</span>
+                      <span className="font-semibold text-[13px] tabular-nums">{t.pointsSigned} pts</span>
+                    </div>
+                    <div className="text-[12px] text-[var(--text-secondary)]">{t.reason}</div>
+                    <div className="text-[11px] text-[var(--text-muted)]">{formatDateTime(t.createdAt)}</div>
+                  </div>
+                ))
+              : data.orders.map((o) => (
+                  <div key={o.id} className="p-4 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[13px]">{o.user.name}</span>
+                      <span className="font-semibold text-[13px] tabular-nums">{formatInr(o.denominationInr)}</span>
+                    </div>
+                    <div className="text-[12px] text-[var(--text-secondary)]">
+                      {o.rewardItem.brand} ({o.orderNumber})
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)]">{formatDateTime(o.createdAt)}</div>
+                  </div>
+                ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
                 <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">

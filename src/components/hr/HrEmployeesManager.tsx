@@ -261,12 +261,70 @@ export function HrEmployeesManager() {
         </div>
       </Card>
 
-      {/* Roster Table */}
+      {/* Roster Mobile Cards + Desktop Table */}
       <Card padding="none">
-        <div className="overflow-x-auto">
+        <div className="md:hidden divide-y divide-[var(--divider)]">
+          {loading ? (
+            <div className="p-6 text-center text-[14px] text-[var(--text-muted)]">Loading employees...</div>
+          ) : filtered.length === 0 ? (
+            <div className="p-6 text-center text-[14px] text-[var(--text-muted)]">No employees match your filter.</div>
+          ) : (
+            filtered.map((emp) => (
+              <div key={emp.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar name={emp.name} size="md" />
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[14px] text-[var(--text-primary)] truncate">{emp.name}</div>
+                      <div className="text-[12px] text-[var(--text-muted)] truncate">
+                        {emp.employeeCode} • {emp.email}
+                      </div>
+                    </div>
+                  </div>
+                  <Badge variant={emp.status === "ACTIVE" ? "success" : "error"}>{emp.status}</Badge>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[12px]">
+                  <div>
+                    <span className="text-[var(--text-muted)]">Department: </span>
+                    <span className="font-medium text-[var(--text-primary)]">{emp.department?.name || "—"}</span>
+                  </div>
+                  <div>
+                    <span className="text-[var(--text-muted)]">Wallet: </span>
+                    <span className="font-semibold tabular-nums">{formatPoints(emp.walletAvailablePts)}</span>
+                  </div>
+                  <div>
+                    <span className="text-[var(--text-muted)]">Manager: </span>
+                    <span className="text-[var(--text-secondary)]">{emp.manager?.name || "—"}</span>
+                  </div>
+                  <div>
+                    <span className="text-[var(--text-muted)]">City: </span>
+                    <span className="text-[var(--text-secondary)]">{emp.location?.city || "—"}</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--divider)]">
+                  <div className="flex flex-wrap gap-1">
+                    {emp.roles.split(",").map((r) => (
+                      <Badge key={r} variant="primary">{r}</Badge>
+                    ))}
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setStatusTarget(emp)}
+                    icon={emp.status === "ACTIVE" ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+                  >
+                    {emp.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                  </Button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB] text-[12px] font-medium text-[#475467]">
+              <tr className="border-b border-[var(--divider)] bg-[var(--bg-table-alt)] text-[12px] font-medium text-[var(--text-muted)]">
                 <th className="py-3 px-4">Employee</th>
                 <th className="py-3 px-4">Department &amp; Location</th>
                 <th className="py-3 px-4">Roles</th>
@@ -276,22 +334,22 @@ export function HrEmployeesManager() {
                 <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4E7EC] text-[14px]">
+            <tbody className="divide-y divide-[var(--divider)] text-[14px]">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-[#667085]">
+                  <td colSpan={7} className="py-8 text-center text-[var(--text-muted)]">
                     Loading employees...
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-[#667085]">
+                  <td colSpan={7} className="py-8 text-center text-[var(--text-muted)]">
                     No employees match your filter.
                   </td>
                 </tr>
               ) : (
                 filtered.map((emp) => (
-                  <tr key={emp.id} className="hover:bg-[#F9FAFB]">
+                  <tr key={emp.id} className="hover:bg-[var(--bg-hover)]">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
                         <Avatar name={emp.name} size="md" />
@@ -304,8 +362,8 @@ export function HrEmployeesManager() {
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
-                      <div className="text-[#101828]">{emp.department?.name || "—"}</div>
-                      <div className="text-[12px] text-[#667085]">{emp.location?.city || "—"}</div>
+                      <div className="text-[var(--text-primary)]">{emp.department?.name || "—"}</div>
+                      <div className="text-[12px] text-[var(--text-muted)]">{emp.location?.city || "—"}</div>
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="flex flex-wrap gap-1">

@@ -297,7 +297,70 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
           </div>
 
           <div className="surface-card overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {loading ? (
+                <div className="p-6 text-center text-[var(--text-muted)]">Loading...</div>
+              ) : displayedNominations.length === 0 ? (
+                <div className="p-6 text-center text-[var(--text-muted)]">
+                  {section === "approvals"
+                    ? "No pending nominations requiring your approval."
+                    : "No nominations found."}
+                </div>
+              ) : (
+                displayedNominations.map((n) => {
+                  const isSelf = n.nominator.id === user?.id || n.nominee.id === user?.id;
+                  return (
+                    <div key={n.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Avatar name={n.nominee.name} size="md" />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[14px] text-[var(--text-primary)] truncate">
+                              {n.nominee.name}
+                            </div>
+                            <div className="text-[12px] text-[var(--text-muted)] truncate">
+                              {n.award.name} • by {n.nominator.name}
+                            </div>
+                          </div>
+                        </div>
+                        <Badge
+                          variant={
+                            n.status === "APPROVED" ? "success" : n.status === "REJECTED" ? "error" : "warning"
+                          }
+                        >
+                          {n.status}
+                        </Badge>
+                      </div>
+                      <p className="text-[13px] text-[var(--text-secondary)]">{n.reason}</p>
+                      <div className="flex items-center justify-between text-[12px] pt-2 border-t border-[var(--divider)]">
+                        <div className="tabular-nums">
+                          <span className="font-semibold text-[var(--text-primary)]">{formatPoints(n.points)}</span>
+                          <span className="text-[var(--text-muted)]"> • {formatInr(n.costInr)}</span>
+                        </div>
+                        {n.status === "PENDING" && !isSelf ? (
+                          <div className="flex gap-2">
+                            <Button size="sm" variant="outline" onClick={() => setApproveTarget(n)}>
+                              Approve
+                            </Button>
+                            <Button size="sm" variant="ghost" onClick={() => setRejectTarget(n)}>
+                              Reject
+                            </Button>
+                          </div>
+                        ) : n.status === "PENDING" && isSelf ? (
+                          <span className="text-[11px] text-[var(--text-muted)]">Awaiting Peer/HR</span>
+                        ) : (
+                          <span className="text-[var(--text-muted)]">{formatDate(n.createdAt)}</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] font-medium text-[var(--text-muted)]">
@@ -454,7 +517,29 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
                 Export CSV
               </Button>
             </div>
-            <div className="overflow-x-auto">
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {team.map((m) => {
+                const mNoms = nominations.filter((n) => n.nominee.id === m.id && n.status === "APPROVED");
+                const pts = mNoms.reduce((s, n) => s + n.points, 0);
+                return (
+                  <div key={m.id} className="p-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Avatar name={m.name} size="sm" />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[14px] truncate">{m.name}</div>
+                        <div className="text-[12px] text-[var(--text-muted)] truncate">{m.designation || "Team Member"}</div>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0 tabular-nums">
+                      <div className="text-[13px] font-semibold">{formatPoints(pts)}</div>
+                      <div className="text-[11px] text-[var(--text-muted)]">{mNoms.length} awards</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">

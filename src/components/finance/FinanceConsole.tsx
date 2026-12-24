@@ -235,7 +235,26 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
             <div className="px-5 py-4 border-b border-[var(--divider)]">
               <h2 className="text-[15px] font-semibold">All Budget Pools (Company, Department &amp; Manager)</h2>
             </div>
-            <div className="overflow-x-auto">
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {data.budgets.map((b) => {
+                const rem = Math.max(0, b.allocatedInr - b.committedInr - b.debitedInr);
+                return (
+                  <div key={b.id} className="p-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[14px]">{b.name}</span>
+                      <Badge variant="neutral">{b.level}</Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-[12px] tabular-nums">
+                      <div>Allocated: <strong>{formatInr(b.allocatedInr)}</strong></div>
+                      <div>Committed: <strong className="text-[var(--warning-text)]">{formatInr(b.committedInr)}</strong></div>
+                      <div>Debited: <strong>{formatInr(b.debitedInr)}</strong></div>
+                      <div>Remaining: <strong className="text-[var(--positive-text)]">{formatInr(rem)}</strong></div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
@@ -439,7 +458,35 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
             )}
           </div>
           <div className="surface-card overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {filteredTx.slice(0, section === "ledger" ? 50 : 10).map((t) => (
+                <div key={t.id} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Avatar name={t.user.name} size="sm" />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[13px] truncate">{t.user.name}</div>
+                        <div className="text-[11px] text-[var(--text-muted)]">{formatDate(t.createdAt)} • {t.referenceId}</div>
+                      </div>
+                    </div>
+                    <span
+                      className={`text-[13px] font-semibold tabular-nums shrink-0 ${
+                        t.pointsSigned >= 0 ? "text-[var(--positive-text)]" : "text-[var(--negative-text)]"
+                      }`}
+                    >
+                      {t.pointsSigned >= 0 ? `+${t.pointsSigned}` : t.pointsSigned} pts
+                    </span>
+                  </div>
+                  <div className="text-[12px] text-[var(--text-secondary)]">{t.reason}</div>
+                  <div className="flex items-center justify-between text-[12px]">
+                    <Badge variant="neutral">{TX_TYPE_LABELS[t.type] || t.type}</Badge>
+                    <span className="font-medium tabular-nums">{formatInr(t.inrValue)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">

@@ -26,7 +26,7 @@ export function Input({ label, helperText, error, className, id, ...props }: Inp
       <input
         id={inputId}
         className={cn(
-          "w-full h-[44px] px-3.5 text-[14px] text-[var(--text-primary)] bg-[var(--bg-surface)] border rounded-[10px] transition-colors placeholder:text-[var(--text-muted)] focus:outline-none",
+          "w-full h-[44px] px-3.5 text-[16px] sm:text-[14px] text-[var(--text-primary)] bg-[var(--bg-surface)] border rounded-[10px] transition-colors placeholder:text-[var(--text-muted)] focus:outline-none",
           error
             ? "border-[var(--negative-text)]"
             : "border-[var(--border-subtle)] focus:border-[var(--brand-primary)]",
@@ -66,7 +66,7 @@ export function Select({ label, error, helperText, className, id, children, ...p
         <select
           id={selectId}
           className={cn(
-            "w-full h-[44px] pl-3.5 pr-10 text-[14px] text-[var(--text-primary)] bg-[var(--bg-surface)] border rounded-[10px] appearance-none transition-colors focus:outline-none cursor-pointer",
+            "w-full h-[44px] pl-3.5 pr-10 text-[16px] sm:text-[14px] text-[var(--text-primary)] bg-[var(--bg-surface)] border rounded-[10px] appearance-none transition-colors focus:outline-none cursor-pointer",
             error
               ? "border-[var(--negative-text)]"
               : "border-[var(--border-subtle)] focus:border-[var(--brand-primary)]",

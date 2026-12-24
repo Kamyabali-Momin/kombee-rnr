@@ -426,7 +426,65 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
           </div>
 
           <div className="surface-card overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {filteredTenants.length === 0 ? (
+                <div className="p-6 text-center text-[var(--text-muted)]">
+                  No organisations match the current filter.
+                </div>
+              ) : (
+                filteredTenants.map((t) => (
+                  <div key={t.id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Avatar name={t.name} size="md" />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[14px] text-[var(--text-primary)] truncate">{t.name}</div>
+                          <div className="text-[12px] text-[var(--text-muted)] truncate">{t.slug} • {t.planCode}</div>
+                        </div>
+                      </div>
+                      <Badge variant={t.status === "ACTIVE" ? "success" : t.status === "TRIAL" ? "warning" : "error"}>
+                        {t.status}
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-[12px] text-[var(--text-secondary)] tabular-nums">
+                      <div>Seats: <strong>{t._count.users} / {t.seatLimit}</strong></div>
+                      <div>Activity: <strong>{t._count.recognitions} posts</strong></div>
+                    </div>
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--divider)]">
+                      <Button size="sm" variant="outline" onClick={() => setDetailTarget(t)}>Details</Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setEditTarget(t);
+                          setEditForm({
+                            name: t.name,
+                            planCode: t.planCode,
+                            seatLimit: String(t.seatLimit),
+                            status: t.status,
+                          });
+                        }}
+                      >
+                        Edit
+                      </Button>
+                      {t.status !== "ACTIVE" ? (
+                        <Button size="sm" variant="secondary" onClick={() => setStatusConfirm({ tenant: t, nextStatus: "ACTIVE" })}>
+                          Activate
+                        </Button>
+                      ) : (
+                        <Button size="sm" variant="outline" onClick={() => setStatusConfirm({ tenant: t, nextStatus: "SUSPENDED" })}>
+                          Suspend
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] font-medium text-[var(--text-muted)]">

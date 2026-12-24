@@ -203,7 +203,36 @@ export function HrDashboard() {
         </div>
 
         <div className="surface-card overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className="md:hidden divide-y divide-[var(--divider)]">
+            {data.recognitions.slice(0, 6).map((r) => (
+              <div key={r.id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Avatar name={r.recipient.name} size="md" />
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[14px] text-[var(--text-primary)] truncate">
+                        {r.recipient.name}
+                      </div>
+                      <div className="text-[12px] text-[var(--text-muted)] truncate">
+                        by {r.sender?.name || "Automated Milestone"} • {formatDate(r.createdAt)}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-[13px] font-semibold tabular-nums shrink-0 text-[var(--positive-text)]">
+                    {r.points > 0 ? `+${formatPoints(r.points)}` : "0 pts"}
+                  </span>
+                </div>
+                <p className="text-[13px] text-[var(--text-secondary)] line-clamp-2">{r.message}</p>
+                <div>
+                  <Badge variant="neutral">{r.value ? r.value.name : r.type}</Badge>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="h-12 border-b border-[var(--divider)] text-[12px] font-medium text-[var(--text-muted)]">

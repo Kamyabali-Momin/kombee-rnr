@@ -1,97 +1,54 @@
-# Kombee Employee Rewards & Recognition (RnR) SaaS
-## Implementation Status & Requirement Coverage Matrix
+# Kombee Employee Rewards & Recognition (R&R) SaaS
+## Requirement Traceability Matrix & Implementation Status
 
-**Date:** 23 December 2026  
-**Stack:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Prisma ORM (SQLite `dev.db` for local persistence, PostgreSQL-compatible schema), Lucide Icons.  
-**Demo Password (all 6 roles):** `Password@123` (or click any persona on `/login`, or use the header `Switch Role` menu).
-
----
-
-## 1. Functional Requirements Coverage (`FR-01` to `FR-29`)
-
-| BRD ID | Priority | Release | Requirement Summary | Status | Implementation Location / Notes |
-|---|---|---|---|---|---|
-| `FR-01` | M | R1 | Tenant profile, branding, depts, locations, grades, CSV bulk import | **Implemented** | `/hr/organisation`, `/hr/settings`, `/hr/employees` (7-step CSV wizard + `/api/employees/import`) |
-| `FR-02` | M | R1 | 6 roles & server-side RBAC | **Implemented** | `src/lib/rbac.ts`, `src/lib/require-session.ts`, all `/api/*` routes |
-| `FR-03` | M | R1 | Google, Microsoft, SAML 2.0, Mobile OTP | **Implemented (Sandbox)** | `/login` + `/api/auth/login` (OTP `123456`, Google/MS sandbox); live OAuth keys pending |
-| `FR-04` | M | R1 | Peer kudos, values tag, media, reactions, comments, 0-pt kudos | **Implemented** | `/employee/recognise`, `/employee/feed`, `/api/recognitions` |
-| `FR-05` | S | R1 | Configurable badges, levels & auto-badges | **Implemented** | `/hr/awards`, `/employee/achievements` (Bronze–Platinum levels) |
-| `FR-06` | M | R1 | Points engine: role/grade allocation, giver caps, expiry, carry-forward | **Implemented** | `/hr/policies`, `/api/hr/config`, `/api/recognitions` |
-| `FR-07` | M | R1 | Amazon-style reward catalogue: search, filters, sort, wishlist | **Implemented** | `/employee/marketplace`, `/employee/wishlist`, `/api/marketplace` |
-| `FR-08` | M | R1 | Redemption workflow, rate-lock, voucher code/PIN, failover refund | **Implemented (Sandbox)** | `/employee/marketplace` checkout + `/employee/orders` + `/api/redemptions` |
-| `FR-09` | M | R1 | Company, dept, location, manager 4-bucket budgets & 80%/95% alerts | **Implemented** | `/hr/budgets`, `/manager/budget`, `/api/budgets` |
-| `FR-10` | M | R1 | Slack & Microsoft Teams bot integration settings | **Sandbox UI + API** | `/hr/integrations` (live Slack/Teams bot webhook tokens pending) |
-| `FR-11` | S | R1 | Birthday & anniversary automation, templates & cron log | **Implemented** | `/hr/celebrations`, `/employee/celebrations`, `/api/hr/config` |
-| `FR-12` | M | R1 | Email, push, SMS, in-app inbox, preferences & quiet hours | **Implemented** | `/employee/notifications`, `/employee/preferences`, `/api/wallet` |
-| `FR-13` | M | R1 | Participation, points issued/redeemed, budget use, CSV export | **Implemented** | `/hr/reports`, `/manager/reports`, `/finance/reports` |
-| `FR-14` | M | R1 | Subscription plans, trial management, billing & GST invoices | **Implemented** | `/platform`, `/finance/billing`, `/api/platform`, `/api/finance` |
-| `FR-15` | S | R2 | Nominations, approvals & voting | **Partial (R1+R2)** | Single-step threshold approvals implemented (`/manager/nominations`, `/manager/approvals`); multi-level voting deferred to R2 |
-| `FR-16` | M | R2 | Mobile-first responsive web (R1) + PWA offline mode (R2) | **Responsive Ready** | 320px–1920px responsive shell + mobile bottom tab bar; Service Worker PWA deferred to R2 |
-| `FR-17` | S | R2 | WhatsApp Business conversational bot | **Pending (R2)** | Listed in `/hr/integrations`; Meta WhatsApp Business API approval pending |
-| `FR-18` | M | R2 | HRMS sync (Keka, greytHR, Darwinbox, Workday) | **Sandbox Ready** | `/hr/integrations` toggle; live vendor API credentials pending |
-| `FR-19` | M | R2 | Hindi & regional UI (`i18n`) | **Preview Ready** | Language selector (`en` / `hi`) in `/employee/preferences`; full translation bundles R2 |
-| `FR-20` | S | R2 | Network graph, fairness, heatmaps, attrition signals | **Pending (R2)** | Scheduled for R2 analytics phase |
-| `FR-21` | M | R2 | FY (Apr–Mar) perquisite tracker & payroll CSV export | **Implemented** | `/finance/payroll`, `/api/finance` |
-| `FR-22` | C | R2 | UPI / bank cash-equivalent payouts | **Deferred (R2)** | Gated behind legal & payment-partner sign-off |
-| `FR-23` | S | R2 | Public API & webhooks | **Pending (R2)** | Scheduled for R2 developer portal |
-| `FR-24` | C | R2 | Challenges & wellness campaigns | **Implemented (Preview)** | Active challenges displayed in `/employee/achievements` |
-| `FR-25` | M | R3 | Multi-currency, regional catalogues & local tax | **Schema Ready** | `currency` & `pointToInrRate` per tenant; multi-region catalogues R3 |
-| `FR-26` | S | R3 | RTL & additional global languages | **Pending (R3)** | Deferred to R3 global readiness |
-| `FR-27` | S | R3 | Customer-managed data residency & enterprise audit export | **Implemented (Config)** | `dataResidency` & `auditorCanExport` stored on `Tenant`; `/auditor` |
-| `FR-28` | C | R3 | Partner/reseller console & white-label | **Pending (R3)** | Deferred to R3 |
-| `FR-29` | C | R3 | AI appreciation co-writer, sentiment & recommendations | **Pending (R3)** | Deferred to R3 per BRD priority |
+**Last Verified:** 24 December 2026  
+**Live Production URL:** https://kombee-rnr.vercel.app/login  
+**Repository:** https://github.com/Kamyabali-Momin/kombee-rnr  
+**Stack:** Next.js 15.5.31 (App Router), React 19, TypeScript, Tailwind CSS v4, Prisma ORM v6 (Neon PostgreSQL `sin1`), Lucide Icons.  
+**Demo Password (all 6 roles):** `Password@123`
 
 ---
 
-## 2. Module Coverage (`M01`–`M23` / 135 Tasks)
+## 1. Requirement Traceability Matrix (`FR-01` to `FR-29`)
 
-| Module | Name | Status | Primary Routes |
-|---|---|---|---|
-| `M01` | Authentication & RBAC | **Implemented** | `/login`, `/api/auth/*` |
-| `M02` | Organization & Branding | **Implemented** | `/hr/organisation`, `/hr/settings`, `/platform` |
-| `M03` | Employees & Bulk Import | **Implemented** | `/hr/employees`, `/manager/team`, `/employee/profile` |
-| `M04` | Recognition & Social Feed | **Implemented** | `/employee/recognise`, `/employee/feed`, `/employee/recognitions` |
-| `M05` | Awards Master | **Implemented** | `/hr/awards` |
-| `M06` | Nominations | **Implemented** | `/manager/nominations`, `/api/nominations` |
-| `M07` | Approvals | **Implemented** | `/manager/approvals`, `/api/nominations/[id]/decide` |
-| `M08` | Budgets (4-Bucket) | **Implemented** | `/hr/budgets`, `/manager/budget`, `/finance/budgets` |
-| `M09` | Point Policies | **Implemented** | `/hr/policies` |
-| `M10` | Wallet & Immutable Ledger | **Implemented** | `/employee/wallet`, `/finance/ledger`, `/auditor/ledger` |
-| `M11` | Rewards Marketplace | **Implemented** | `/employee/marketplace`, `/employee/wishlist`, `/hr/catalogue` |
-| `M12` | Redemption & Vouchers | **Implemented** | `/employee/marketplace` (checkout), `/employee/orders` |
-| `M13` | Celebrations & Cron | **Implemented** | `/hr/celebrations`, `/employee/celebrations` |
-| `M14` | Gamification | **Implemented (R1+R2 preview)** | `/employee/achievements` |
-| `M15` | Engagement (Pulse/eNPS) | **Implemented (Preview)** | `/employee/achievements` |
-| `M16` | Notifications & Preferences | **Implemented** | `/employee/notifications`, `/employee/preferences` |
-| `M17` | Integrations | **Sandbox Implemented** | `/hr/integrations`, `/platform/integrations` |
-| `M18` | Reports & Analytics | **Implemented** | `/hr/reports`, `/manager/reports`, `/finance/reports`, `/platform` |
-| `M19` | Finance & FY Perquisites | **Implemented** | `/finance`, `/finance/reconciliation`, `/finance/payroll` |
-| `M20` | Billing & GST Invoices | **Implemented** | `/finance/billing`, `/platform/billing` |
-| `M21` | Security, Audit & DPDP | **Implemented** | `/auditor`, `/hr/audit`, `/platform/audit`, `/employee/profile` |
-| `M22` | Localization (`i18n`) | **Preview Ready** | `/employee/preferences` |
-| `M23` | Extensions (QR, Kiosk, AI) | **Deferred (R3+)** | Documented in `UX_Implementation_Plan.md` |
-
----
-
-## 3. Pending External Integrations (Sandbox Mode Active)
-
-- **Reward Aggregators (Qwikcilver / Xoxoday):** Sandbox voucher code & PIN generation + QA failure-refund simulation active. Live API keys required for production.
-- **Payment Gateways (Razorpay / Stripe):** Sandbox escrow top-up & GST invoice records active. Live webhook secrets required for production.
-- **SSO Providers (Google Workspace / Microsoft Entra / SAML 2.0):** Sandbox SSO sign-in active on `/login`. Live OAuth client IDs/secrets & IdP certificates required.
-- **Messaging & HRMS (Slack, MS Teams, WhatsApp Business API, Keka, greytHR, Darwinbox):** Sandbox connection toggles active in `/hr/integrations`.
+| BRD ID | Release | Priority | User Role(s) | Module / Submodule | Screen(s) | Business Logic | Backend Dependency | Implementation Status | Testing Status |
+|---|---|---|---|---|---|---|---|---|---|
+| `FR-01` | R1 | Must | Platform Super Admin, HR Admin | M02 Org Onboarding & M03 Employee Import | `/platform`, `/hr/organisation`, `/hr/settings`, `/hr/employees` | Multi-tenant isolation, depts/locations/grades, 7-step CSV upload & validation | `/api/platform`, `/api/hr/config`, `/api/employees`, `/api/employees/import` | **Implemented** | **Verified (Build + Live API)** |
+| `FR-02` | R1 | Must | All 6 Roles | M01 RBAC | `/login`, `AppShell`, all `/api/*` | Server-side role validation, read-only Auditor enforcement, tenant isolation | `src/lib/rbac.ts`, `src/lib/auth.ts`, `src/lib/require-session.ts` | **Implemented** | **Verified (6-Role Live Check)** |
+| `FR-03` | R1 | Must | All 6 Roles | M01 Authentication | `/login` | Work Email + Password (with visibility toggle), Mobile OTP, Google/MS SSO | `/api/auth/login`, `/api/auth/logout`, `/api/auth/switch-role` | **Implemented (Sandbox SSO/OTP)** | **Verified (Password Live, SSO/OTP Sandbox)** |
+| `FR-04` | R1 | Must | Employee, Manager, HR Admin | M04 Recognition & Social Feed | `/employee/recognise`, `/employee/feed`, `/employee` | Self-recognition blocked, searchable picker, media upload, 0-pt kudos, reactions, comments | `/api/recognitions`, `/api/recognitions/[id]/interact` | **Implemented** | **Verified (Live API)** |
+| `FR-05` | R1 | Should | HR Admin, Employee | M05 Awards & Badges | `/hr/awards`, `/employee/achievements` | Bronze/Silver/Gold/Platinum levels, monetary & non-monetary awards | `/api/hr/config`, `/api/wallet` | **Implemented** | **Verified (Live API)** |
+| `FR-06` | R1 | Must | HR Admin, Employee, Finance | M09 Points & M10 Wallet Ledger | `/hr/policies`, `/employee/wallet` | Ledger-derived balance (`earned + refunds + adj - redeemed - expired - reserved`), 30-day expiry alerts | `/api/wallet`, `/api/hr/config` | **Implemented** | **Verified (`10500 - 500 = 10000`)** |
+| `FR-07` | R1 | Must | Employee, HR Admin | M11 Rewards Marketplace & Wishlist | `/employee/marketplace`, `/employee/wishlist`, `/hr/catalogue` | Search, category/points/balance/stock filters, sort, 1.6:1 artwork, wishlist persistence | `/api/marketplace` | **Implemented** | **Verified (`10` items live)** |
+| `FR-08` | R1 | Must | Employee, Finance, Platform | M12 Voucher Redemption & Orders | `/employee/marketplace`, `/employee/orders` | Atomic `updateMany` debit, rate-lock, masked PIN/code reveal, copy, resend; QA toggle removed from prod UI | `/api/redemptions` | **Implemented (Sandbox Vendors)** | **Verified (Live Order + Ledger Sync)** |
+| `FR-09` | R1 | Must | HR Admin, Manager, Finance | M08 4-Bucket Budgets | `/hr/budgets`, `/manager/budget`, `/finance/budgets` | `Remaining = Allocated - Committed - Debited`, no parent/child double-count (`computeTenantBudgetSummary`), 80%/95% alerts | `/api/budgets`, `src/lib/budget-summary.ts` | **Implemented** | **Verified (HR & Finance Synced: ₹25L/₹10k/₹1.25L)** |
+| `FR-10` | R1 | Must | HR Admin, Platform Super Admin | M16 Integrations Hub | `/hr/integrations`, `/platform/integrations` | Accurate `Sandbox` / `Disconnected` / `Configuration Required` states (no fake `Connected`) | `/api/hr/config`, `/api/platform` | **Sandbox UI + API** | **Verified (Live API)** |
+| `FR-11` | R1 | Should | HR Admin, Employee | M14 Celebrations Automation | `/hr/celebrations`, `/employee/celebrations` | Birthday & work anniversary templates, custom artwork banners | `/api/hr/config` | **Implemented** | **Verified (Live API)** |
+| `FR-12` | R1 | Must | Employee, HR Admin | M15 Notifications & Preferences | `/employee/notifications`, `/employee/preferences` | In-app inbox, mark all read, channel toggles, quiet hours | `/api/wallet` | **Implemented** | **Verified (Live API)** |
+| `FR-13` | R1 | Must | HR Admin, Manager, Finance, Auditor | M17 Reports & CSV Exports | `/hr/reports`, `/manager/reports`, `/finance/reports`, `/auditor/reports` | Participation, employee-wise, budget utilisation, audit trail CSV exports | `/api/finance`, `/api/nominations`, `/api/budgets` | **Implemented** | **Verified (Live Routes + CSV)** |
+| `FR-14` | R1 | Must | Platform Super Admin, Finance | M20 Billing & GST Invoices | `/platform/plans`, `/platform/trials`, `/platform/billing`, `/finance/billing` | Starter/Growth/Enterprise plans, 30-day trials (+14d extend, convert), 18% GST invoices | `/api/platform`, `/api/finance` | **Implemented** | **Verified (Live Routes + API)** |
+| `FR-15` | R2 | Should | Manager, HR Admin | M06 Nominations & M07 Approvals | `/manager/nominations`, `/manager/approvals` | Budget commit on submit, debit on approve, release on reject; self-approval blocked (`403`) | `/api/nominations`, `/api/nominations/[id]/decide` | **Implemented (Single-Step)** | **Verified (`SELF_APPROVAL_TEST=BLOCKED_403`)** |
+| `FR-16` | R2 | Must | Employee & All Roles | Responsive Web + Mobile Cards + PWA | All routes (`320px`–`2560px`) | Mobile drawer (`Escape` + scroll lock), bottom tab bar, mobile table-to-card views | `AppShell`, all console components | **Responsive Ready (PWA SW Deferred to R2)** | **Playwright Visual QA Pending Run** |
+| `FR-17` | R2 | Should | HR Admin | WhatsApp Business Bot | `/hr/integrations` | Listed in Integrations Hub; Meta Business API pending | `/api/hr/config` | **Pending (R2)** | **External Dependency** |
+| `FR-18` | R2 | Must | HR Admin | HRMS Sync (Keka, greytHR, Darwinbox) | `/hr/integrations` | Sandbox toggle; live vendor webhooks/API keys pending | `/api/hr/config` | **Sandbox Ready** | **External Dependency** |
+| `FR-19` | R2 | Must | Employee | Localisation (`en` / `hi`) | `/employee/preferences` | Language preference stored on User; full translation bundles R2 | `/api/wallet` | **Preview Ready** | **R2 Scope** |
+| `FR-20` | R2 | Should | HR Admin | Advanced Analytics & Fairness | — | Network graph, fairness & attrition signals | — | **Pending (R2)** | **Scheduled R2** |
+| `FR-21` | R2 | Must | Finance | FY Perquisite & Payroll Export | `/finance/payroll`, `/finance/reports` | Apr–Mar FY redeemed INR & tax-exempt NGO split CSV | `/api/finance` | **Implemented** | **Verified (Live API)** |
+| `FR-22` | R2 | Could | Employee, Finance | Compliant Cash-Equivalent Payouts | — | Deferred pending legal & payment-partner sign-off | — | **Deferred (R2)** | **Out of R1 Scope** |
+| `FR-23` | R2 | Should | Platform Super Admin | Public APIs & Webhooks | — | Scheduled for R2 developer portal | — | **Pending (R2)** | **Scheduled R2** |
+| `FR-24` | R2 | Could | Employee, HR Admin | Custom Challenges & Campaigns | `/employee/achievements` | Active challenges rendered from DB | `/api/wallet` | **Implemented (Preview)** | **Verified (Live API)** |
+| `FR-25` | R3 | Must | Platform, HR, Finance | Multi-Currency & Regional Catalogues | `Tenant.currency`, `pointToInrRate` | Schema-ready per tenant; multi-region catalogues R3 | `prisma/schema.prisma` | **Schema Ready (R3)** | **R3 Scope** |
+| `FR-26` | R3 | Should | All | RTL & Global Localisation | — | Deferred to R3 global expansion | — | **Pending (R3)** | **R3 Scope** |
+| `FR-27` | R3 | Should | Platform, Auditor | Data Residency & Enterprise Audit Exports | `/auditor`, `/platform/settings` | `dataResidency`, `auditorCanExport`, human-readable audit snapshots, read-only enforcement | `/api/finance` | **Implemented** | **Verified (`AUDITOR_WRITE_TEST=BLOCKED_403`)** |
+| `FR-28` | R3 | Could | Platform Super Admin | Partner Console & White-Label | `/platform/partners` | Partner/provider margin table | `/api/platform` | **Preview (R3)** | **Verified (Live Route)** |
+| `FR-29` | R3 | Could | Employee | AI Appreciation Co-Writer | — | Deferred to R3 per BRD priority | — | **Pending (R3)** | **R3 Scope** |
 
 ---
 
-## 4. Local Setup & Verification
+## 2. BRD / FRD Discrepancies & Resolutions
+- **Budget Calculation Scope:** HR and Finance previously showed a ₹2,20,000 difference (`₹3,45,000` vs `₹1,25,000` debited). Resolved via `computeTenantBudgetSummary` (`src/lib/budget-summary.ts`) and synced `seed.ts` so parent `COMPANY` and child budgets reconcile cleanly (`Allocated: ₹25,00,000`, `Committed: ₹10,000`, `Debited: ₹1,25,000`, `Remaining: ₹23,65,000`).
+- **Button Text over Brand Gradient:** User explicitly requested white text (`"text white karo"`) on primary gradient buttons, while preserving Deep Navy (`#041B3D`) for light surfaces and gradient tints.
 
-```bash
-npm install
-npx prisma generate
-npx prisma db push
-npm run db:seed
-npm run typecheck
-npm run build
-npm run dev
-```
-
-Open `http://localhost:3000/login` and sign in with any of the 6 role demo cards (password: `Password@123`).
+## 3. Infrastructure & Acceptance Criteria Pending External Verification
+- **99.9% availability, 100k concurrent users/region, RPO 15m / RTO 4h, India data residency, security pentest, and 3 design-partner UAT sign-offs** require production infrastructure/stakeholder verification outside the application codebase.
+- **External Provider Credentials:** Qwikcilver, Xoxoday, GyFTR, Google/Microsoft OAuth, SMS/WhatsApp gateways, and HRMS webhooks operate in labelled sandbox mode.

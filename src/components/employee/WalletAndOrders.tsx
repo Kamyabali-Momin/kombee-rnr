@@ -198,7 +198,51 @@ export function WalletAndOrders({
             <div className="px-5 py-4 border-b border-[var(--divider)]">
               <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">Transaction History</h2>
             </div>
-            <div className="overflow-x-auto">
+
+            {/* Mobile Card View */}
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {transactions.map((t) => {
+                const label =
+                  {
+                    CREDIT_KUDOS: "Recognition Received",
+                    CREDIT_AWARD: "Award Received",
+                    CREDIT_BIRTHDAY: "Birthday Bonus",
+                    CREDIT_ANNIVERSARY: "Work Anniversary",
+                    REDEEM_DEBIT: "Reward Redeemed",
+                    REFUND: "Redemption Refunded",
+                    EXPIRY: "Points Expired",
+                    ADJUSTMENT: "Adjustment",
+                  }[t.type] || t.type;
+                return (
+                  <div key={t.id} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[14px] text-[var(--text-primary)]">{t.reason}</div>
+                        <div className="text-[12px] text-[var(--text-muted)] mt-0.5">
+                          {formatDateTime(t.createdAt)} • Ref: {t.referenceId}
+                        </div>
+                      </div>
+                      <span
+                        className={`text-[14px] font-semibold tabular-nums shrink-0 ${
+                          t.pointsSigned >= 0 ? "text-[var(--positive-text)]" : "text-[var(--negative-text)]"
+                        }`}
+                      >
+                        {t.pointsSigned >= 0 ? `+${t.pointsSigned}` : t.pointsSigned} pts
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[12px]">
+                      <Badge variant="neutral">{label}</Badge>
+                      <span className="text-[var(--text-secondary)] tabular-nums">
+                        Balance after: <strong>{t.balanceAfter} pts</strong>
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
