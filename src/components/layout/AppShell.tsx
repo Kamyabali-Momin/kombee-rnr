@@ -385,7 +385,7 @@ export function AppShell({
           )}
 
           {/* Single Shared Fluid Main Content Container */}
-          <main className="flex-1 w-full p-4 lg:p-6 pb-24 lg:pb-6 space-y-6">
+          <main className="flex-1 w-full min-w-0 p-4 lg:p-6 pb-24 lg:pb-6 space-y-6">
             {children}
           </main>
         </div>

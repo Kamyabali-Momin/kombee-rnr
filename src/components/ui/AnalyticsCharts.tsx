@@ -75,7 +75,7 @@ export function AnalyticsRow({
       className="grid grid-cols-1 lg:grid-cols-[65fr_35fr] gap-4"
     >
       {/* Left Analytics Card (65%) */}
-      <div className="surface-card p-5 min-h-[340px] flex flex-col justify-between">
+      <div className="surface-card p-4 sm:p-5 min-h-[340px] flex flex-col justify-between min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
@@ -102,10 +102,10 @@ export function AnalyticsRow({
         </div>
 
         {/* 100% Fluid Responsive Chart with Equal-Spaced 12 Bars & Zero Clipping */}
-        <div className="mt-4 flex-1 flex flex-col justify-end w-full">
-          <div className="flex items-stretch gap-3 w-full">
+        <div className="mt-4 flex-1 flex flex-col justify-end w-full min-w-0">
+          <div className="flex items-stretch gap-2 sm:gap-3 w-full min-w-0">
             {/* Unique Y-Axis Labels aligned to gridlines */}
-            <div className="flex flex-col-reverse justify-between h-[184px] text-[11px] leading-none text-[var(--text-secondary)] tabular-nums select-none shrink-0 w-9 text-left">
+            <div className="flex flex-col-reverse justify-between h-[184px] text-[10px] sm:text-[11px] leading-none text-[var(--text-secondary)] tabular-nums select-none shrink-0 w-7 sm:w-9 text-left">
               {ticks.map((t, i) => (
                 <span key={t} className="translate-y-[1px]">
                   {i === 4 ? `${formatAxisVal(t)}+` : formatAxisVal(t)}
@@ -127,7 +127,7 @@ export function AnalyticsRow({
                 </div>
 
                 {/* 12 Equal-Width Bars starting from exact 0 baseline */}
-                <div className="relative z-10 w-full h-full flex items-end justify-between gap-1.5 sm:gap-2.5">
+                <div className="relative z-10 w-full h-full flex items-end justify-between gap-1 sm:gap-2">
                   {left.series.map((pt, i) => {
                     const isActive = i === activeIdx;
                     const heightPct = Math.max(10, Math.min(100, Math.round((pt.value / scaleMax) * 100)));
@@ -216,14 +216,14 @@ export function AnalyticsRow({
               </div>
 
               {/* X-Axis Labels Row — All 12 months cleanly aligned, zero clipping */}
-              <div className="mt-2.5 w-full flex items-center justify-between gap-1.5 sm:gap-2.5">
+              <div className="mt-2.5 w-full flex items-center justify-between gap-0.5 sm:gap-2">
                 {left.series.map((pt, i) => {
                   const isActive = i === activeIdx;
                   return (
                     <div
                       key={pt.label}
                       className={cn(
-                        "flex-1 text-center text-[11px] leading-[16px] select-none transition-colors duration-150",
+                        "flex-1 min-w-0 text-center text-[9px] sm:text-[11px] leading-[16px] select-none transition-colors duration-150 truncate",
                         isActive
                           ? "font-semibold text-[var(--brand-primary-text)]"
                           : "font-normal text-[var(--text-secondary)]"
@@ -240,7 +240,7 @@ export function AnalyticsRow({
       </div>
 
       {/* Right Summary Card (35%) */}
-      <div className="surface-card p-5 min-h-[340px] flex flex-col justify-between">
+      <div className="surface-card p-4 sm:p-5 min-h-[340px] flex flex-col justify-between min-w-0">
         <div>
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">

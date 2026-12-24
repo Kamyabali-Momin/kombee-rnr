@@ -31,7 +31,7 @@ export function SegmentedDots({
 }) {
   const filled = Math.round((Math.max(0, Math.min(100, pct)) / 100) * count);
   return (
-    <div className="flex items-center gap-1" aria-label={`${pct}% progress`}>
+    <div className="flex items-center gap-0.5 sm:gap-1 min-w-0" aria-label={`${pct}% progress`}>
       {Array.from({ length: count }).map((_, idx) => (
         <span
           key={idx}
@@ -62,10 +62,10 @@ export function KpiRow({
   return (
     <section
       aria-label="Key Performance Indicators"
-      className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-4"
+      className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] gap-3 2xl:gap-4"
     >
       {/* Card 01 — Primary Metric */}
-      <div className="col-span-1 min-[420px]:col-span-2 md:col-span-3 xl:col-span-1 surface-card-primary p-5 min-h-[144px] flex flex-col justify-between">
+      <div className="col-span-1 min-[420px]:col-span-2 md:col-span-3 xl:col-span-1 surface-card-primary p-4 2xl:p-5 min-h-[144px] flex flex-col justify-between min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
             {primary.label}
@@ -109,7 +109,7 @@ export function KpiRow({
         return (
         <div
           key={idx}
-          className="surface-card p-5 min-h-[144px] flex flex-col justify-between"
+          className="surface-card p-4 2xl:p-5 min-h-[144px] flex flex-col justify-between min-w-0"
         >
           <div className="flex items-center justify-between gap-1.5">
             <span className="inline-flex items-center gap-2 text-[14px] leading-[20px] font-medium text-[var(--text-secondary)] truncate">
