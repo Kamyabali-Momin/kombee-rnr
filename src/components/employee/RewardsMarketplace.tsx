@@ -215,24 +215,26 @@ export function RewardsMarketplace({
       {/* Marketplace Banner */}
       {!wishlistOnly && (
         <div
-          className="relative overflow-hidden rounded-[16px] p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="relative overflow-hidden rounded-[16px] p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
           style={{
-            background: "linear-gradient(135deg, #30054F 0%, #7E00E2 65%, #40D2F5 135%)",
+            background:
+              "radial-gradient(circle at 90% 15%, rgba(62, 214, 255, 0.25) 0%, transparent 45%), radial-gradient(circle at 12% 88%, rgba(245, 127, 77, 0.18) 0%, transparent 42%), linear-gradient(135deg, #041B3D 0%, #0A2754 60%, #0F356B 100%)",
           }}
         >
+          <div className="absolute top-0 inset-x-0 h-1" style={{ background: "var(--brand-gradient)" }} />
           <svg
             className="absolute right-0 top-0 h-full w-64 opacity-25 pointer-events-none"
             viewBox="0 0 260 120"
             fill="none"
             aria-hidden="true"
           >
-            <circle cx="210" cy="20" r="65" stroke="#FFBC00" strokeWidth="1.5" strokeDasharray="4 4" />
-            <circle cx="140" cy="100" r="35" stroke="#40D2F5" strokeWidth="1.5" />
-            <circle cx="95" cy="25" r="4" fill="#F48050" />
+            <circle cx="210" cy="20" r="65" stroke="#FDB800" strokeWidth="1.5" strokeDasharray="4 4" />
+            <circle cx="140" cy="100" r="35" stroke="#3ED6FF" strokeWidth="1.5" />
+            <circle cx="95" cy="25" r="4" fill="#F57F4D" />
           </svg>
           <div className="relative z-10 space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/85">
-              <Sparkles className="w-3.5 h-3.5 text-[#FFBC00]" /> Instant Digital Gift Cards
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#3ED6FF]">
+              <Sparkles className="w-3.5 h-3.5 text-[#FDB800]" /> Instant Digital Gift Cards
             </div>
             <h2 className="text-[18px] font-semibold">
               Redeem points across {items.length} curated Indian &amp; global brands
@@ -241,8 +243,8 @@ export function RewardsMarketplace({
               Rate locked at checkout (1 pt = ₹{rate}) • Instant code &amp; PIN delivery under 60s
             </p>
           </div>
-          <div className="relative z-10 px-4 py-2.5 rounded-[12px] bg-white/15 border border-[#FFBC00]/40 backdrop-blur-xs shrink-0">
-            <div className="text-[11px] text-white/80">Spendable Balance</div>
+          <div className="relative z-10 px-4 py-2.5 rounded-[12px] bg-white/10 border border-[#FDB800]/40 backdrop-blur-xs shrink-0">
+            <div className="text-[11px] text-[#FDB800]">Spendable Balance</div>
             <div className="text-[20px] font-semibold text-[#FFBC00] tabular-nums">{formatPoints(walletPts)}</div>
           </div>
         </div>
@@ -262,7 +264,7 @@ export function RewardsMarketplace({
                   setInStockOnly(false);
                   setSearch("");
                 }}
-                className="text-[12px] text-[var(--brand-primary)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-[12px] text-[var(--brand-primary-text)] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" /> Reset all
               </button>
@@ -300,7 +302,7 @@ export function RewardsMarketplace({
                     onClick={() => setCategory(c.key)}
                     className={`w-full text-left px-2.5 py-1.5 rounded-[8px] text-[13px] cursor-pointer transition-colors ${
                       category === c.key
-                        ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)] font-medium"
+                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] font-medium"
                         : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
@@ -326,7 +328,7 @@ export function RewardsMarketplace({
                     onClick={() => setPointsRange(p.key)}
                     className={`w-full text-left px-2.5 py-1.5 rounded-[8px] text-[13px] cursor-pointer transition-colors ${
                       pointsRange === p.key
-                        ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)] font-medium"
+                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] font-medium"
                         : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
@@ -395,7 +397,7 @@ export function RewardsMarketplace({
 
                     <div className="pt-2.5 border-t border-[var(--divider)] flex items-center justify-between gap-2">
                       <div>
-                        <div className="text-[14px] font-semibold text-[var(--brand-primary)] tabular-nums">
+                        <div className="text-[14px] font-semibold text-[var(--brand-primary-text)] tabular-nums">
                           {formatPoints(minPts)}
                         </div>
                         <div className="text-[11px] text-[var(--text-muted)]">
@@ -448,7 +450,7 @@ export function RewardsMarketplace({
                     onClick={() => setDenomInr(d)}
                     className={`px-3.5 h-9 rounded-[10px] text-[13px] font-medium border cursor-pointer transition-colors ${
                       denomInr === d
-                        ? "bg-[var(--btn-primary-bg)] text-white border-transparent"
+                        ? "[background:var(--brand-gradient)] text-white border-transparent"
                         : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]"
                     }`}
                   >

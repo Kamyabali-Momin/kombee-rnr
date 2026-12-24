@@ -305,7 +305,7 @@ export function WalletAndOrders({
                     { bg: "var(--accent-gold-soft)", color: "#D97706" },
                     { bg: "var(--accent-sky-soft)", color: "#0284C7" },
                     { bg: "var(--accent-coral-soft)", color: "#EA580C" },
-                    { bg: "var(--bg-surface-secondary)", color: "var(--brand-primary)" },
+                    { bg: "var(--brand-gradient-tint)", color: "var(--brand-primary-text)" },
                   ];
                   const pal = badgePalettes[idx % badgePalettes.length];
                   return (
@@ -374,7 +374,7 @@ export function WalletAndOrders({
           />
           <Card>
             <div className="flex items-center gap-2 mb-4">
-              <Cake className="w-5 h-5 text-[var(--brand-primary)]" />
+              <Cake className="w-5 h-5 text-[#F57F4D]" />
               <h2 className="text-[16px] font-semibold">Today&apos;s Milestones</h2>
             </div>
             <div className="space-y-4">

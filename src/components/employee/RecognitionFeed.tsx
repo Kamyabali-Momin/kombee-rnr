@@ -134,7 +134,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                   onClick={() => setScope(t.key as "all" | "received" | "sent")}
                   className={`w-full text-left px-3 h-9 rounded-[8px] text-[13px] font-medium cursor-pointer transition-colors ${
                     scope === t.key
-                      ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)]"
+                      ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)]"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                   }`}
                 >
@@ -152,7 +152,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
               {valueFilter && (
                 <button
                   onClick={() => setValueFilter("")}
-                  className="text-[11px] text-[var(--brand-primary)] hover:underline cursor-pointer"
+                  className="text-[11px] text-[var(--brand-primary-text)] hover:underline cursor-pointer"
                 >
                   Reset
                 </button>
@@ -165,7 +165,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                   onClick={() => setValueFilter(valueFilter === v.id ? "" : v.id)}
                   className={`px-2.5 py-1 rounded-full text-[12px] font-medium border cursor-pointer transition-colors ${
                     valueFilter === v.id
-                      ? "bg-[var(--btn-primary-bg)] text-white border-transparent"
+                      ? "[background:var(--brand-gradient)] text-white border-transparent"
                       : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                   }`}
                 >
@@ -202,7 +202,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                   {/* Post Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)] font-semibold text-[13px] flex items-center justify-center shrink-0 border border-[var(--border-subtle)]">
+                      <div className="w-10 h-10 rounded-full [background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] font-semibold text-[13px] flex items-center justify-center shrink-0 border border-[var(--border-subtle)]">
                         {item.sender?.avatarInitials || "KM"}
                       </div>
                       <div className="min-w-0">
@@ -308,10 +308,10 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
           <Card padding="sm" className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
-                <Cake className="w-4 h-4 text-[var(--brand-primary)]" />
+                <Cake className="w-4 h-4 text-[#F57F4D]" />
                 <span>Celebrations</span>
               </div>
-              <Link href="/employee/celebrations" className="text-[12px] text-[var(--brand-primary)] hover:underline">
+              <Link href="/employee/celebrations" className="text-[12px] text-[var(--brand-primary-text)] hover:underline">
                 View all
               </Link>
             </div>
@@ -321,19 +321,21 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                 <img
                   src="/images/recognitions/birthday.png"
                   alt="Birthday Celebration"
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
                 />
                 <div
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background:
-                      "linear-gradient(90deg, rgba(247, 240, 253, 0.94) 0%, rgba(247, 240, 253, 0.72) 60%, rgba(247, 240, 253, 0.15) 100%)",
+                      "linear-gradient(90deg, rgba(245, 246, 248, 0.94) 0%, rgba(245, 246, 248, 0.72) 60%, rgba(245, 246, 248, 0.15) 100%)",
                   }}
                 />
                 <Avatar name="Ananya Sharma" size="sm" className="relative z-10" />
                 <div className="relative z-10 min-w-0">
-                  <div className="font-semibold text-[#111723] truncate">Ananya Sharma</div>
-                  <div className="text-[#475467] truncate">Birthday today • +500 pts</div>
+                  <div className="font-semibold text-[#041B3D] truncate">Ananya Sharma</div>
+                  <div className="text-[#475569] truncate">Birthday today • +500 pts</div>
                 </div>
               </div>
 
@@ -342,13 +344,15 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                 <img
                   src="/images/recognitions/trophy.jpg"
                   alt="Work Anniversary"
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
                 />
                 <div
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background:
-                      "linear-gradient(90deg, rgba(22, 6, 40, 0.88) 0%, rgba(22, 6, 40, 0.65) 62%, rgba(22, 6, 40, 0.15) 100%)",
+                      "linear-gradient(90deg, rgba(4, 27, 61, 0.90) 0%, rgba(4, 27, 61, 0.68) 62%, rgba(4, 27, 61, 0.15) 100%)",
                   }}
                 />
                 <Avatar name="Rohan Kulkarni" size="sm" className="relative z-10" />
@@ -362,17 +366,17 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
 
           <Card padding="sm" className="space-y-2.5">
             <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
-              <Trophy className="w-4 h-4 text-[var(--brand-primary)]" />
+              <Trophy className="w-4 h-4 text-[#FDB800]" />
               <span>Quick Links</span>
             </div>
             <div className="flex flex-col gap-1.5 text-[13px]">
-              <Link href="/employee/wallet" className="text-[var(--text-secondary)] hover:text-[var(--brand-primary)]">
+              <Link href="/employee/wallet" className="text-[var(--text-secondary)] hover:text-[var(--brand-primary-text)]">
                 → View My Points Wallet
               </Link>
-              <Link href="/employee/marketplace" className="text-[var(--text-secondary)] hover:text-[var(--brand-primary)]">
+              <Link href="/employee/marketplace" className="text-[var(--text-secondary)] hover:text-[var(--brand-primary-text)]">
                 → Browse Gift Card Marketplace
               </Link>
-              <Link href="/employee/achievements" className="text-[var(--text-secondary)] hover:text-[var(--brand-primary)]">
+              <Link href="/employee/achievements" className="text-[var(--text-secondary)] hover:text-[var(--brand-primary-text)]">
                 → Badges &amp; Challenges
               </Link>
             </div>

@@ -16,7 +16,7 @@ export function Badge({
     neutral:
       "bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
     primary:
-      "bg-[var(--bg-active-nav)] text-[var(--text-primary)] border-[var(--border-subtle)]",
+      "[background:var(--bg-active-nav)] text-[var(--text-primary)] border-[var(--border-subtle)]",
     success:
       "bg-[var(--positive-bg)] text-[var(--positive-text)] border-transparent",
     warning:

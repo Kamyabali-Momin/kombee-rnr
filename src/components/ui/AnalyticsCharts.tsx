@@ -90,7 +90,7 @@ export function AnalyticsRow({
                   className={cn(
                     "text-[12px] font-medium px-2.5 py-0.5 rounded-full",
                     left.comparisonPositive !== false
-                      ? "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)]"
+                      ? "[background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)]"
                       : "bg-[var(--warning-bg)] text-[var(--warning-text)]"
                   )}
                 >
@@ -164,14 +164,14 @@ export function AnalyticsRow({
                               <div
                                 className="w-full h-full rounded-[10px]"
                                 style={{
-                                  background: "linear-gradient(180deg, #40D2F5 0%, #7E00E2 100%)",
+                                  background: "var(--brand-gradient-vertical)",
                                 }}
                               />
                             ) : (
                               <svg className="w-full h-full block" preserveAspectRatio="none" aria-hidden="true">
                                 <defs>
                                   <pattern
-                                    id={`lavenderHatch-${i}`}
+                                    id={`brandHatch-${i}`}
                                     width="7"
                                     height="7"
                                     patternTransform="rotate(-45 0 0)"
@@ -193,7 +193,7 @@ export function AnalyticsRow({
                                   width="100%"
                                   height="100%"
                                   rx="10"
-                                  fill={`url(#lavenderHatch-${i})`}
+                                  fill={`url(#brandHatch-${i})`}
                                 />
                               </svg>
                             )}
@@ -204,8 +204,8 @@ export function AnalyticsRow({
                             className={cn(
                               "absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full border-2 transition-all duration-200 z-10",
                               isActive
-                                ? "bg-[#FFBC00] border-white scale-110 shadow-xs"
-                                : "bg-[#7E00E2]/70 border-[var(--bg-surface)]"
+                                ? "bg-[#FDB800] border-white scale-110 shadow-xs"
+                                : "bg-[#3ED6FF]/80 border-[var(--bg-surface)]"
                             )}
                           />
                         </div>
@@ -225,7 +225,7 @@ export function AnalyticsRow({
                       className={cn(
                         "flex-1 text-center text-[11px] leading-[16px] select-none transition-colors duration-150",
                         isActive
-                          ? "font-semibold text-[var(--brand-primary)]"
+                          ? "font-semibold text-[var(--brand-primary-text)]"
                           : "font-normal text-[var(--text-secondary)]"
                       )}
                     >

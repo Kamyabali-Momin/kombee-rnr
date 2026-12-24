@@ -23,9 +23,9 @@ export function Button({
 }: ButtonProps) {
   const variants = {
     primary:
-      "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] border border-transparent shadow-xs",
+      "[background:var(--brand-gradient)] text-white hover:[background:var(--brand-gradient-hover)] hover:shadow-sm hover:brightness-[1.02] active:scale-[0.99] border border-transparent shadow-xs",
     secondary:
-      "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)]",
+      "[background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] hover:opacity-90 border border-[var(--border-subtle)]",
     outline:
       "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)]",
     ghost:

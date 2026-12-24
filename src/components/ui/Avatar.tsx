@@ -46,7 +46,7 @@ export function Avatar({
     <div
       aria-label={name || "User avatar"}
       className={cn(
-        "rounded-full bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)] border border-[var(--border-subtle)] font-semibold flex items-center justify-center shrink-0 select-none",
+        "rounded-full [background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] border border-[var(--border-subtle)] font-semibold flex items-center justify-center shrink-0 select-none",
         dims,
         className
       )}

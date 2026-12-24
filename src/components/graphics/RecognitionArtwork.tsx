@@ -100,8 +100,8 @@ export function RecognitionArtworkCard({
         className="absolute inset-0 pointer-events-none"
         style={{
           background: isDarkSurface
-            ? "linear-gradient(90deg, rgba(22, 6, 40, 0.78) 0%, rgba(22, 6, 40, 0.45) 48%, rgba(22, 6, 40, 0) 75%)"
-            : "linear-gradient(90deg, rgba(247, 240, 253, 0.88) 0%, rgba(247, 240, 253, 0.55) 48%, rgba(247, 240, 253, 0) 75%)",
+            ? "linear-gradient(90deg, rgba(4, 27, 61, 0.86) 0%, rgba(4, 27, 61, 0.56) 48%, rgba(4, 27, 61, 0) 76%)"
+            : "linear-gradient(90deg, rgba(245, 246, 248, 0.92) 0%, rgba(245, 246, 248, 0.62) 48%, rgba(245, 246, 248, 0) 76%)",
         }}
       />
 
@@ -112,7 +112,7 @@ export function RecognitionArtworkCard({
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold border ${
               isDarkSurface
                 ? "bg-white/15 text-white border-white/20 backdrop-blur-xs"
-                : "bg-white/95 text-[#0F172A] border-[#E8E8EF] shadow-xs"
+                : "bg-white/95 text-[#041B3D] border-[#E4E7EC] shadow-xs"
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" style={{ color: cfg.accentColor }} />
@@ -120,7 +120,7 @@ export function RecognitionArtworkCard({
           </span>
           <span
             className={`text-[12px] font-medium ${
-              isDarkSurface ? "text-white/80" : "text-[#475467]"
+              isDarkSurface ? "text-white/80" : "text-[#475569]"
             }`}
           >
             {dateLabel}
@@ -129,7 +129,7 @@ export function RecognitionArtworkCard({
 
         <div
           className={`text-[20px] leading-[26px] font-semibold tracking-[-0.015em] truncate ${
-            isDarkSurface ? "text-white" : "text-[#0F172A]"
+            isDarkSurface ? "text-white" : "text-[#041B3D]"
           }`}
         >
           {recipientName}
@@ -137,17 +137,14 @@ export function RecognitionArtworkCard({
 
         <div
           className={`text-[13px] flex flex-wrap items-center gap-2 ${
-            isDarkSurface ? "text-white/85" : "text-[#334155]"
+            isDarkSurface ? "text-white/85" : "text-[#475569]"
           }`}
         >
           <span>Kombee R&amp;R Verified Recognition</span>
           {points > 0 && (
             <span
-              className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold tabular-nums ${
-                isDarkSurface
-                  ? "bg-[#7E00E2] text-white border border-white/20"
-                  : "bg-white text-[#7E00E2] border border-[#E8E8EF] shadow-xs"
-              }`}
+              className="px-2.5 py-0.5 rounded-full text-[12px] font-semibold tabular-nums text-white shadow-xs"
+              style={{ background: "var(--brand-gradient)" }}
             >
               +{points} pts
             </span>

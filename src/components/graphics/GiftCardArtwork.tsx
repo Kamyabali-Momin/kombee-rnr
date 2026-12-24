@@ -83,7 +83,7 @@ export function GiftCardArtwork({
   hideCornerIcon?: boolean;
 }) {
   const theme = BRAND_THEMES[brand] || {
-    bg: "linear-gradient(135deg, #30054F 0%, #7E00E2 70%, #CF00FF 100%)",
+    bg: "linear-gradient(90deg, #3ED6FF 0%, #F57F4D 61%, #FDB800 100%)",
     accent: "#FFFFFF",
     badge: "e-Gift Voucher",
     textLight: true,

@@ -42,7 +42,7 @@ export function SegmentedDots({
           style={
             idx < filled
               ? {
-                  background: "linear-gradient(90deg, #7E00E2 0%, #40D2F5 100%)",
+                  background: "var(--brand-gradient)",
                 }
               : undefined
           }
@@ -75,7 +75,7 @@ export function KpiRow({
               className={cn(
                 "text-[12px] font-medium px-2.5 py-0.5 rounded-full",
                 primary.indicatorPositive !== false
-                  ? "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)]"
+                  ? "[background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)]"
                   : "bg-[var(--warning-bg)] text-[var(--warning-text)]"
               )}
             >
@@ -104,7 +104,7 @@ export function KpiRow({
 
       {/* Cards 02–05 — Secondary Metrics */}
       {secondary.map((item, idx) => {
-        const accentDots = ["#40D2F5", "#F48050", "#FFBC00", "#7E00E2"];
+        const accentDots = ["#3ED6FF", "#F57F4D", "#FDB800", "#041B3D"];
         const dotColor = accentDots[idx % accentDots.length];
         return (
         <div

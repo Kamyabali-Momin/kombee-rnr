@@ -176,7 +176,7 @@ export async function POST(req: NextRequest) {
           tenantId: user.tenantId,
           name: body.name,
           description: body.description || "",
-          colorHex: body.colorHex || "#5B4FE9",
+          colorHex: body.colorHex || "#3ED6FF",
         },
       });
       return NextResponse.json({ ok: true, value: val });

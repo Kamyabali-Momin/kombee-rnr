@@ -49,7 +49,7 @@ export function HrConfigManager({ section }: { section: string }) {
     legalName: "",
     gstin: "",
     address: "",
-    primaryColor: "#5B4FE9",
+    primaryColor: "#3ED6FF",
   });
 
   async function loadAll() {
@@ -76,7 +76,7 @@ export function HrConfigManager({ section }: { section: string }) {
           legalName: String(c.tenant.legalName ?? ""),
           gstin: String(c.tenant.gstin ?? ""),
           address: String(c.tenant.address ?? ""),
-          primaryColor: String(c.tenant.primaryColor ?? "#5B4FE9"),
+          primaryColor: String(c.tenant.primaryColor ?? "#3ED6FF"),
         });
       }
     } finally {
@@ -179,7 +179,7 @@ export function HrConfigManager({ section }: { section: string }) {
                     {cfg.grades.map((g) => (
                       <div key={g.id} className="flex justify-between text-[14px] p-2.5 rounded-[8px] bg-[#F7F8FA]">
                         <span className="font-medium">{g.code} — {g.name}</span>
-                        <span className="text-[#5B4FE9] font-medium">{g.monthlyAllowancePts} pts/mo</span>
+                        <span className="text-[var(--brand-primary-text)] font-medium">{g.monthlyAllowancePts} pts/mo</span>
                       </div>
                     ))}
                   </div>
@@ -431,7 +431,7 @@ export function HrConfigManager({ section }: { section: string }) {
             {cfg.integrations.map((intg) => (
               <Card key={intg.id} className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-[8px] bg-[#F0EEFF] text-[#5B4FE9] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-[8px] [background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] flex items-center justify-center">
                     <Plug className="w-5 h-5" />
                   </div>
                   <div>
@@ -484,7 +484,7 @@ export function HrConfigManager({ section }: { section: string }) {
       {section === "audit" && (
         <>
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-[#5B4FE9]" />
+            <ShieldCheck className="w-6 h-6 text-[#3ED6FF]" />
             <div>
               <h1 className="text-[24px] font-semibold text-[#101828]">HR Audit History</h1>
               <p className="text-[14px] text-[#475467]">Immutable log of all administrative and financial changes.</p>
