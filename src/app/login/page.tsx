@@ -119,7 +119,7 @@ export default function LoginPage() {
 
         <div className="w-full max-w-[420px]">
           <div className="flex items-center gap-2.5 mb-8">
-            <div className="w-8 h-8 rounded-[9px] bg-[#40D2F5] text-[#041B3D] font-bold text-[15px] flex items-center justify-center shadow-xs">
+            <div className="w-8 h-8 rounded-[9px] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] font-semibold text-[15px] flex items-center justify-center">
               K
             </div>
             <span className="text-[16px] font-semibold tracking-[-0.01em]">Kombee R&amp;R</span>
@@ -236,21 +236,18 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right Demo Role Selector with Deep Navy, Sky Blue & Coral/Gold Ambient */}
+      {/* Right Demo Role Selector with Kombee Purple Banner Background */}
       <div
-        className="lg:w-[460px] bg-[#041B3D] border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col justify-center text-white"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 85% 12%, rgba(64, 210, 245, 0.24) 0%, transparent 45%), radial-gradient(circle at 12% 88%, rgba(244, 128, 80, 0.18) 0%, transparent 42%), radial-gradient(circle at 90% 90%, rgba(255, 188, 0, 0.14) 0%, transparent 38%)",
-        }}
+        className="lg:w-[460px] bg-[#30054F] bg-cover bg-center border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col justify-center text-white"
+        style={{ backgroundImage: "url('/images/login-bg.jpg')" }}
       >
         <LoginHeroIllustration />
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#40D2F5] mb-1">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-white/80 mb-1">
           Interactive Demo Access
         </div>
         <h2 className="text-[18px] font-semibold text-white">Explore all 6 roles</h2>
         <p className="mt-0.5 text-[12px] text-white/75 mb-4">
-          Password: <code className="px-1.5 py-0.5 rounded bg-white/15 text-[#FFBC00] text-[11px]">Password@123</code>
+          Password: <code className="px-1.5 py-0.5 rounded bg-white/15 text-white text-[11px]">Password@123</code>
         </p>
 
         <div className="space-y-2.5">
@@ -260,16 +257,16 @@ export default function LoginPage() {
               type="button"
               disabled={loading}
               onClick={() => handleDemoRole(acc.email)}
-              className="w-full text-left px-4 py-3 rounded-[12px] bg-white hover:bg-[#EAF9FE] text-[#041B3D] shadow-sm transition-all flex items-center justify-between gap-3 cursor-pointer group"
+              className="w-full text-left px-4 py-3 rounded-[12px] bg-white hover:bg-[#F7F0FD] text-[#111723] shadow-sm transition-all flex items-center justify-between gap-3 cursor-pointer"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-[13px] font-semibold text-[#041B3D]">{acc.label}</span>
-                  <span className="text-[12px] text-[#475569]">• {acc.name}</span>
+                  <span className="text-[13px] font-semibold text-[#111723]">{acc.label}</span>
+                  <span className="text-[12px] text-[#667085]">• {acc.name}</span>
                 </div>
-                <div className="text-[12px] text-[#64748B] truncate mt-0.5">{acc.desc}</div>
+                <div className="text-[12px] text-[#667085] truncate mt-0.5">{acc.desc}</div>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#0284C7] group-hover:translate-x-0.5 transition-transform shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[#667085] shrink-0" />
             </button>
           ))}
         </div>

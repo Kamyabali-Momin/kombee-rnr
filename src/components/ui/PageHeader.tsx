@@ -82,14 +82,14 @@ export function PageHeader({
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              className="w-[42px] h-[42px] rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--brand-primary-text)] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-[42px] h-[42px] rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--brand-primary)] flex items-center justify-center transition-colors cursor-pointer"
             >
               {theme === "dark" ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
             </button>
             <Link
               href="/employee/notifications"
               aria-label="Notifications"
-              className="relative w-[42px] h-[42px] rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--brand-primary-text)] flex items-center justify-center transition-colors"
+              className="relative w-[42px] h-[42px] rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--brand-primary)] flex items-center justify-center transition-colors"
             >
               <Bell className="w-[18px] h-[18px]" />
               {unreadCount > 0 && (
@@ -137,7 +137,7 @@ export function PageHeader({
                           className={cn(
                             "w-full text-left px-2.5 py-1.5 rounded-[8px] text-[13px] font-medium flex items-center justify-between cursor-pointer",
                             user.activeRole === r
-                              ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary-text)]"
+                              ? "bg-[var(--bg-active-nav)] text-[var(--brand-primary)]"
                               : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                           )}
                         >
@@ -157,7 +157,7 @@ export function PageHeader({
                       <button
                         key={r}
                         onClick={() => handleRoleSwitch(r, "demo_account")}
-                        className="w-full text-left px-2.5 py-1.5 rounded-[8px] text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--brand-primary-text)] flex items-center justify-between cursor-pointer"
+                        className="w-full text-left px-2.5 py-1.5 rounded-[8px] text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--brand-primary)] flex items-center justify-between cursor-pointer"
                       >
                         <span>{ROLE_LABELS[r]}</span>
                         <span className="text-[11px] text-[var(--text-muted)]">Demo</span>

@@ -49,7 +49,7 @@ export function HrConfigManager({ section }: { section: string }) {
     legalName: "",
     gstin: "",
     address: "",
-    primaryColor: "#40D2F5",
+    primaryColor: "#5B4FE9",
   });
 
   async function loadAll() {
@@ -76,7 +76,7 @@ export function HrConfigManager({ section }: { section: string }) {
           legalName: String(c.tenant.legalName ?? ""),
           gstin: String(c.tenant.gstin ?? ""),
           address: String(c.tenant.address ?? ""),
-          primaryColor: String(c.tenant.primaryColor ?? "#40D2F5"),
+          primaryColor: String(c.tenant.primaryColor ?? "#5B4FE9"),
         });
       }
     } finally {

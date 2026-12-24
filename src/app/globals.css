@@ -2,44 +2,47 @@
 
 :root,
 [data-theme="light"] {
-  --bg-app: #F5F5F7;
+  --bg-app: #F7F7FA;
   --bg-sidebar: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-surface-secondary: #EAF9FE;
+  --bg-surface-secondary: #F7F0FD;
   --bg-surface-elevated: #FFFFFF;
-  --bg-hover: #EEF9FD;
-  --bg-active-nav: #E4F7FD;
-  --bg-table-alt: #FAFBFD;
+  --bg-hover: #F7F0FD;
+  --bg-active-nav: #F7F0FD;
+  --bg-table-alt: #FCFAFE;
 
-  --brand-primary: #40D2F5;
-  --brand-primary-text: #0284C7;
-  --brand-primary-hover: #1CC4EE;
-  --brand-secondary: #F48050;
-  --brand-gold: #FFBC00;
-  --brand-deep: #041B3D;
-  --brand-tint-sky: #E4F7FD;
-  --brand-tint-coral: #FFF0EA;
-  --brand-tint-gold: #FFF7DB;
-  --brand-lavender: #E4F7FD;
-  --brand-soft-lavender: #B5ECFA;
+  --brand-primary: #7E00E2;
+  --brand-primary-hover: #6800BD;
+  --brand-secondary: #CF00FF;
+  --brand-deep: #30054F;
+  --brand-lavender: #F7F0FD;
+  --brand-soft-lavender: #DCC4F2;
 
-  --surface-gradient: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
-  --card-shadow: 0 1px 3px rgba(4, 27, 61, 0.05), 0 0 0 1px #E2E8F0;
-  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --primary-ambient: radial-gradient(circle at 94% 92%, rgba(64, 210, 245, 0.16) 0%, rgba(255, 188, 0, 0.07) 42%, rgba(255, 255, 255, 0) 70%), linear-gradient(135deg, #FFFFFF 0%, #F0FAFD 100%);
+  --accent-sky: #40D2F5;
+  --accent-sky-soft: rgba(64, 210, 245, 0.16);
+  --accent-coral: #F48050;
+  --accent-coral-soft: rgba(244, 128, 80, 0.16);
+  --accent-gold: #FFBC00;
+  --accent-gold-soft: rgba(255, 188, 0, 0.18);
+  --text-navy: #0F172A;
 
-  --text-primary: #041B3D;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --surface-gradient: linear-gradient(180deg, #FFFFFF 0%, #FDFBFE 100%);
+  --card-shadow: 0 1px 3px rgba(48, 5, 79, 0.04), 0 0 0 1px #E8E8EF;
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --primary-ambient: radial-gradient(circle at 94% 92%, rgba(64, 210, 245, 0.14) 0%, rgba(126, 0, 226, 0.10) 36%, rgba(255, 255, 255, 0) 68%), linear-gradient(135deg, #FFFFFF 0%, #F7F0FD 100%);
 
-  --border-subtle: #E2E8F0;
-  --divider: #E6EAF0;
+  --text-primary: #111723;
+  --text-secondary: #667085;
+  --text-muted: #667085;
 
-  --btn-primary-bg: #041B3D;
-  --btn-primary-hover: #0B2B5C;
+  --border-subtle: #E8E8EF;
+  --divider: #E8E8EF;
+
+  --btn-primary-bg: #7E00E2;
+  --btn-primary-hover: #6800BD;
   --btn-primary-text: #FFFFFF;
 
-  --positive-accent: #40D2F5;
+  --positive-accent: #7E00E2;
   --positive-text: #16A34A;
   --positive-bg: rgba(22, 163, 74, 0.10);
   --negative-text: #DC2626;
@@ -47,49 +50,52 @@
   --warning-text: #D97706;
   --warning-bg: rgba(217, 119, 6, 0.10);
 
-  --hatch-stroke: rgba(64, 210, 245, 0.24);
-  --chart-grid: rgba(4, 27, 61, 0.07);
+  --hatch-stroke: rgba(126, 0, 226, 0.16);
+  --chart-grid: rgba(48, 5, 79, 0.08);
 }
 
 [data-theme="dark"] {
-  --bg-app: #031024;
-  --bg-sidebar: #061630;
-  --bg-surface: #081C3B;
-  --bg-surface-secondary: #0D254A;
-  --bg-surface-elevated: #112C56;
-  --bg-hover: #102950;
-  --bg-active-nav: rgba(64, 210, 245, 0.14);
-  --bg-table-alt: #0A2042;
+  --bg-app: #0B0810;
+  --bg-sidebar: #120D1B;
+  --bg-surface: #171122;
+  --bg-surface-secondary: #211830;
+  --bg-surface-elevated: #241A35;
+  --bg-hover: #241A35;
+  --bg-active-nav: #2A1B42;
+  --bg-table-alt: #1A1326;
 
-  --brand-primary: #40D2F5;
-  --brand-primary-text: #40D2F5;
-  --brand-primary-hover: #5EE0FF;
-  --brand-secondary: #F48050;
-  --brand-gold: #FFBC00;
-  --brand-deep: #041B3D;
-  --brand-tint-sky: rgba(64, 210, 245, 0.14);
-  --brand-tint-coral: rgba(244, 128, 80, 0.14);
-  --brand-tint-gold: rgba(255, 188, 0, 0.14);
-  --brand-lavender: rgba(64, 210, 245, 0.14);
-  --brand-soft-lavender: rgba(64, 210, 245, 0.30);
+  --brand-primary: #A855F7;
+  --brand-primary-hover: #9333EA;
+  --brand-secondary: #CF00FF;
+  --brand-deep: #30054F;
+  --brand-lavender: #2A1B42;
+  --brand-soft-lavender: #4C1D95;
 
-  --surface-gradient: linear-gradient(180deg, #091F42 0%, #071936 100%);
-  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px #16335E;
-  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --primary-ambient: radial-gradient(circle at 92% 90%, rgba(64, 210, 245, 0.18) 0%, rgba(255, 188, 0, 0.08) 42%, transparent 70%), linear-gradient(135deg, #0A2044 0%, #0E2B58 100%);
+  --accent-sky: #40D2F5;
+  --accent-sky-soft: rgba(64, 210, 245, 0.18);
+  --accent-coral: #F48050;
+  --accent-coral-soft: rgba(244, 128, 80, 0.18);
+  --accent-gold: #FFBC00;
+  --accent-gold-soft: rgba(255, 188, 0, 0.18);
+  --text-navy: #0F172A;
 
-  --text-primary: #F5F7FA;
-  --text-secondary: #B6C3D6;
-  --text-muted: #8EA0BA;
+  --surface-gradient: linear-gradient(180deg, #191225 0%, #140F1E 100%);
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px #2C223D;
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --primary-ambient: radial-gradient(circle at 92% 90%, rgba(64, 210, 245, 0.16) 0%, rgba(126, 0, 226, 0.14) 40%, transparent 68%), linear-gradient(135deg, #1B1428 0%, #241838 100%);
 
-  --border-subtle: #183561;
-  --divider: #142D52;
+  --text-primary: #F8F7FA;
+  --text-secondary: #B4AEC2;
+  --text-muted: #958EA6;
 
-  --btn-primary-bg: #40D2F5;
-  --btn-primary-hover: #5EE0FF;
-  --btn-primary-text: #041B3D;
+  --border-subtle: #2C223D;
+  --divider: #271E36;
 
-  --positive-accent: #40D2F5;
+  --btn-primary-bg: #7E00E2;
+  --btn-primary-hover: #9333EA;
+  --btn-primary-text: #FFFFFF;
+
+  --positive-accent: #CF00FF;
   --positive-text: #4ADE80;
   --positive-bg: rgba(74, 222, 128, 0.12);
   --negative-text: #F87171;
@@ -97,8 +103,8 @@
   --warning-text: #FBBF24;
   --warning-bg: rgba(251, 191, 36, 0.12);
 
-  --hatch-stroke: rgba(64, 210, 245, 0.25);
-  --chart-grid: rgba(245, 245, 247, 0.08);
+  --hatch-stroke: rgba(207, 0, 255, 0.22);
+  --chart-grid: rgba(248, 247, 250, 0.08);
 }
 
 * {
@@ -165,7 +171,7 @@ body {
 .animate-bar-grow {
   transform-box: fill-box;
   transform-origin: bottom;
-  animation: barGrow 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: barGrow 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes popIn {

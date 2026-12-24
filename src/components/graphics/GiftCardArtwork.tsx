@@ -8,62 +8,62 @@ const BRAND_THEMES: Record<
   { bg: string; accent: string; badge: string; textLight?: boolean }
 > = {
   "Amazon Pay": {
-    bg: "linear-gradient(135deg, #131921 0%, #232F3E 65%, #37475A 100%)",
-    accent: "#FF9900",
+    bg: "linear-gradient(135deg, #0F172A 0%, #1E293B 65%, #334155 100%)",
+    accent: "#FFBC00",
     badge: "E-Commerce",
     textLight: true,
   },
   Swiggy: {
-    bg: "linear-gradient(135deg, #FC8019 0%, #E85D04 100%)",
-    accent: "#FFFFFF",
+    bg: "linear-gradient(135deg, #F48050 0%, #E85D04 100%)",
+    accent: "#FFBC00",
     badge: "Food & Instamart",
     textLight: true,
   },
   Flipkart: {
-    bg: "linear-gradient(135deg, #1D4ED8 0%, #2874F0 65%, #FFE500 140%)",
-    accent: "#FFE500",
+    bg: "linear-gradient(135deg, #1D4ED8 0%, #40D2F5 125%)",
+    accent: "#FFBC00",
     badge: "Shopping",
     textLight: true,
   },
   Zomato: {
-    bg: "linear-gradient(135deg, #991B1B 0%, #E23744 100%)",
+    bg: "linear-gradient(135deg, #991B1B 0%, #E23744 65%, #F48050 130%)",
     accent: "#FFFFFF",
     badge: "Dining & Delivery",
     textLight: true,
   },
   MakeMyTrip: {
-    bg: "linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #DC2626 125%)",
-    accent: "#FFFFFF",
+    bg: "linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #40D2F5 130%)",
+    accent: "#40D2F5",
     badge: "Flights & Hotels",
     textLight: true,
   },
   BookMyShow: {
-    bg: "linear-gradient(135deg, #1F2937 0%, #BE123C 100%)",
-    accent: "#FFFFFF",
+    bg: "linear-gradient(135deg, #1F2937 0%, #BE123C 75%, #F48050 130%)",
+    accent: "#FFBC00",
     badge: "Movies & Events",
     textLight: true,
   },
   Zepto: {
     bg: "linear-gradient(135deg, #30054F 0%, #7E00E2 70%, #CF00FF 100%)",
-    accent: "#FFFFFF",
+    accent: "#40D2F5",
     badge: "10-Min Grocery",
     textLight: true,
   },
   Croma: {
-    bg: "linear-gradient(135deg, #042F2E 0%, #0F766E 70%, #14B8A6 100%)",
-    accent: "#5EEAD4",
+    bg: "linear-gradient(135deg, #042F2E 0%, #0F766E 65%, #40D2F5 130%)",
+    accent: "#40D2F5",
     badge: "Electronics",
     textLight: true,
   },
   "Cult.fit": {
-    bg: "linear-gradient(135deg, #111827 0%, #374151 60%, #F43F5E 125%)",
-    accent: "#FB7185",
+    bg: "linear-gradient(135deg, #0F172A 0%, #374151 60%, #F48050 130%)",
+    accent: "#F48050",
     badge: "Wellness & Gym",
     textLight: true,
   },
   GiveIndia: {
-    bg: "linear-gradient(135deg, #064E3B 0%, #16A34A 100%)",
-    accent: "#ECFDF5",
+    bg: "linear-gradient(135deg, #064E3B 0%, #16A34A 80%, #40D2F5 140%)",
+    accent: "#FFBC00",
     badge: "80G Tax-Exempt NGO",
     textLight: true,
   },
@@ -83,8 +83,8 @@ export function GiftCardArtwork({
   hideCornerIcon?: boolean;
 }) {
   const theme = BRAND_THEMES[brand] || {
-    bg: "linear-gradient(135deg, #041B3D 0%, #0E4D78 68%, #40D2F5 130%)",
-    accent: "#FFBC00",
+    bg: "linear-gradient(135deg, #30054F 0%, #7E00E2 70%, #CF00FF 100%)",
+    accent: "#FFFFFF",
     badge: "e-Gift Voucher",
     textLight: true,
   };
@@ -96,13 +96,14 @@ export function GiftCardArtwork({
     >
       {/* Subtle Brand Lighting & Geometric Mesh */}
       <svg
-        className="absolute inset-0 w-full h-full opacity-20 pointer-events-none"
+        className="absolute inset-0 w-full h-full opacity-25 pointer-events-none"
         viewBox="0 0 320 200"
         fill="none"
         aria-hidden="true"
       >
-        <circle cx="280" cy="30" r="95" fill="white" fillOpacity="0.18" />
-        <circle cx="35" cy="180" r="65" stroke="white" strokeWidth="1.5" strokeDasharray="4 4" />
+        <circle cx="280" cy="30" r="95" fill="white" fillOpacity="0.16" />
+        <circle cx="35" cy="180" r="65" stroke={theme.accent} strokeWidth="1.5" strokeDasharray="4 4" />
+        <circle cx="268" cy="154" r="3.5" fill={theme.accent} fillOpacity="0.85" />
       </svg>
 
       {/* Top Row: Brand Pill & Icon */}

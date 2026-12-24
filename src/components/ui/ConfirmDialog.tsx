@@ -34,7 +34,7 @@ export function ConfirmDialog({
             className={`w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0 ${
               variant === "danger"
                 ? "bg-[var(--negative-bg)] text-[var(--negative-text)]"
-                : "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary-text)]"
+                : "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)]"
             }`}
           >
             {variant === "danger" ? (

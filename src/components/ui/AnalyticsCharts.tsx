@@ -90,7 +90,7 @@ export function AnalyticsRow({
                   className={cn(
                     "text-[12px] font-medium px-2.5 py-0.5 rounded-full",
                     left.comparisonPositive !== false
-                      ? "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary-text)]"
+                      ? "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)]"
                       : "bg-[var(--warning-bg)] text-[var(--warning-text)]"
                   )}
                 >
@@ -155,23 +155,23 @@ export function AnalyticsRow({
                             {displayVal}
                           </div>
 
-                          {/* Animated Bar (Bottom-to-Top, 800ms ease-out, 60ms stagger) */}
+                          {/* Animated Bar (Bottom-to-Top, 450ms ease-out, 25ms stagger) */}
                           <div
-                            className="w-full h-full rounded-[10px] overflow-hidden animate-bar-grow relative transition-all duration-200"
-                            style={{ animationDelay: `${i * 60}ms` }}
+                            className="w-full h-full rounded-[10px] overflow-hidden animate-bar-grow relative transition-all duration-150"
+                            style={{ animationDelay: `${i * 25}ms` }}
                           >
                             {isActive ? (
                               <div
                                 className="w-full h-full rounded-[10px]"
                                 style={{
-                                  background: "linear-gradient(180deg, #40D2F5 0%, #0284C7 100%)",
+                                  background: "linear-gradient(180deg, #40D2F5 0%, #7E00E2 100%)",
                                 }}
                               />
                             ) : (
                               <svg className="w-full h-full block" preserveAspectRatio="none" aria-hidden="true">
                                 <defs>
                                   <pattern
-                                    id={`skyHatch-${i}`}
+                                    id={`lavenderHatch-${i}`}
                                     width="7"
                                     height="7"
                                     patternTransform="rotate(-45 0 0)"
@@ -193,7 +193,7 @@ export function AnalyticsRow({
                                   width="100%"
                                   height="100%"
                                   rx="10"
-                                  fill={`url(#skyHatch-${i})`}
+                                  fill={`url(#lavenderHatch-${i})`}
                                 />
                               </svg>
                             )}
@@ -204,8 +204,8 @@ export function AnalyticsRow({
                             className={cn(
                               "absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full border-2 transition-all duration-200 z-10",
                               isActive
-                                ? "bg-white border-[#40D2F5] scale-110"
-                                : "bg-[#40D2F5]/75 border-[var(--bg-surface)]"
+                                ? "bg-[#FFBC00] border-white scale-110 shadow-xs"
+                                : "bg-[#7E00E2]/70 border-[var(--bg-surface)]"
                             )}
                           />
                         </div>
@@ -225,7 +225,7 @@ export function AnalyticsRow({
                       className={cn(
                         "flex-1 text-center text-[11px] leading-[16px] select-none transition-colors duration-150",
                         isActive
-                          ? "font-semibold text-[var(--brand-primary-text)]"
+                          ? "font-semibold text-[var(--brand-primary)]"
                           : "font-normal text-[var(--text-secondary)]"
                       )}
                     >
@@ -271,14 +271,26 @@ export function AnalyticsRow({
 
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 rounded-[12px] bg-[var(--bg-surface-secondary)]">
-              <div className="text-[12px] text-[var(--text-secondary)]">{right.metricA.label}</div>
+            <div
+              className="p-3 rounded-[12px] border border-[var(--border-subtle)]"
+              style={{ backgroundColor: "var(--accent-sky-soft)" }}
+            >
+              <div className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#40D2F5]" />
+                <span>{right.metricA.label}</span>
+              </div>
               <div className="mt-0.5 text-[16px] font-semibold text-[var(--text-primary)] tabular-nums">
                 {right.metricA.value}
               </div>
             </div>
-            <div className="p-3 rounded-[12px] bg-[var(--bg-surface-secondary)]">
-              <div className="text-[12px] text-[var(--text-secondary)]">{right.metricB.label}</div>
+            <div
+              className="p-3 rounded-[12px] border border-[var(--border-subtle)]"
+              style={{ backgroundColor: "var(--accent-coral-soft)" }}
+            >
+              <div className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F48050]" />
+                <span>{right.metricB.label}</span>
+              </div>
               <div className="mt-0.5 text-[16px] font-semibold text-[var(--text-primary)] tabular-nums">
                 {right.metricB.value}
               </div>

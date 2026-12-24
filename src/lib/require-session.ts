@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getSessionUser, SessionUser } from "./auth";
-import { prisma } from "./prisma";
 import { RoleKey } from "./rbac";
 
 export async function requireSession(allowedRoles?: RoleKey[]): Promise<{
@@ -15,11 +14,5 @@ export async function requireSession(allowedRoles?: RoleKey[]): Promise<{
     redirect("/");
   }
 
-  const unreadCount = user.tenantId
-    ? await prisma.notification.count({
-        where: { tenantId: user.tenantId, userId: user.id, isRead: false },
-      })
-    : 0;
-
-  return { user, unreadCount };
+  return { user, unreadCount: user.unreadCount ?? 0 };
 }

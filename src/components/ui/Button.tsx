@@ -25,7 +25,7 @@ export function Button({
     primary:
       "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] border border-transparent shadow-xs",
     secondary:
-      "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary-text)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)]",
+      "bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)]",
     outline:
       "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] border border-[var(--border-subtle)]",
     ghost:

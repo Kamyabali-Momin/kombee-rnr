@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import crypto from "crypto";
 import { prisma } from "./prisma";
@@ -73,6 +74,7 @@ export interface SessionUser {
   giverCapUsedPts: number;
   streakWeeks: number;
   preferredLanguage: string;
+  unreadCount?: number;
   tenant: {
     id: string;
     name: string;
@@ -87,7 +89,7 @@ export interface SessionUser {
   } | null;
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const cookieStore = await cookies();
   const raw = cookieStore.get(SESSION_COOKIE)?.value;
   if (!raw) return null;
@@ -118,6 +120,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
           auditorCanExport: true,
           planCode: true,
           status: true,
+        },
+      },
+      _count: {
+        select: {
+          notifications: { where: { isRead: false } },
         },
       },
     },
@@ -152,6 +159,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     giverCapUsedPts: user.giverCapUsedPts,
     streakWeeks: user.streakWeeks,
     preferredLanguage: user.preferredLanguage,
+    unreadCount: user._count.notifications,
     tenant: user.tenant,
   };
-}
+});
