@@ -650,7 +650,40 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
             </div>
             <Badge variant="warning">{trialOrgs} Active Trials</Badge>
           </div>
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-[var(--divider)]">
+            {tenants.filter((t) => t.status === "TRIAL").length === 0 ? (
+              <div className="p-6 text-center text-[var(--text-muted)]">No organisations currently in trial.</div>
+            ) : (
+              tenants
+                .filter((t) => t.status === "TRIAL")
+                .map((t) => {
+                  const expiry = t.trialEndsAt
+                    ? new Date(t.trialEndsAt)
+                    : new Date(new Date(t.createdAt).getTime() + 30 * 86400000);
+                  const remainingDays = Math.max(0, Math.ceil((expiry.getTime() - Date.now()) / 86400000));
+                  return (
+                    <div key={t.id} className="p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-semibold text-[14px]">{t.name}</div>
+                          <div className="text-[12px] text-[var(--text-muted)]">{t.planCode} • {t._count.users}/{t.seatLimit} seats</div>
+                        </div>
+                        <Badge variant={remainingDays <= 7 ? "error" : "warning"}>{remainingDays}d left</Badge>
+                      </div>
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--divider)]">
+                        <Button size="sm" variant="outline" disabled={submitting} onClick={() => handleExtendTrial(t.id, 14)}>
+                          Extend +14d
+                        </Button>
+                        <Button size="sm" onClick={() => setStatusConfirm({ tenant: t, nextStatus: "ACTIVE" })}>
+                          Convert to Active
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })
+            )}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[14px]">
               <thead>
                 <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
@@ -741,7 +774,23 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
               <Receipt className="w-4 h-4 text-[#F57F4D]" />
               <span className="text-[14px] font-semibold">Tenant Subscription &amp; GST Invoices</span>
             </div>
-            <div className="overflow-x-auto">
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {invoices.map((inv) => (
+                <div key={inv.id} className="p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-semibold text-[13px]">{inv.invoiceNumber}</span>
+                    <Badge variant={inv.status === "PAID" ? "success" : "warning"}>{inv.status}</Badge>
+                  </div>
+                  <div className="text-[13px] font-medium">{inv.tenant.name}</div>
+                  <div className="text-[12px] text-[var(--text-secondary)]">{inv.planName} ({inv.period})</div>
+                  <div className="flex items-center justify-between pt-2 border-t border-[var(--divider)]">
+                    <span className="font-semibold tabular-nums">{formatInr(inv.totalInr)}</span>
+                    <Button size="sm" variant="outline" onClick={() => setInvoicePreview(inv)}>View</Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
@@ -795,7 +844,26 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
             </div>
             <Badge variant="success">Platform Only</Badge>
           </div>
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-[var(--divider)]">
+            {rewards.map((r) => (
+              <div key={r.id} className="p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="font-semibold text-[14px]">{r.brand}</div>
+                    <div className="text-[12px] text-[var(--text-muted)]">{r.vendorPrimary} • {r.category}</div>
+                  </div>
+                  <Badge variant={r.inStock ? "success" : "error"}>{r.inStock ? "In Stock" : "Out of Stock"}</Badge>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-[var(--divider)]">
+                  <span className="text-[13px] font-semibold text-[var(--positive-text)] tabular-nums">Margin: {r.marginPct.toFixed(1)}%</span>
+                  <Button size="sm" variant="outline" onClick={() => toggleRewardStock(r)}>
+                    {r.inStock ? "Mark Out of Stock" : "Mark In Stock"}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[14px]">
               <thead>
                 <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
@@ -903,7 +971,19 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
             <ShieldCheck className="w-4 h-4 text-[var(--positive-accent)]" />
             <span className="text-[14px] font-semibold">Platform Audit Events</span>
           </div>
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-[var(--divider)]">
+            {auditLogs.map((log) => (
+              <div key={log.id} className="p-4 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[13px]">{log.tenant?.name || "Platform"}</span>
+                  <Badge variant="neutral">{log.module}</Badge>
+                </div>
+                <div className="text-[12px] font-medium">{log.action} • {log.targetId || "—"}</div>
+                <div className="text-[11px] text-[var(--text-muted)]">{log.actor.name} • {formatDate(log.createdAt)}</div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
                 <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">

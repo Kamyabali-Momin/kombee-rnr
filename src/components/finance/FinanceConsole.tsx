@@ -137,6 +137,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
     const m = new Date(t.createdAt).getMonth();
     if (m >= 0 && m < 12) monthTxTotals[m] += t.inrValue;
   });
+  const totalTxInr = monthTxTotals.reduce((s, v) => s + v, 0);
   const currentMonth = new Date().getMonth();
 
   const filteredTx = data.transactions.filter(
@@ -197,7 +198,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
           <AnalyticsRow
             left={{
               title: "Monthly Financial Activity",
-              mainValue: formatInr(debited + liabilityInr),
+              mainValue: formatInr(totalTxInr),
               comparison: `${data.transactions.length} entries`,
               activeIndex: currentMonth,
               series: MONTHS.map((label, idx) => ({
@@ -299,7 +300,27 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
             <div className="px-5 py-4 border-b border-[var(--divider)]">
               <h2 className="text-[15px] font-semibold">Employee-Wise Unredeemed Liability</h2>
             </div>
-            <div className="overflow-x-auto">
+            <div className="md:hidden divide-y divide-[var(--divider)]">
+              {data.users.map((u) => (
+                <div key={u.id} className="p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Avatar name={u.name} size="sm" />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[13px] truncate">{u.name}</div>
+                        <div className="text-[11px] text-[var(--text-muted)]">{u.employeeCode}</div>
+                      </div>
+                    </div>
+                    <span className="font-semibold text-[13px] tabular-nums">{formatInr(u.walletAvailablePts * rate)}</span>
+                  </div>
+                  <div className="flex justify-between text-[12px] text-[var(--text-secondary)] tabular-nums">
+                    <span>Available: <strong>{formatPoints(u.walletAvailablePts)}</strong></span>
+                    <span>Earned: {formatPoints(u.lifetimeEarnedPts)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
@@ -357,7 +378,24 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
             <Receipt className="w-4 h-4 text-[var(--positive-accent)]" />
             <span className="text-[14px] font-semibold">GST Tax Invoices</span>
           </div>
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-[var(--divider)]">
+            {data.invoices.map((inv) => (
+              <div key={inv.id} className="p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-semibold text-[13px]">{inv.invoiceNumber}</span>
+                  <Badge variant="success">{inv.status}</Badge>
+                </div>
+                <div className="text-[12px] text-[var(--text-secondary)]">
+                  {inv.period} • {inv.planName} ({inv.seats} seats)
+                </div>
+                <div className="flex justify-between text-[12px] tabular-nums pt-1 border-t border-[var(--divider)]">
+                  <span>GST: {formatInr(inv.gstAmountInr)}</span>
+                  <span className="font-semibold">Total: {formatInr(inv.totalInr)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[14px]">
               <thead>
                 <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
@@ -391,7 +429,33 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
           <div className="px-5 py-4 border-b border-[var(--divider)]">
             <span className="text-[14px] font-semibold">Redemption Orders &amp; FY Perquisites</span>
           </div>
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-[var(--divider)]">
+            {data.orders.map((o) => (
+              <div key={o.id} className="p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Avatar name={o.user.name} size="sm" />
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[13px] truncate">{o.user.name}</div>
+                      <div className="text-[11px] font-mono text-[var(--text-muted)]">{o.orderNumber} • {o.rewardItem.brand}</div>
+                    </div>
+                  </div>
+                  <Badge variant={o.status === "DELIVERED" ? "success" : "error"}>{o.status}</Badge>
+                </div>
+                <div className="flex items-center justify-between text-[12px] pt-2 border-t border-[var(--divider)]">
+                  <span className="font-semibold tabular-nums">{formatInr(o.denominationInr)}</span>
+                  {o.reconciled ? (
+                    <span className="inline-flex items-center gap-1 text-[var(--positive-text)]">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Reconciled
+                    </span>
+                  ) : o.status === "DELIVERED" ? (
+                    <Button size="sm" variant="outline" onClick={() => setReconcileTarget(o)}>Reconcile</Button>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[14px]">
               <thead>
                 <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">

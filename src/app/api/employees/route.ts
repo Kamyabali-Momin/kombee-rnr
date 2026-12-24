@@ -72,6 +72,17 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
       }
 
+      const [tenant, activeSeatCount] = await Promise.all([
+        prisma.tenant.findUnique({ where: { id: user.tenantId }, select: { seatLimit: true } }),
+        prisma.user.count({ where: { tenantId: user.tenantId, status: "ACTIVE" } }),
+      ]);
+      if (tenant && activeSeatCount >= tenant.seatLimit) {
+        return NextResponse.json(
+          { error: `Subscription seat limit (${tenant.seatLimit}) reached. Please upgrade your plan.` },
+          { status: 400 }
+        );
+      }
+
       const passwordHash = await bcrypt.hash("Password@123", 10);
       const roleStr = Array.isArray(roles) && roles.length ? roles.join(",") : roles || "EMPLOYEE";
       const primaryRole = roleStr.split(",")[0] || "EMPLOYEE";

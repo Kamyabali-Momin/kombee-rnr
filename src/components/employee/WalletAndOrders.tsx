@@ -342,21 +342,25 @@ export function WalletAndOrders({
                       {o.status === "DELIVERED" && o.voucherCode && (
                         <div className="flex flex-wrap items-center gap-2">
                           <div className="px-3 py-1.5 rounded-[8px] bg-[var(--bg-app)] border border-[var(--border-subtle)] font-mono text-[13px]">
-                            {o.voucherCode}
+                            {showPin ? o.voucherCode : `••••-••••-${o.voucherCode.slice(-4)}`}
                           </div>
                           <Button size="sm" variant="outline" icon={<Copy className="w-3.5 h-3.5" />} onClick={() => copyText(o.voucherCode!, "Voucher code")}>
                             Copy
                           </Button>
-                          {o.voucherPin && (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              icon={showPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                              onClick={() => setRevealedPins((p) => ({ ...p, [o.id]: !p[o.id] }))}
-                            >
-                              {showPin ? `PIN: ${o.voucherPin}` : "Reveal PIN"}
-                            </Button>
-                          )}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            icon={showPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            onClick={() => setRevealedPins((p) => ({ ...p, [o.id]: !p[o.id] }))}
+                          >
+                            {showPin
+                              ? o.voucherPin
+                                ? `Hide (PIN: ${o.voucherPin})`
+                                : "Hide Code"
+                              : o.voucherPin
+                              ? "Reveal Code & PIN"
+                              : "Reveal Code"}
+                          </Button>
                           <Button
                             size="sm"
                             variant="ghost"

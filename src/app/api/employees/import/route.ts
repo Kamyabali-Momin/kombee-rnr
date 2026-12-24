@@ -90,6 +90,19 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const [tenant, activeSeatCount] = await Promise.all([
+      prisma.tenant.findUnique({ where: { id: user.tenantId }, select: { seatLimit: true } }),
+      prisma.user.count({ where: { tenantId: user.tenantId, status: "ACTIVE" } }),
+    ]);
+    if (tenant && activeSeatCount + validRows.length > tenant.seatLimit) {
+      return NextResponse.json(
+        {
+          error: `Import exceeds subscription seat limit (${activeSeatCount + validRows.length} / ${tenant.seatLimit}).`,
+        },
+        { status: 400 }
+      );
+    }
+
     // Commit valid rows
     const passwordHash = await bcrypt.hash("Password@123", 10);
     let importedCount = 0;
