@@ -435,8 +435,13 @@ export function HrConfigManager({ section }: { section: string }) {
                     <Plug className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="font-semibold text-[15px]">{intg.provider.replace("_", " ")}</div>
-                    <div className="text-[12px] text-[#667085]">{intg.category} • {intg.status}</div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-[15px]">{intg.provider.replace("_", " ")}</span>
+                      <Badge variant={intg.status === "SANDBOX" ? "warning" : intg.status === "CONNECTED" ? "success" : "neutral"}>
+                        {intg.status === "SANDBOX" ? "Sandbox" : intg.status === "DISCONNECTED" ? "Disconnected" : intg.status}
+                      </Badge>
+                    </div>
+                    <div className="text-[12px] text-[var(--text-muted)]">{intg.category} • Configuration Required for Live</div>
                   </div>
                 </div>
                 <Button

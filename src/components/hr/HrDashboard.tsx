@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
+import { computeTenantBudgetSummary } from "@/lib/budget-summary";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
 
 interface DashboardData {
@@ -81,12 +82,26 @@ export function HrDashboard() {
   }
 
   const activeEmps = data.employees.filter((e) => e.status === "ACTIVE").length;
-  const companyBudgets = data.budgets.filter((b) => b.level === "COMPANY");
-  const totalAllocated = companyBudgets.reduce((s, b) => s + b.allocatedInr, 0);
-  const totalCommitted = data.budgets.filter((b) => b.level !== "COMPANY").reduce((s, b) => s + b.committedInr, 0);
-  const totalDebited = data.budgets.filter((b) => b.level !== "COMPANY").reduce((s, b) => s + b.debitedInr, 0);
-  const remaining = Math.max(0, totalAllocated - totalCommitted - totalDebited);
-  const utilisedPct = totalAllocated > 0 ? Math.round(((totalCommitted + totalDebited) / totalAllocated) * 100) : 0;
+  const {
+    allocated: totalAllocated,
+    committed: totalCommitted,
+    debited: totalDebited,
+    remaining,
+    utilisedPct,
+  } = computeTenantBudgetSummary(data.budgets);
+
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthCounts = new Array(12).fill(0);
+  data.recognitions.forEach((r) => {
+    const m = new Date(r.createdAt).getMonth();
+    if (m >= 0 && m < 12) monthCounts[m] += 1;
+  });
+  const currentMonth = new Date().getMonth();
+  const monthlySeries = MONTHS.map((label, idx) => ({
+    label,
+    value: monthCounts[idx],
+    formattedValue: `${monthCounts[idx]} ${monthCounts[idx] === 1 ? "post" : "posts"}`,
+  }));
 
   const uniqueRecognised = new Set(data.recognitions.map((r) => r.recipient.name)).size;
   const participationPct = activeEmps > 0 ? Math.min(100, Math.round((uniqueRecognised / activeEmps) * 100)) : 0;
@@ -142,7 +157,7 @@ export function HrDashboard() {
           { label: "Total Employees", value: data.employees.length, subtext: `${activeEmps} active` },
           { label: "Recognitions Given", value: data.recognitions.length, subtext: "Published posts" },
           { label: "Points Issued", value: formatPoints(pointsIssued), subtext: "Kudos & awards" },
-          { label: "Points Redeemed", value: formatPoints(pointsRedeemed), subtext: `${data.orders.length} orders` },
+          { label: "Points Redeemed", value: formatPoints(pointsRedeemed), subtext: `${data.orders.length} ${data.orders.length === 1 ? "order" : "orders"}` },
         ]}
       />
 
@@ -150,23 +165,10 @@ export function HrDashboard() {
       <AnalyticsRow
         left={{
           title: "Monthly Recognition Activity",
-          mainValue: `${data.recognitions.length} Posts`,
+          mainValue: `${data.recognitions.length} ${data.recognitions.length === 1 ? "Post" : "Posts"}`,
           comparison: `${formatPoints(pointsIssued)} total`,
-          activeIndex: 6,
-          series: [
-            { label: "Jan", value: 10, formattedValue: "10 posts" },
-            { label: "Feb", value: 14, formattedValue: "14 posts" },
-            { label: "Mar", value: 24, formattedValue: "24 posts" },
-            { label: "Apr", value: 12, formattedValue: "12 posts" },
-            { label: "May", value: 19, formattedValue: "19 posts" },
-            { label: "Jun", value: 8, formattedValue: "8 posts" },
-            { label: "Jul", value: 28, formattedValue: "28 posts" },
-            { label: "Aug", value: 20, formattedValue: "20 posts" },
-            { label: "Sep", value: 9, formattedValue: "9 posts" },
-            { label: "Oct", value: 16, formattedValue: "16 posts" },
-            { label: "Nov", value: 22, formattedValue: "22 posts" },
-            { label: "Dec", value: Math.max(data.recognitions.length, 12), formattedValue: `${data.recognitions.length} live` },
-          ],
+          activeIndex: currentMonth,
+          series: monthlySeries,
         }}
         right={{
           title: "Budget Overview",

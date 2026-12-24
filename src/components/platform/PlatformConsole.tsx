@@ -2,9 +2,24 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Gift, ShieldCheck, CheckCircle2, Clock } from "lucide-react";
+import {
+  Plus,
+  Gift,
+  ShieldCheck,
+  CheckCircle2,
+  Clock,
+  Search,
+  Edit3,
+  Eye,
+  Plug,
+  Settings,
+  Receipt,
+  CalendarClock,
+  Layers,
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { Card, KpiCard } from "@/components/ui/Card";
 import { Drawer } from "@/components/ui/Drawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input, Select } from "@/components/ui/Input";
@@ -18,6 +33,7 @@ import { formatDate, formatInr } from "@/lib/format";
 interface TenantRow {
   id: string;
   name: string;
+  legalName?: string | null;
   slug: string;
   planCode: string;
   status: string;
@@ -45,9 +61,12 @@ interface InvoiceRow {
   period: string;
   planName: string;
   seats: number;
+  subtotalInr: number;
+  gstAmountInr: number;
   totalInr: number;
   status: string;
-  tenant: { name: string };
+  issuedAt: string;
+  tenant: { name: string; gstin?: string | null };
 }
 
 interface AuditRow {
@@ -60,6 +79,41 @@ interface AuditRow {
   tenant: { name: string } | null;
 }
 
+interface IntegrationRow {
+  id: string;
+  provider: string;
+  category: string;
+  status: string;
+  tenant: { name: string };
+}
+
+const PLAN_CATALOGUE = [
+  {
+    code: "STARTER",
+    name: "Starter Plan",
+    pricePerSeatInr: 49,
+    frequency: "Monthly / Annual",
+    defaultSeats: 100,
+    features: ["Peer Kudos & Feed", "Basic Gift Cards", "Points Wallet", "Standard Reports"],
+  },
+  {
+    code: "GROWTH",
+    name: "Growth Plan",
+    pricePerSeatInr: 99,
+    frequency: "Monthly / Annual",
+    defaultSeats: 500,
+    features: ["Everything in Starter", "4-Bucket Budgets", "Nominations & Approvals", "Celebrations Automation", "HRMS Sync"],
+  },
+  {
+    code: "ENTERPRISE",
+    name: "Enterprise Plan",
+    pricePerSeatInr: 179,
+    frequency: "Annual Contract",
+    defaultSeats: 2500,
+    features: ["Everything in Growth", "Multi-Level L1–Ln Approvals", "Custom SSO & SAML", "Dedicated Account Manager", "FY Payroll Exports"],
+  },
+];
+
 export function PlatformConsole({ activeSection = "overview" }: { activeSection?: string }) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
@@ -67,11 +121,22 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
   const [rewards, setRewards] = useState<RewardRow[]>([]);
   const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditRow[]>([]);
+  const [integrations, setIntegrations] = useState<IntegrationRow[]>([]);
+
+  const [orgSearch, setOrgSearch] = useState("");
+  const [orgStatusFilter, setOrgStatusFilter] = useState("ALL");
+
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newPlan, setNewPlan] = useState("GROWTH");
   const [newSeats, setNewSeats] = useState("250");
   const [newStatus, setNewStatus] = useState("TRIAL");
+
+  const [editTarget, setEditTarget] = useState<TenantRow | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", planCode: "GROWTH", seatLimit: "250", status: "ACTIVE" });
+  const [detailTarget, setDetailTarget] = useState<TenantRow | null>(null);
+  const [invoicePreview, setInvoicePreview] = useState<InvoiceRow | null>(null);
+
   const [submitting, setSubmitting] = useState(false);
   const [statusConfirm, setStatusConfirm] = useState<{ tenant: TenantRow; nextStatus: string } | null>(null);
 
@@ -85,6 +150,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
         setRewards(data.rewardItems || []);
         setInvoices(data.invoices || []);
         setAuditLogs(data.auditLogs || []);
+        setIntegrations(data.integrations || []);
       }
     } finally {
       setLoading(false);
@@ -124,6 +190,50 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
     }
   }
 
+  async function handleEditTenant(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editTarget) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/platform", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "edit_tenant",
+          tenantId: editTarget.id,
+          name: editForm.name,
+          planCode: editForm.planCode,
+          seatLimit: Number(editForm.seatLimit),
+          status: editForm.status,
+        }),
+      });
+      if (res.ok) {
+        toast("Organisation updated");
+        setEditTarget(null);
+        loadData();
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleExtendTrial(tenantId: string, days: number) {
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/platform", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "extend_trial", tenantId, days }),
+      });
+      if (res.ok) {
+        toast(`Trial extended by ${days} days`);
+        loadData();
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   async function handleStatusChange() {
     if (!statusConfirm) return;
     setSubmitting(true);
@@ -147,28 +257,79 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
     }
   }
 
+  async function toggleRewardStock(r: RewardRow) {
+    const res = await fetch("/api/platform", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "toggle_reward_stock", rewardId: r.id, inStock: !r.inStock }),
+    });
+    if (res.ok) {
+      toast(`${r.brand} marked ${!r.inStock ? "In Stock" : "Out of Stock"}`);
+      loadData();
+    }
+  }
+
   const totalSeats = tenants.reduce((s, t) => s + t._count.users, 0);
   const activeOrgs = tenants.filter((t) => t.status === "ACTIVE").length;
   const trialOrgs = tenants.filter((t) => t.status === "TRIAL").length;
   const totalRevenue = invoices.reduce((s, i) => s + i.totalInr, 0);
+  const paidInvoices = invoices.filter((i) => i.status === "PAID").length;
   const activePct = tenants.length ? Math.round((activeOrgs / tenants.length) * 100) : 0;
+  const avgMargin =
+    rewards.length > 0
+      ? (rewards.reduce((s, r) => s + r.marginPct, 0) / rewards.length).toFixed(1)
+      : "0.0";
 
-  const title =
-    activeSection === "providers"
-      ? "Reward Providers & Margins"
-      : activeSection === "organisations"
-      ? "Organisations"
-      : activeSection === "billing"
-      ? "Platform Billing Overview"
-      : activeSection === "audit"
-      ? "Platform Audit Logs"
-      : "Platform Overview";
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthOrgCounts = new Array(12).fill(0);
+  tenants.forEach((t) => {
+    const m = new Date(t.createdAt).getMonth();
+    if (m >= 0 && m < 12) monthOrgCounts[m] += 1;
+  });
+  const currentMonth = new Date().getMonth();
+
+  const filteredTenants = tenants.filter((t) => {
+    const matchesSearch =
+      !orgSearch ||
+      t.name.toLowerCase().includes(orgSearch.toLowerCase()) ||
+      t.slug.toLowerCase().includes(orgSearch.toLowerCase());
+    const matchesStatus = orgStatusFilter === "ALL" || t.status === orgStatusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const titleMap: Record<string, string> = {
+    overview: "Platform Overview",
+    organisations: "Organisations",
+    plans: "Subscription Plans",
+    trials: "Trial Management",
+    billing: "Subscription Billing & Invoices",
+    providers: "Reward Providers & Margins",
+    partners: "Partner Management",
+    config: "Platform Configuration",
+    integrations: "Integration Management",
+    audit: "Platform Audit Logs",
+    settings: "Platform Settings",
+  };
+  const title = titleMap[activeSection] || "Platform Overview";
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title={title} subtitle="Loading platform operations..." />
+        <div className="grid grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-4">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="surface-card h-[144px] animate-pulse" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={title}
-        subtitle="Multi-tenant SaaS operations • Tenant PII isolated by default"
+        subtitle="Multi-tenant SaaS operations • Tenant employee PII isolated by default"
         action={
           <Button size="md" icon={<Plus className="w-4 h-4" />} onClick={() => setCreateOpen(true)}>
             New Organisation
@@ -196,32 +357,23 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
 
           <AnalyticsRow
             left={{
-              title: "Organisation Growth & Seat Adoption",
-              mainValue: `${totalSeats} Seats`,
-              comparison: `${tenants.length} Tenants`,
-              activeIndex: 6,
-              series: [
-                { label: "Jan", value: 1, formattedValue: "1 org" },
-                { label: "Feb", value: 1, formattedValue: "1 org" },
-                { label: "Mar", value: 2, formattedValue: "2 orgs" },
-                { label: "Apr", value: 1, formattedValue: "1 org" },
-                { label: "May", value: 2, formattedValue: "2 orgs" },
-                { label: "Jun", value: 1, formattedValue: "1 org" },
-                { label: "Jul", value: Math.max(2, tenants.length), formattedValue: `${tenants.length} orgs` },
-                { label: "Aug", value: 2, formattedValue: "2 orgs" },
-                { label: "Sep", value: 1, formattedValue: "1 org" },
-                { label: "Oct", value: 2, formattedValue: "2 orgs" },
-                { label: "Nov", value: Math.max(2, tenants.length), formattedValue: `${tenants.length} orgs` },
-                { label: "Dec", value: Math.max(2, tenants.length), formattedValue: `${tenants.length} orgs` },
-              ],
+              title: "Organisation Growth (By Registration Month)",
+              mainValue: `${tenants.length} Tenants`,
+              comparison: `${totalSeats} Seats`,
+              activeIndex: currentMonth,
+              series: MONTHS.map((label, idx) => ({
+                label,
+                value: monthOrgCounts[idx],
+                formattedValue: `${monthOrgCounts[idx]} ${monthOrgCounts[idx] === 1 ? "org" : "orgs"}`,
+              })),
             }}
             right={{
               title: "Subscription Overview",
               mainValue: formatInr(totalRevenue),
               statusLabel: "GST Compliant",
               progressPct: activePct,
-              metricA: { label: "Paid Invoices", value: String(invoices.length) },
-              metricB: { label: "Avg Margin", value: "6.5%" },
+              metricA: { label: "Paid Invoices", value: String(paidInvoices) },
+              metricB: { label: "Avg Margin", value: `${avgMargin}%` },
               legend: [
                 { label: "Active Plans", value: `${activeOrgs} orgs`, accent: true },
                 { label: "Qualified Trials", value: `${trialOrgs} orgs` },
@@ -231,26 +383,45 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
         </>
       )}
 
-      {/* Full-Width Organisations Table */}
-      {(activeSection === "overview" ||
-        activeSection === "organisations" ||
-        activeSection === "trials" ||
-        activeSection === "plans") && (
+      {/* Organisations Listing & Search/Filter */}
+      {(activeSection === "overview" || activeSection === "organisations") && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <h2 className="text-[18px] leading-[26px] font-semibold text-[var(--text-primary)]">
-                Recent Organisations
+                {activeSection === "overview" ? "Recent Organisations" : "All Subscribing Organisations"}
               </h2>
-              <span className="text-[12px] text-[var(--text-muted)]">{tenants.length} total</span>
+              <span className="text-[12px] text-[var(--text-muted)]">{filteredTenants.length} total</span>
             </div>
-            {activeSection === "overview" && (
+            {activeSection === "overview" ? (
               <Link
                 href="/platform/organisations"
                 className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 View All →
               </Link>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    value={orgSearch}
+                    onChange={(e) => setOrgSearch(e.target.value)}
+                    placeholder="Search organisations..."
+                    className="h-10 pl-9 pr-3 text-[13px] rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
+                  />
+                </div>
+                <Select
+                  value={orgStatusFilter}
+                  onChange={(e) => setOrgStatusFilter(e.target.value)}
+                  className="h-10 text-[13px] w-36"
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="TRIAL">Trial</option>
+                  <option value="SUSPENDED">Suspended</option>
+                </Select>
+              </div>
             )}
           </div>
 
@@ -262,21 +433,20 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                     <th className="px-5">Organisation</th>
                     <th className="px-5">Plan</th>
                     <th className="px-5">Status</th>
-                    <th className="px-5 text-right">Seats</th>
-                    <th className="px-5 text-right">Recognitions</th>
-                    <th className="px-5">Created</th>
+                    <th className="px-5 text-right">Seats Used / Limit</th>
+                    <th className="px-5 text-right">Activity</th>
                     <th className="px-5 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--divider)] text-[14px]">
-                  {loading ? (
+                  {filteredTenants.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-10 text-center text-[var(--text-muted)]">
-                        Loading organisations...
+                      <td colSpan={6} className="px-5 py-8 text-center text-[var(--text-muted)]">
+                        No organisations match the current filter.
                       </td>
                     </tr>
                   ) : (
-                    tenants.map((t, idx) => (
+                    filteredTenants.map((t, idx) => (
                       <tr
                         key={t.id}
                         className={`min-h-[64px] hover:bg-[var(--bg-hover)] transition-colors ${
@@ -284,8 +454,15 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                         }`}
                       >
                         <td className="px-5 py-3">
-                          <div className="font-medium text-[var(--text-primary)]">{t.name}</div>
-                          <div className="text-[12px] text-[var(--text-muted)]">{t.slug}</div>
+                          <div className="flex items-center gap-3">
+                            <Avatar name={t.name} size="md" />
+                            <div>
+                              <div className="font-medium text-[var(--text-primary)]">{t.name}</div>
+                              <div className="text-[12px] text-[var(--text-muted)]">
+                                {t.slug} • Joined {formatDate(t.createdAt)}
+                              </div>
+                            </div>
+                          </div>
                         </td>
                         <td className="px-5 py-3">
                           <Badge variant="neutral">{t.planCode}</Badge>
@@ -293,48 +470,64 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                         <td className="px-5 py-3">
                           <Badge
                             variant={
-                              t.status === "ACTIVE"
-                                ? "success"
-                                : t.status === "TRIAL"
-                                ? "warning"
-                                : "error"
+                              t.status === "ACTIVE" ? "success" : t.status === "TRIAL" ? "warning" : "error"
                             }
                           >
-                            {t.status === "ACTIVE" ? (
-                              <CheckCircle2 className="w-3 h-3" />
-                            ) : (
-                              <Clock className="w-3 h-3" />
-                            )}
+                            {t.status === "ACTIVE" && <CheckCircle2 className="w-3 h-3" />}
+                            {t.status === "TRIAL" && <Clock className="w-3 h-3" />}
                             {t.status}
                           </Badge>
                         </td>
-                        <td className="px-5 py-3 text-right tabular-nums">
+                        <td className="px-5 py-3 text-right tabular-nums text-[var(--text-secondary)]">
                           {t._count.users} / {t.seatLimit}
                         </td>
-                        <td className="px-5 py-3 text-right tabular-nums">
-                          {t._count.recognitions}
-                        </td>
-                        <td className="px-5 py-3 text-[var(--text-secondary)]">
-                          {formatDate(t.createdAt)}
+                        <td className="px-5 py-3 text-right tabular-nums text-[var(--text-secondary)]">
+                          {t._count.recognitions} posts • {t._count.orders} orders
                         </td>
                         <td className="px-5 py-3 text-right">
-                          {t.status !== "ACTIVE" ? (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setStatusConfirm({ tenant: t, nextStatus: "ACTIVE" })}
-                            >
-                              Activate
-                            </Button>
-                          ) : (
+                          <div className="inline-flex items-center gap-1.5">
                             <Button
                               size="sm"
                               variant="ghost"
-                              onClick={() => setStatusConfirm({ tenant: t, nextStatus: "SUSPENDED" })}
+                              icon={<Eye className="w-3.5 h-3.5" />}
+                              onClick={() => setDetailTarget(t)}
                             >
-                              Suspend
+                              Details
                             </Button>
-                          )}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              icon={<Edit3 className="w-3.5 h-3.5" />}
+                              onClick={() => {
+                                setEditTarget(t);
+                                setEditForm({
+                                  name: t.name,
+                                  planCode: t.planCode,
+                                  seatLimit: String(t.seatLimit),
+                                  status: t.status,
+                                });
+                              }}
+                            >
+                              Edit
+                            </Button>
+                            {t.status !== "ACTIVE" ? (
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => setStatusConfirm({ tenant: t, nextStatus: "ACTIVE" })}
+                              >
+                                Activate
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setStatusConfirm({ tenant: t, nextStatus: "SUSPENDED" })}
+                              >
+                                Suspend
+                              </Button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -346,12 +539,200 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
         </section>
       )}
 
-      {/* Reward Providers & Supplier Margins */}
+      {/* Dedicated Subscription Plans Page */}
+      {activeSection === "plans" && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {PLAN_CATALOGUE.map((plan) => {
+            const assigned = tenants.filter((t) => t.planCode === plan.code);
+            return (
+              <Card key={plan.code} className="flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Layers className="w-4 h-4 text-[#F57F4D]" />
+                      <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">{plan.name}</h2>
+                    </div>
+                    <Badge variant="success">Active</Badge>
+                  </div>
+                  <div className="text-[28px] font-semibold tabular-nums text-[var(--text-primary)]">
+                    {formatInr(plan.pricePerSeatInr)}
+                    <span className="text-[13px] font-normal text-[var(--text-muted)]"> / seat / mo</span>
+                  </div>
+                  <div className="text-[12px] text-[var(--text-secondary)]">
+                    Billing: {plan.frequency} • Up to {plan.defaultSeats} seats
+                  </div>
+                  <ul className="space-y-1.5 pt-2 border-t border-[var(--divider)] text-[13px] text-[var(--text-secondary)]">
+                    {plan.features.map((f) => (
+                      <li key={f} className="flex items-center gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[var(--positive-text)] shrink-0" />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="pt-3 border-t border-[var(--divider)] flex items-center justify-between text-[13px]">
+                  <span className="text-[var(--text-muted)]">Assigned Organisations</span>
+                  <span className="font-semibold tabular-nums">
+                    {assigned.length} {assigned.length === 1 ? "org" : "orgs"}
+                  </span>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Dedicated Trial Management Page */}
+      {activeSection === "trials" && (
+        <div className="surface-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-[var(--divider)] flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <CalendarClock className="w-4 h-4 text-[#F57F4D]" />
+              <span className="text-[14px] font-semibold">Qualified 30-Day Pilots &amp; Trial Management</span>
+            </div>
+            <Badge variant="warning">{trialOrgs} Active Trials</Badge>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-[14px]">
+              <thead>
+                <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
+                  <th className="px-5">Organisation</th>
+                  <th className="px-5">Trial Start</th>
+                  <th className="px-5">Trial Expiry</th>
+                  <th className="px-5">Remaining Days</th>
+                  <th className="px-5">Seat Usage</th>
+                  <th className="px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--divider)]">
+                {tenants.filter((t) => t.status === "TRIAL").length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-8 text-center text-[var(--text-muted)]">
+                      No organisations currently in trial.
+                    </td>
+                  </tr>
+                ) : (
+                  tenants
+                    .filter((t) => t.status === "TRIAL")
+                    .map((t) => {
+                      const expiry = t.trialEndsAt
+                        ? new Date(t.trialEndsAt)
+                        : new Date(new Date(t.createdAt).getTime() + 30 * 86400000);
+                      const remainingDays = Math.max(
+                        0,
+                        Math.ceil((expiry.getTime() - Date.now()) / 86400000)
+                      );
+                      return (
+                        <tr key={t.id} className="h-16 hover:bg-[var(--bg-hover)]">
+                          <td className="px-5 py-3">
+                            <div className="font-medium text-[var(--text-primary)]">{t.name}</div>
+                            <div className="text-[12px] text-[var(--text-muted)]">{t.planCode}</div>
+                          </td>
+                          <td className="px-5 py-3 text-[var(--text-secondary)]">{formatDate(t.createdAt)}</td>
+                          <td className="px-5 py-3 text-[var(--text-secondary)]">{formatDate(expiry)}</td>
+                          <td className="px-5 py-3">
+                            <Badge variant={remainingDays <= 7 ? "error" : "warning"}>
+                              {remainingDays} days left
+                            </Badge>
+                          </td>
+                          <td className="px-5 py-3 tabular-nums">
+                            {t._count.users} / {t.seatLimit}
+                          </td>
+                          <td className="px-5 py-3 text-right">
+                            <div className="inline-flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={submitting}
+                                onClick={() => handleExtendTrial(t.id, 14)}
+                              >
+                                Extend +14d
+                              </Button>
+                              <Button
+                                size="sm"
+                                onClick={() => setStatusConfirm({ tenant: t, nextStatus: "ACTIVE" })}
+                              >
+                                Convert to Active
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Dedicated Billing Overview Page */}
+      {activeSection === "billing" && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <KpiCard label="Total Subscription Revenue" value={formatInr(totalRevenue)} subtext="Incl. 18% GST" />
+            <KpiCard label="Paid Invoices" value={paidInvoices} subtext={`${invoices.length} total issued`} />
+            <KpiCard
+              label="Pending Invoices"
+              value={invoices.length - paidInvoices}
+              subtext="Awaiting settlement"
+            />
+          </div>
+          <div className="surface-card overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--divider)] flex items-center gap-2">
+              <Receipt className="w-4 h-4 text-[#F57F4D]" />
+              <span className="text-[14px] font-semibold">Tenant Subscription &amp; GST Invoices</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[14px]">
+                <thead>
+                  <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
+                    <th className="px-5">Invoice #</th>
+                    <th className="px-5">Organisation</th>
+                    <th className="px-5">Plan &amp; Period</th>
+                    <th className="px-5 text-right">Subtotal</th>
+                    <th className="px-5 text-right">GST (18%)</th>
+                    <th className="px-5 text-right">Total</th>
+                    <th className="px-5">Status</th>
+                    <th className="px-5 text-right">Preview</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--divider)]">
+                  {invoices.map((inv) => (
+                    <tr key={inv.id} className="h-16 hover:bg-[var(--bg-hover)]">
+                      <td className="px-5 py-3 font-mono text-[13px]">{inv.invoiceNumber}</td>
+                      <td className="px-5 py-3 font-medium">{inv.tenant.name}</td>
+                      <td className="px-5 py-3 text-[var(--text-secondary)]">
+                        {inv.planName} ({inv.period})
+                      </td>
+                      <td className="px-5 py-3 text-right tabular-nums">{formatInr(inv.subtotalInr)}</td>
+                      <td className="px-5 py-3 text-right tabular-nums">{formatInr(inv.gstAmountInr)}</td>
+                      <td className="px-5 py-3 text-right font-semibold tabular-nums">
+                        {formatInr(inv.totalInr)}
+                      </td>
+                      <td className="px-5 py-3">
+                        <Badge variant={inv.status === "PAID" ? "success" : "warning"}>{inv.status}</Badge>
+                      </td>
+                      <td className="px-5 py-3 text-right">
+                        <Button size="sm" variant="ghost" onClick={() => setInvoicePreview(inv)}>
+                          View
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reward Providers & Partner Management */}
       {(activeSection === "providers" || activeSection === "partners") && (
         <div className="surface-card overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--divider)] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Gift className="w-4 h-4 text-[var(--positive-accent)]" />
+              <Gift className="w-4 h-4 text-[#F57F4D]" />
               <span className="text-[14px] font-semibold">Reward Providers &amp; Confidential Margins</span>
             </div>
             <Badge variant="success">Platform Only</Badge>
@@ -365,6 +746,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                   <th className="px-5">Primary Vendor</th>
                   <th className="px-5">Stock</th>
                   <th className="px-5 text-right">Margin</th>
+                  <th className="px-5 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--divider)]">
@@ -384,6 +766,11 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                     <td className="px-5 py-3 text-right font-semibold text-[var(--positive-text)] tabular-nums">
                       {r.marginPct.toFixed(1)}%
                     </td>
+                    <td className="px-5 py-3 text-right">
+                      <Button size="sm" variant="outline" onClick={() => toggleRewardStock(r)}>
+                        {r.inStock ? "Mark Out of Stock" : "Mark In Stock"}
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -392,12 +779,71 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
         </div>
       )}
 
+      {/* Integration Management */}
+      {activeSection === "integrations" && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {integrations.map((intg) => (
+            <Card key={intg.id} className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Plug className="w-4 h-4 text-[#3ED6FF]" />
+                  <span className="font-semibold text-[14px]">{intg.provider}</span>
+                </div>
+                <Badge
+                  variant={
+                    intg.status === "CONNECTED"
+                      ? "success"
+                      : intg.status === "SANDBOX"
+                      ? "warning"
+                      : "neutral"
+                  }
+                >
+                  {intg.status === "SANDBOX" ? "Sandbox Mode" : intg.status}
+                </Badge>
+              </div>
+              <div className="text-[12px] text-[var(--text-secondary)]">
+                Tenant: <strong>{intg.tenant.name}</strong> • Category: {intg.category}
+              </div>
+              <div className="text-[11px] text-[var(--text-muted)]">
+                {intg.status === "SANDBOX"
+                  ? "Running in sandbox mode until production API credentials are configured."
+                  : "Active provider connection."}
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Platform Config & Settings */}
+      {(activeSection === "config" || activeSection === "settings") && (
+        <Card className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Settings className="w-4 h-4 text-[#F57F4D]" />
+            <h2 className="text-[16px] font-semibold">Global Platform Configuration</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-[13px]">
+            <div className="p-4 rounded-[12px] bg-[var(--bg-app)] border border-[var(--border-subtle)]">
+              <div className="text-[var(--text-muted)]">Default Data Residency</div>
+              <div className="font-semibold mt-1">ap-south-1 / sin1 (Asia-Pacific)</div>
+            </div>
+            <div className="p-4 rounded-[12px] bg-[var(--bg-app)] border border-[var(--border-subtle)]">
+              <div className="text-[var(--text-muted)]">Compliance Standard</div>
+              <div className="font-semibold mt-1">DPDP Act 2023 • Multi-Tenant Isolated</div>
+            </div>
+            <div className="p-4 rounded-[12px] bg-[var(--bg-app)] border border-[var(--border-subtle)]">
+              <div className="text-[var(--text-muted)]">Default Trial Window</div>
+              <div className="font-semibold mt-1">30 Days Qualified Pilot</div>
+            </div>
+          </div>
+        </Card>
+      )}
+
       {/* Platform Audit Logs */}
-      {(activeSection === "audit" || activeSection === "settings" || activeSection === "integrations" || activeSection === "billing") && (
+      {activeSection === "audit" && (
         <div className="surface-card overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--divider)] flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[var(--positive-accent)]" />
-            <span className="text-[14px] font-semibold">Recent Platform Audit Events</span>
+            <span className="text-[14px] font-semibold">Platform Audit Events</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-[13px]">
@@ -434,6 +880,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
         </div>
       )}
 
+      {/* Create Organisation Drawer */}
       <Drawer
         open={createOpen}
         onClose={() => setCreateOpen(false)}
@@ -452,7 +899,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
             <Select label="Subscription Plan" value={newPlan} onChange={(e) => setNewPlan(e.target.value)}>
               <option value="STARTER">Starter (₹49/seat/mo)</option>
               <option value="GROWTH">Growth (₹99/seat/mo)</option>
-              <option value="ENTERPRISE">Enterprise (Custom)</option>
+              <option value="ENTERPRISE">Enterprise (₹179/seat/mo)</option>
             </Select>
             <Input
               label="Seat Limit"
@@ -472,6 +919,125 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
             <Button type="submit" loading={submitting}>Provision Tenant</Button>
           </div>
         </form>
+      </Drawer>
+
+      {/* Edit Organisation Drawer */}
+      <Drawer
+        open={!!editTarget}
+        onClose={() => setEditTarget(null)}
+        title={`Edit ${editTarget?.name || "Organisation"}`}
+        description="Update subscription plan, seat allocation, or status."
+      >
+        <form onSubmit={handleEditTenant} className="space-y-4">
+          <Input
+            label="Organisation Name"
+            value={editForm.name}
+            onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+            required
+          />
+          <div className="grid grid-cols-2 gap-4">
+            <Select
+              label="Subscription Plan"
+              value={editForm.planCode}
+              onChange={(e) => setEditForm({ ...editForm, planCode: e.target.value })}
+            >
+              <option value="STARTER">Starter</option>
+              <option value="GROWTH">Growth</option>
+              <option value="ENTERPRISE">Enterprise</option>
+            </Select>
+            <Input
+              label="Seat Limit"
+              type="number"
+              value={editForm.seatLimit}
+              onChange={(e) => setEditForm({ ...editForm, seatLimit: e.target.value })}
+              min={10}
+              required
+            />
+          </div>
+          <Select
+            label="Status"
+            value={editForm.status}
+            onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+          >
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="TRIAL">TRIAL</option>
+            <option value="SUSPENDED">SUSPENDED</option>
+          </Select>
+          <div className="flex justify-end gap-3 pt-2">
+            <Button type="button" variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
+            <Button type="submit" loading={submitting}>Save Changes</Button>
+          </div>
+        </form>
+      </Drawer>
+
+      {/* Organisation Details Drawer */}
+      <Drawer
+        open={!!detailTarget}
+        onClose={() => setDetailTarget(null)}
+        title={detailTarget?.name || "Organisation Details"}
+        description="Tenant usage & subscription metadata (employee PII isolated)."
+      >
+        {detailTarget && (
+          <div className="space-y-4 text-[13px]">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-[10px] bg-[var(--bg-app)]">
+                <div className="text-[var(--text-muted)]">Slug</div>
+                <div className="font-semibold mt-0.5">{detailTarget.slug}</div>
+              </div>
+              <div className="p-3 rounded-[10px] bg-[var(--bg-app)]">
+                <div className="text-[var(--text-muted)]">Plan &amp; Status</div>
+                <div className="font-semibold mt-0.5">{detailTarget.planCode} • {detailTarget.status}</div>
+              </div>
+              <div className="p-3 rounded-[10px] bg-[var(--bg-app)]">
+                <div className="text-[var(--text-muted)]">Seats Used</div>
+                <div className="font-semibold mt-0.5">{detailTarget._count.users} / {detailTarget.seatLimit}</div>
+              </div>
+              <div className="p-3 rounded-[10px] bg-[var(--bg-app)]">
+                <div className="text-[var(--text-muted)]">Engagement Activity</div>
+                <div className="font-semibold mt-0.5">{detailTarget._count.recognitions} posts • {detailTarget._count.orders} orders</div>
+              </div>
+            </div>
+          </div>
+        )}
+      </Drawer>
+
+      {/* Invoice Preview Drawer */}
+      <Drawer
+        open={!!invoicePreview}
+        onClose={() => setInvoicePreview(null)}
+        title={invoicePreview?.invoiceNumber || "Invoice Preview"}
+        description="GST Tax Invoice Summary"
+      >
+        {invoicePreview && (
+          <div className="space-y-4 text-[13px]">
+            <div className="p-4 rounded-[12px] bg-[var(--bg-app)] border border-[var(--border-subtle)] space-y-2">
+              <div className="flex justify-between">
+                <span className="text-[var(--text-muted)]">Organisation</span>
+                <span className="font-semibold">{invoicePreview.tenant.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--text-muted)]">Plan &amp; Period</span>
+                <span>{invoicePreview.planName} • {invoicePreview.period}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--text-muted)]">Seats Billed</span>
+                <span>{invoicePreview.seats}</span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-[var(--divider)]">
+                <span className="text-[var(--text-muted)]">Subtotal</span>
+                <span>{formatInr(invoicePreview.subtotalInr)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--text-muted)]">GST (18%)</span>
+                <span>{formatInr(invoicePreview.gstAmountInr)}</span>
+              </div>
+              <div className="flex justify-between font-semibold text-[15px] pt-2 border-t border-[var(--divider)]">
+                <span>Total Amount</span>
+                <span>{formatInr(invoicePreview.totalInr)}</span>
+              </div>
+            </div>
+          </div>
+        )}
       </Drawer>
 
       <ConfirmDialog

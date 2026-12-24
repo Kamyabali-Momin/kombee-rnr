@@ -217,7 +217,20 @@ export function WalletAndOrders({
                         <div className="font-medium text-[var(--text-primary)]">{t.reason}</div>
                         <div className="text-[12px] text-[var(--text-muted)]">Ref: {t.referenceId}</div>
                       </td>
-                      <td className="px-5 py-3"><Badge variant="neutral">{t.type}</Badge></td>
+                      <td className="px-5 py-3">
+                        <Badge variant="neutral">
+                          {{
+                            CREDIT_KUDOS: "Recognition Received",
+                            CREDIT_AWARD: "Award Received",
+                            CREDIT_BIRTHDAY: "Birthday Bonus",
+                            CREDIT_ANNIVERSARY: "Work Anniversary",
+                            REDEEM_DEBIT: "Reward Redeemed",
+                            REFUND: "Redemption Refunded",
+                            EXPIRY: "Points Expired",
+                            ADJUSTMENT: "Adjustment",
+                          }[t.type] || t.type}
+                        </Badge>
+                      </td>
                       <td
                         className={`px-5 py-3 text-right font-semibold tabular-nums ${
                           t.pointsSigned >= 0 ? "text-[var(--positive-text)]" : "text-[var(--negative-text)]"

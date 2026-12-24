@@ -420,7 +420,7 @@ async function main() {
       level: "COMPANY",
       allocatedInr: 2500000,
       committedInr: 10000,
-      debitedInr: 345000,
+      debitedInr: 125000,
     },
   });
 
@@ -735,6 +735,7 @@ async function main() {
       voucherPin: "739201",
       voucherExpiresAt: new Date(Date.now() + 300 * 86400000),
       reconciled: true,
+      createdAt: new Date(Date.now() - 5 * 86400000),
     },
   });
 

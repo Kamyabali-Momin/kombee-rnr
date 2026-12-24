@@ -467,19 +467,70 @@ export function HrEmployeesManager() {
 
           {step === 1 && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-medium text-[#344054]">
-                  Paste CSV or edit sample rows below
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[13px] font-medium text-[var(--text-primary)]">
+                  Upload a CSV file or paste rows below
                 </span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  icon={<Download className="w-3.5 h-3.5" />}
-                  onClick={() => setCsvText(SAMPLE_CSV)}
-                >
-                  Reset Sample
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    icon={<Download className="w-3.5 h-3.5" />}
+                    onClick={() => {
+                      const blob = new Blob([SAMPLE_CSV], { type: "text/csv;charset=utf-8;" });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = "kombee-employees-sample.csv";
+                      a.click();
+                      URL.revokeObjectURL(url);
+                      toast("Sample CSV downloaded");
+                    }}
+                  >
+                    Sample CSV
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setCsvText(SAMPLE_CSV)}
+                  >
+                    Reset Sample
+                  </Button>
+                </div>
               </div>
+
+              <label
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const f = e.dataTransfer.files?.[0];
+                  if (f) {
+                    f.text().then((txt) => {
+                      setCsvText(txt);
+                      toast(`Loaded ${f.name}`);
+                    });
+                  }
+                }}
+                className="flex items-center justify-center gap-2 h-14 px-4 rounded-[10px] border border-dashed border-[var(--border-subtle)] hover:border-[#3ED6FF] bg-[var(--bg-app)] text-[13px] text-[var(--text-secondary)] cursor-pointer transition-colors"
+              >
+                <Upload className="w-4 h-4 text-[#F57F4D]" />
+                <span>Drag &amp; drop a .csv file here, or click to browse</span>
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) {
+                      f.text().then((txt) => {
+                        setCsvText(txt);
+                        toast(`Loaded ${f.name}`);
+                      });
+                    }
+                  }}
+                />
+              </label>
+
               <textarea
                 rows={6}
                 value={csvText}
@@ -552,8 +603,31 @@ export function HrEmployeesManager() {
                   </div>
                 ))}
               </div>
-              <div className="flex justify-between">
-                <Button variant="outline" onClick={() => setStep(1)}>Fix CSV</Button>
+              <div className="flex flex-wrap justify-between gap-2">
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => setStep(1)}>Fix CSV</Button>
+                  <Button
+                    variant="outline"
+                    icon={<Download className="w-3.5 h-3.5" />}
+                    onClick={() => {
+                      const errCsv =
+                        "Row,Field,Message\n" +
+                        validationResult.errors
+                          .map((e) => `${e.rowNumber},${e.field},"${e.message.replace(/"/g, '""')}"`)
+                          .join("\n");
+                      const blob = new Blob([errCsv], { type: "text/csv;charset=utf-8;" });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = "kombee-import-errors.csv";
+                      a.click();
+                      URL.revokeObjectURL(url);
+                      toast("Error report CSV downloaded");
+                    }}
+                  >
+                    Error Report
+                  </Button>
+                </div>
                 <Button
                   disabled={validationResult.validCount === 0}
                   onClick={() => setStep(5)}

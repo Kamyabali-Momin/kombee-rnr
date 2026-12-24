@@ -151,43 +151,45 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
       />
 
       {/* Row 02: 65% / 35% Analytics */}
-      <AnalyticsRow
-        left={{
-          title: "Recognition Activity",
-          mainValue: `${feed.length} Celebrations`,
-          comparison: `${receivedCount} received`,
-          activeIndex: 6,
-          series: [
-            { label: "Jan", value: 2, formattedValue: "2 posts" },
-            { label: "Feb", value: 3, formattedValue: "3 posts" },
-            { label: "Mar", value: 5, formattedValue: "5 posts" },
-            { label: "Apr", value: 2, formattedValue: "2 posts" },
-            { label: "May", value: 4, formattedValue: "4 posts" },
-            { label: "Jun", value: 1, formattedValue: "1 post" },
-            { label: "Jul", value: 6, formattedValue: "6 posts" },
-            { label: "Aug", value: 4, formattedValue: "4 posts" },
-            { label: "Sep", value: 2, formattedValue: "2 posts" },
-            { label: "Oct", value: 3, formattedValue: "3 posts" },
-            { label: "Nov", value: 5, formattedValue: "5 posts" },
-            { label: "Dec", value: Math.max(2, feed.length), formattedValue: `${feed.length} live` },
-          ],
-        }}
-        right={{
-          title: "Wallet Summary",
-          mainValue: formatInr(walletInr),
-          statusLabel: "Ready to Redeem",
-          progressPct: levelPct,
-          metricA: { label: "Lifetime Earned", value: formatPoints(lifetimeEarnedPts) },
-          metricB: {
-            label: "Monthly Allowance Left",
-            value: `${Math.max(0, (user.tenant?.monthlyGiverCapPts || 1000) - user.giverCapUsedPts)} pts`,
-          },
-          legend: [
-            { label: "Available Balance", value: formatPoints(availablePts), accent: true },
-            { label: "Redeemed Total", value: formatPoints(redeemedPts) },
-          ],
-        }}
-      />
+      {(() => {
+        const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const monthCounts = new Array(12).fill(0);
+        feed.forEach((r) => {
+          const m = new Date(r.createdAt).getMonth();
+          if (m >= 0 && m < 12) monthCounts[m] += 1;
+        });
+        const currentMonth = new Date().getMonth();
+        return (
+          <AnalyticsRow
+            left={{
+              title: "Recognition Activity",
+              mainValue: `${feed.length} ${feed.length === 1 ? "Celebration" : "Celebrations"}`,
+              comparison: `${receivedCount} received`,
+              activeIndex: currentMonth,
+              series: MONTHS.map((label, idx) => ({
+                label,
+                value: monthCounts[idx],
+                formattedValue: `${monthCounts[idx]} ${monthCounts[idx] === 1 ? "post" : "posts"}`,
+              })),
+            }}
+            right={{
+              title: "Wallet Summary",
+              mainValue: formatInr(walletInr),
+              statusLabel: "Ready to Redeem",
+              progressPct: levelPct,
+              metricA: { label: "Lifetime Earned", value: formatPoints(lifetimeEarnedPts) },
+              metricB: {
+                label: "Monthly Allowance Left",
+                value: `${Math.max(0, (user.tenant?.monthlyGiverCapPts || 1000) - user.giverCapUsedPts)} pts`,
+              },
+              legend: [
+                { label: "Available Balance", value: formatPoints(availablePts), accent: true },
+                { label: "Redeemed Total", value: formatPoints(redeemedPts) },
+              ],
+            }}
+          />
+        );
+      })()}
 
       {/* Row 03: Compact Social Recognition Post Cards */}
       <section className="space-y-3">

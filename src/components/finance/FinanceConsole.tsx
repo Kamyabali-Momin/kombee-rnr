@@ -1,23 +1,37 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, CheckCircle2, Receipt } from "lucide-react";
+import { Download, CheckCircle2, Receipt, Search } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { KpiCard } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { computeTenantBudgetSummary } from "@/lib/budget-summary";
 import { useToast } from "@/components/ui/Toast";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
+
+const TX_TYPE_LABELS: Record<string, string> = {
+  CREDIT_KUDOS: "Recognition Received",
+  CREDIT_AWARD: "Award Received",
+  CREDIT_BIRTHDAY: "Birthday Bonus",
+  CREDIT_ANNIVERSARY: "Work Anniversary Bonus",
+  REDEEM_DEBIT: "Reward Redeemed",
+  REFUND: "Redemption Refunded",
+  EXPIRY: "Points Expired",
+  ADJUSTMENT: "Manual Adjustment",
+};
 
 export function FinanceConsole({ section = "overview" }: { section?: string }) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
   const [data, setData] = useState<{
     tenant: { name: string; gstin: string | null; prepaidEscrowInr: number; pointToInrRate: number } | null;
-    budgets: { id: string; name: string; level: string; allocatedInr: number; committedInr: number; debitedInr: number }[];
+    budgets: { id: string; name: string; fiscalYear?: string; level: string; allocatedInr: number; committedInr: number; debitedInr: number }[];
     transactions: { id: string; type: string; pointsSigned: number; inrValue: number; referenceId: string; reason: string; createdAt: string; user: { name: string; employeeCode: string } }[];
     orders: { id: string; orderNumber: string; denominationInr: number; pointsDeducted: number; status: string; reconciled: boolean; fiscalYear: string; createdAt: string; user: { name: string; payrollId: string | null }; rewardItem: { brand: string; isTaxExempt: boolean } }[];
     invoices: { id: string; invoiceNumber: string; period: string; planName: string; seats: number; subtotalInr: number; gstAmountInr: number; totalInr: number; status: string }[];
@@ -102,7 +116,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
     return (
       <div className="space-y-6">
         <PageHeader title="Finance Overview" subtitle="Loading financial records..." />
-        <div className="grid grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1fr_1fr] gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-4">
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="surface-card h-[144px] animate-pulse" />
           ))}
@@ -111,23 +125,41 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
     );
   }
 
-  const companyBudgets = data.budgets.filter((b) => b.level === "COMPANY");
-  const allocated = companyBudgets.reduce((s, b) => s + b.allocatedInr, 0);
-  const committed = data.budgets.filter((b) => b.level !== "COMPANY").reduce((s, b) => s + b.committedInr, 0);
-  const debited = data.budgets.filter((b) => b.level !== "COMPANY").reduce((s, b) => s + b.debitedInr, 0);
-  const available = Math.max(0, allocated - committed - debited);
+  const { allocated, committed, debited, remaining: available } = computeTenantBudgetSummary(data.budgets);
   const availablePct = allocated > 0 ? Math.round((available / allocated) * 100) : 0;
   const outstandingPts = data.users.reduce((s, u) => s + u.walletAvailablePts, 0);
   const rate = data.tenant?.pointToInrRate || 1;
   const liabilityInr = outstandingPts * rate;
 
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthTxTotals = new Array(12).fill(0);
+  data.transactions.forEach((t) => {
+    const m = new Date(t.createdAt).getMonth();
+    if (m >= 0 && m < 12) monthTxTotals[m] += t.inrValue;
+  });
+  const currentMonth = new Date().getMonth();
+
+  const filteredTx = data.transactions.filter(
+    (t) =>
+      !search ||
+      t.user.name.toLowerCase().includes(search.toLowerCase()) ||
+      t.referenceId.toLowerCase().includes(search.toLowerCase()) ||
+      t.reason.toLowerCase().includes(search.toLowerCase())
+  );
+
   const title =
-    section === "billing"
+    section === "budgets"
+      ? "Budget Summary"
+      : section === "liability"
+      ? "Points Liability"
+      : section === "billing" || section === "invoices"
       ? "Subscription Billing & GST Invoices"
-      : section === "payroll"
-      ? "FY 2026–27 Perquisite & Payroll Export"
-      : section === "reconciliation"
+      : section === "payroll" || section === "reports"
+      ? "FY 2026–27 Perquisite & Financial Reports"
+      : section === "reconciliation" || section === "redemptions"
       ? "Redemption Order Reconciliation"
+      : section === "topups"
+      ? "Prepaid Escrow Top-Ups"
       : section === "ledger"
       ? "Transaction Ledger"
       : "Finance Overview";
@@ -139,7 +171,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
         subtitle={`GSTIN: ${data.tenant?.gstin || "Pending"} • Prepaid Escrow: ${formatInr(data.tenant?.prepaidEscrowInr || 0)} • Supplier margins hidden`}
         action={
           <Button size="md" icon={<Download className="w-4 h-4" />} onClick={exportPayrollCsv}>
-            Export Report
+            Export Payroll CSV
           </Button>
         }
       />
@@ -167,21 +199,12 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
               title: "Monthly Financial Activity",
               mainValue: formatInr(debited + liabilityInr),
               comparison: `${data.transactions.length} entries`,
-              activeIndex: 6,
-              series: [
-                { label: "Jan", value: 18000, formattedValue: "₹18k" },
-                { label: "Feb", value: 24000, formattedValue: "₹24k" },
-                { label: "Mar", value: 36000, formattedValue: "₹36k" },
-                { label: "Apr", value: 19000, formattedValue: "₹19k" },
-                { label: "May", value: 29000, formattedValue: "₹29k" },
-                { label: "Jun", value: 14000, formattedValue: "₹14k" },
-                { label: "Jul", value: 38200, formattedValue: "₹38.2k" },
-                { label: "Aug", value: 28000, formattedValue: "₹28k" },
-                { label: "Sep", value: 15000, formattedValue: "₹15k" },
-                { label: "Oct", value: 21000, formattedValue: "₹21k" },
-                { label: "Nov", value: 31000, formattedValue: "₹31k" },
-                { label: "Dec", value: Math.max(12000, debited), formattedValue: formatInr(debited) },
-              ],
+              activeIndex: currentMonth,
+              series: MONTHS.map((label, idx) => ({
+                label,
+                value: monthTxTotals[idx],
+                formattedValue: formatInr(monthTxTotals[idx]),
+              })),
             }}
             right={{
               title: "Budget Distribution",
@@ -199,7 +222,98 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
         </>
       )}
 
-      {(section === "topups") && (
+      {/* Dedicated Budget Summary View */}
+      {section === "budgets" && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <KpiCard label="Total Allocated" value={formatInr(allocated)} subtext="Company master cap" />
+            <KpiCard label="Committed" value={formatInr(committed)} subtext="Pending nominations" />
+            <KpiCard label="Debited" value={formatInr(debited)} subtext="Approved & spent" />
+            <KpiCard label="Remaining" value={formatInr(available)} subtext={`${availablePct}% available`} />
+          </div>
+          <div className="surface-card overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--divider)]">
+              <h2 className="text-[15px] font-semibold">All Budget Pools (Company, Department &amp; Manager)</h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[14px]">
+                <thead>
+                  <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
+                    <th className="px-5">Budget Name</th>
+                    <th className="px-5">Level</th>
+                    <th className="px-5 text-right">Allocated</th>
+                    <th className="px-5 text-right">Committed</th>
+                    <th className="px-5 text-right">Debited</th>
+                    <th className="px-5 text-right">Remaining</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--divider)]">
+                  {data.budgets.map((b) => {
+                    const rem = Math.max(0, b.allocatedInr - b.committedInr - b.debitedInr);
+                    return (
+                      <tr key={b.id} className="h-14 hover:bg-[var(--bg-hover)]">
+                        <td className="px-5 font-medium">{b.name}</td>
+                        <td className="px-5"><Badge variant="neutral">{b.level}</Badge></td>
+                        <td className="px-5 text-right tabular-nums">{formatInr(b.allocatedInr)}</td>
+                        <td className="px-5 text-right tabular-nums text-[var(--warning-text)]">{formatInr(b.committedInr)}</td>
+                        <td className="px-5 text-right tabular-nums">{formatInr(b.debitedInr)}</td>
+                        <td className="px-5 text-right tabular-nums font-semibold text-[var(--positive-text)]">{formatInr(rem)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Dedicated Points Liability View */}
+      {section === "liability" && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <KpiCard label="Total Outstanding Points" value={formatPoints(outstandingPts)} subtext="Unredeemed employee wallets" />
+            <KpiCard label="Monetary Liability" value={formatInr(liabilityInr)} subtext={`At 1 pt = ₹${rate}`} />
+            <KpiCard label="Prepaid Escrow Coverage" value={formatInr(data.tenant?.prepaidEscrowInr || 0)} subtext="Available escrow balance" />
+          </div>
+          <div className="surface-card overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--divider)]">
+              <h2 className="text-[15px] font-semibold">Employee-Wise Unredeemed Liability</h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[14px]">
+                <thead>
+                  <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
+                    <th className="px-5">Employee</th>
+                    <th className="px-5">Code</th>
+                    <th className="px-5 text-right">Available Points</th>
+                    <th className="px-5 text-right">Liability (INR)</th>
+                    <th className="px-5 text-right">Lifetime Earned</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--divider)]">
+                  {data.users.map((u) => (
+                    <tr key={u.id} className="h-14 hover:bg-[var(--bg-hover)]">
+                      <td className="px-5 font-medium">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar name={u.name} size="sm" />
+                          <span>{u.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-5 text-[var(--text-muted)]">{u.employeeCode}</td>
+                      <td className="px-5 text-right tabular-nums font-medium">{formatPoints(u.walletAvailablePts)}</td>
+                      <td className="px-5 text-right tabular-nums font-semibold">{formatInr(u.walletAvailablePts * rate)}</td>
+                      <td className="px-5 text-right tabular-nums text-[var(--text-secondary)]">{formatPoints(u.lifetimeEarnedPts)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {section === "topups" && (
         <div className="surface-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-[16px] font-semibold">Prepaid Reward Escrow Top-Up</h2>
@@ -211,14 +325,14 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
               min={5000}
               value={topupAmt}
               onChange={(e) => setTopupAmt(e.target.value)}
-              className="h-9 w-36 px-3 text-[14px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[9px] tabular-nums"
+              className="h-10 w-36 px-3 text-[14px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] tabular-nums"
             />
             <Button type="submit">Add Funds (Sandbox)</Button>
           </form>
         </div>
       )}
 
-      {section === "billing" && (
+      {(section === "billing" || section === "invoices") && (
         <div className="surface-card overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--divider)] flex items-center gap-2">
             <Receipt className="w-4 h-4 text-[var(--positive-accent)]" />
@@ -253,7 +367,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
         </div>
       )}
 
-      {(section === "reconciliation" || section === "payroll") && (
+      {(section === "reconciliation" || section === "redemptions" || section === "payroll" || section === "reports") && (
         <div className="surface-card overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--divider)]">
             <span className="text-[14px] font-semibold">Redemption Orders &amp; FY Perquisites</span>
@@ -302,14 +416,27 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
         </div>
       )}
 
-      {/* Row 03: Full-Width Recent Transactions Table */}
-      {(section === "overview" || section === "ledger" || section === "liability" || section === "reports" || section === "budgets") && (
+      {/* Transaction Ledger (Overview & Ledger) */}
+      {(section === "overview" || section === "ledger") && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[18px] leading-[26px] font-semibold text-[var(--text-primary)]">
-              Recent Transactions
-            </h2>
-            <span className="text-[12px] text-[var(--text-muted)]">{data.transactions.length} entries</span>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-[18px] leading-[26px] font-semibold text-[var(--text-primary)]">
+                {section === "ledger" ? "Complete Transaction Ledger" : "Recent Transactions"}
+              </h2>
+              <span className="text-[12px] text-[var(--text-muted)]">{filteredTx.length} entries</span>
+            </div>
+            {section === "ledger" && (
+              <div className="relative w-full sm:w-64">
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search employee or reference..."
+                  className="w-full h-9 pl-9 pr-3 text-[13px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[9px]"
+                />
+              </div>
+            )}
           </div>
           <div className="surface-card overflow-hidden">
             <div className="overflow-x-auto">
@@ -319,13 +446,13 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                     <th className="px-5">Date</th>
                     <th className="px-5">Employee</th>
                     <th className="px-5">Type</th>
-                    <th className="px-5">Reason</th>
+                    <th className="px-5">Reason &amp; Ref</th>
                     <th className="px-5 text-right">Points</th>
                     <th className="px-5 text-right">INR Value</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--divider)]">
-                  {data.transactions.slice(0, 10).map((t, idx) => (
+                  {filteredTx.slice(0, section === "ledger" ? 50 : 10).map((t, idx) => (
                     <tr
                       key={t.id}
                       className={`min-h-[64px] hover:bg-[var(--bg-hover)] ${
@@ -339,8 +466,13 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                           <span>{t.user.name}</span>
                         </div>
                       </td>
-                      <td className="px-5 py-3"><Badge variant="neutral">{t.type}</Badge></td>
-                      <td className="px-5 py-3 text-[var(--text-secondary)]">{t.reason}</td>
+                      <td className="px-5 py-3">
+                        <Badge variant="neutral">{TX_TYPE_LABELS[t.type] || t.type}</Badge>
+                      </td>
+                      <td className="px-5 py-3 text-[var(--text-secondary)]">
+                        <div>{t.reason}</div>
+                        <div className="text-[11px] text-[var(--text-muted)]">Ref: {t.referenceId}</div>
+                      </td>
                       <td
                         className={`px-5 py-3 text-right font-medium tabular-nums ${
                           t.pointsSigned >= 0 ? "text-[var(--positive-text)]" : "text-[var(--negative-text)]"

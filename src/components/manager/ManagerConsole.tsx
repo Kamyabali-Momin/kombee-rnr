@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Award, CheckCircle2, XCircle, Lock } from "lucide-react";
+import { Award, CheckCircle2, XCircle, Lock, Download } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { KpiCard } from "@/components/ui/Card";
 import { Drawer } from "@/components/ui/Drawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Select } from "@/components/ui/Input";
@@ -11,6 +12,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
+import { useSessionUser } from "@/components/layout/SessionContext";
 import { useToast } from "@/components/ui/Toast";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
 
@@ -38,6 +40,7 @@ interface BudgetRow {
 }
 
 export function ManagerConsole({ section = "overview" }: { section?: string }) {
+  const user = useSessionUser();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [team, setTeam] = useState<{ id: string; name: string; designation: string | null; email: string }[]>([]);
@@ -142,7 +145,38 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
   const remaining = Math.max(0, allocated - committed - debited);
   const utilisationPct = allocated > 0 ? Math.round(((committed + debited) / allocated) * 100) : 0;
   const approvedCount = nominations.filter((n) => n.status === "APPROVED").length;
-  const pendingCount = nominations.filter((n) => n.status === "PENDING").length;
+  const approvableQueue = nominations.filter(
+    (n) => n.status === "PENDING" && n.nominator.id !== user?.id && n.nominee.id !== user?.id
+  );
+  const pendingCount = approvableQueue.length;
+  const displayedNominations = section === "approvals" ? approvableQueue : nominations;
+
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthNomCounts = new Array(12).fill(0);
+  nominations.forEach((n) => {
+    const m = new Date(n.createdAt).getMonth();
+    if (m >= 0 && m < 12) monthNomCounts[m] += 1;
+  });
+  const currentMonth = new Date().getMonth();
+
+  function exportTeamCsv() {
+    const header = "Employee,Designation,Email,Approved_Awards,Points_Received\n";
+    const rows = team
+      .map((m) => {
+        const mNoms = nominations.filter((n) => n.nominee.id === m.id && n.status === "APPROVED");
+        const pts = mNoms.reduce((s, n) => s + n.points, 0);
+        return `"${m.name}","${m.designation || "Team Member"}",${m.email},${mNoms.length},${pts}`;
+      })
+      .join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "kombee-team-report.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast("Team report CSV downloaded");
+  }
 
   const title =
     section === "team"
@@ -193,21 +227,12 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
               title: "Team Recognition Trends",
               mainValue: `${nominations.length} Awards`,
               comparison: `${approvedCount} approved`,
-              activeIndex: 6,
-              series: [
-                { label: "Jan", value: 2, formattedValue: "2 awards" },
-                { label: "Feb", value: 3, formattedValue: "3 awards" },
-                { label: "Mar", value: 5, formattedValue: "5 awards" },
-                { label: "Apr", value: 2, formattedValue: "2 awards" },
-                { label: "May", value: 4, formattedValue: "4 awards" },
-                { label: "Jun", value: 1, formattedValue: "1 award" },
-                { label: "Jul", value: 6, formattedValue: "6 awards" },
-                { label: "Aug", value: 4, formattedValue: "4 awards" },
-                { label: "Sep", value: 2, formattedValue: "2 awards" },
-                { label: "Oct", value: 3, formattedValue: "3 awards" },
-                { label: "Nov", value: 4, formattedValue: "4 awards" },
-                { label: "Dec", value: Math.max(2, nominations.length), formattedValue: `${nominations.length} live` },
-              ],
+              activeIndex: currentMonth,
+              series: MONTHS.map((label, idx) => ({
+                label,
+                value: monthNomCounts[idx],
+                formattedValue: `${monthNomCounts[idx]} ${monthNomCounts[idx] === 1 ? "award" : "awards"}`,
+              })),
             }}
             right={{
               title: "Budget Breakdown",
@@ -266,9 +291,9 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-[18px] leading-[26px] font-semibold text-[var(--text-primary)]">
-              {section === "approvals" ? "Approval Queue" : "Recent Team Activity & Nominations"}
+              {section === "approvals" ? "Approval Queue (Excludes Self-Submitted)" : "Recent Team Activity & Nominations"}
             </h2>
-            <span className="text-[12px] text-[var(--text-muted)]">{nominations.length} records</span>
+            <span className="text-[12px] text-[var(--text-muted)]">{displayedNominations.length} records</span>
           </div>
 
           <div className="surface-card overflow-hidden">
@@ -288,12 +313,18 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
                     <tr>
                       <td colSpan={5} className="py-10 text-center text-[var(--text-muted)]">Loading...</td>
                     </tr>
-                  ) : nominations.length === 0 ? (
+                  ) : displayedNominations.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-10 text-center text-[var(--text-muted)]">No nominations found.</td>
+                      <td colSpan={5} className="py-10 text-center text-[var(--text-muted)]">
+                        {section === "approvals"
+                          ? "No pending nominations requiring your approval."
+                          : "No nominations found."}
+                      </td>
                     </tr>
                   ) : (
-                    nominations.map((n, idx) => (
+                    displayedNominations.map((n, idx) => {
+                      const isSelf = n.nominator.id === user?.id || n.nominee.id === user?.id;
+                      return (
                       <tr
                         key={n.id}
                         className={`min-h-[64px] hover:bg-[var(--bg-hover)] ${
@@ -328,7 +359,7 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
                           </Badge>
                         </td>
                         <td className="px-5 py-3 text-right">
-                          {n.status === "PENDING" ? (
+                          {n.status === "PENDING" && !isSelf ? (
                             <div className="inline-flex gap-2">
                               <Button
                                 size="sm"
@@ -347,12 +378,17 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
                                 Reject
                               </Button>
                             </div>
+                          ) : n.status === "PENDING" && isSelf ? (
+                            <span className="text-[12px] text-[var(--text-muted)]">
+                              Awaiting Peer/HR Approval
+                            </span>
                           ) : (
                             <span className="text-[12px] text-[var(--text-muted)]">{formatDate(n.createdAt)}</span>
                           )}
                         </td>
                       </tr>
-                    ))
+                    );
+                    })
                   )}
                 </tbody>
               </table>
@@ -361,7 +397,7 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
         </section>
       )}
 
-      {(section === "team" || section === "reports") && (
+      {section === "team" && (
         <div className="surface-card overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--divider)]">
             <h2 className="text-[15px] font-semibold">Direct Reports ({team.length})</h2>
@@ -379,6 +415,76 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
                 <Badge variant="success">Active</Badge>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {section === "reports" && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <KpiCard label="Team Recognitions" value={nominations.length} subtext={`${approvedCount} approved`} />
+            <KpiCard
+              label="Points Distributed"
+              value={formatPoints(
+                nominations.filter((n) => n.status === "APPROVED").reduce((s, n) => s + n.points, 0)
+              )}
+              subtext="Approved team awards"
+            />
+            <KpiCard label="Budget Utilisation" value={`${utilisationPct}%`} subtext={`${formatInr(remaining)} left`} />
+            <KpiCard
+              label="Team Participation"
+              value={`${
+                team.length > 0
+                  ? Math.min(
+                      100,
+                      Math.round(
+                        (new Set(nominations.map((n) => n.nominee.id)).size / team.length) * 100
+                      )
+                    )
+                  : 0
+              }%`}
+              subtext={`${team.length} team members`}
+            />
+          </div>
+
+          <div className="surface-card overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--divider)] flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold">Employee-wise Recognition Summary</h2>
+              <Button size="sm" variant="outline" icon={<Download className="w-3.5 h-3.5" />} onClick={exportTeamCsv}>
+                Export CSV
+              </Button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[14px]">
+                <thead>
+                  <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
+                    <th className="px-5">Employee</th>
+                    <th className="px-5">Designation</th>
+                    <th className="px-5 text-right">Approved Awards</th>
+                    <th className="px-5 text-right">Points Received</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--divider)]">
+                  {team.map((m) => {
+                    const mNoms = nominations.filter((n) => n.nominee.id === m.id && n.status === "APPROVED");
+                    const pts = mNoms.reduce((s, n) => s + n.points, 0);
+                    return (
+                      <tr key={m.id} className="h-14 hover:bg-[var(--bg-hover)]">
+                        <td className="px-5 font-medium">
+                          <div className="flex items-center gap-2.5">
+                            <Avatar name={m.name} size="sm" />
+                            <span>{m.name}</span>
+                          </div>
+                        </td>
+                        <td className="px-5 text-[var(--text-secondary)]">{m.designation || "Team Member"}</td>
+                        <td className="px-5 text-right tabular-nums">{mNoms.length}</td>
+                        <td className="px-5 text-right font-semibold tabular-nums">{formatPoints(pts)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

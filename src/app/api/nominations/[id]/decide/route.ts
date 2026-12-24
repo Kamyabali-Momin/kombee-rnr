@@ -36,6 +36,9 @@ export async function POST(
       if (!nom) {
         throw new Error("NOT_FOUND");
       }
+      if (nom.nominatorId === user.id || nom.nomineeId === user.id) {
+        throw new Error("SELF_APPROVAL_FORBIDDEN");
+      }
       if (nom.status !== "PENDING") {
         throw new Error("ALREADY_DECIDED");
       }
@@ -179,6 +182,11 @@ export async function POST(
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "";
     if (msg === "NOT_FOUND") return NextResponse.json({ error: "Nomination not found." }, { status: 404 });
+    if (msg === "SELF_APPROVAL_FORBIDDEN")
+      return NextResponse.json(
+        { error: "Self-approval is not permitted. Another authorised approver must review this nomination." },
+        { status: 403 }
+      );
     if (msg === "ALREADY_DECIDED")
       return NextResponse.json({ error: "This nomination has already been decided." }, { status: 409 });
     if (msg === "BUDGET_FROZEN")
