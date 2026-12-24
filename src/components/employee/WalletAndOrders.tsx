@@ -300,19 +300,31 @@ export function WalletAndOrders({
             <Card>
               <h2 className="text-[16px] font-semibold mb-4">Earned Badges</h2>
               <div className="space-y-3">
-                {badges.map((b) => (
-                  <div key={b.id} className="p-3 rounded-[10px] bg-[var(--bg-app)] flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-[10px] bg-[var(--bg-surface-secondary)] text-[var(--brand-primary)] flex items-center justify-center shrink-0">
-                      <Trophy className="w-4 h-4" />
+                {badges.map((b, idx) => {
+                  const badgePalettes = [
+                    { bg: "var(--accent-gold-soft)", color: "#D97706" },
+                    { bg: "var(--accent-sky-soft)", color: "#0284C7" },
+                    { bg: "var(--accent-coral-soft)", color: "#EA580C" },
+                    { bg: "var(--bg-surface-secondary)", color: "var(--brand-primary)" },
+                  ];
+                  const pal = badgePalettes[idx % badgePalettes.length];
+                  return (
+                  <div key={b.id} className="p-3 rounded-[10px] bg-[var(--bg-app)] border border-[var(--border-subtle)] flex items-center gap-3">
+                    <div
+                      className="w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: pal.bg, color: pal.color }}
+                    >
+                      <Trophy className="w-4.5 h-4.5" />
                     </div>
                     <div>
-                      <div className="font-medium text-[14px]">{b.badge.name}</div>
+                      <div className="font-medium text-[14px] text-[var(--text-primary)]">{b.badge.name}</div>
                       <div className="text-[12px] text-[var(--text-muted)]">
                         {b.badge.description} • {formatDate(b.awardedAt)}
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </Card>
             <Card>

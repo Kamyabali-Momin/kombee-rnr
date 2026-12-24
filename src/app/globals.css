@@ -18,10 +18,18 @@
   --brand-lavender: #F7F0FD;
   --brand-soft-lavender: #DCC4F2;
 
+  --accent-sky: #40D2F5;
+  --accent-sky-soft: rgba(64, 210, 245, 0.16);
+  --accent-coral: #F48050;
+  --accent-coral-soft: rgba(244, 128, 80, 0.16);
+  --accent-gold: #FFBC00;
+  --accent-gold-soft: rgba(255, 188, 0, 0.18);
+  --text-navy: #0F172A;
+
   --surface-gradient: linear-gradient(180deg, #FFFFFF 0%, #FDFBFE 100%);
   --card-shadow: 0 1px 3px rgba(48, 5, 79, 0.04), 0 0 0 1px #E8E8EF;
   --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --primary-ambient: radial-gradient(circle at 94% 92%, rgba(126, 0, 226, 0.12) 0%, rgba(207, 0, 255, 0.05) 38%, rgba(255, 255, 255, 0) 68%), linear-gradient(135deg, #FFFFFF 0%, #F7F0FD 100%);
+  --primary-ambient: radial-gradient(circle at 94% 92%, rgba(64, 210, 245, 0.14) 0%, rgba(126, 0, 226, 0.10) 36%, rgba(255, 255, 255, 0) 68%), linear-gradient(135deg, #FFFFFF 0%, #F7F0FD 100%);
 
   --text-primary: #111723;
   --text-secondary: #667085;
@@ -63,10 +71,18 @@
   --brand-lavender: #2A1B42;
   --brand-soft-lavender: #4C1D95;
 
+  --accent-sky: #40D2F5;
+  --accent-sky-soft: rgba(64, 210, 245, 0.18);
+  --accent-coral: #F48050;
+  --accent-coral-soft: rgba(244, 128, 80, 0.18);
+  --accent-gold: #FFBC00;
+  --accent-gold-soft: rgba(255, 188, 0, 0.18);
+  --text-navy: #0F172A;
+
   --surface-gradient: linear-gradient(180deg, #191225 0%, #140F1E 100%);
   --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px #2C223D;
   --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --primary-ambient: radial-gradient(circle at 92% 90%, rgba(207, 0, 255, 0.18) 0%, rgba(126, 0, 226, 0.08) 40%, transparent 68%), linear-gradient(135deg, #1B1428 0%, #241838 100%);
+  --primary-ambient: radial-gradient(circle at 92% 90%, rgba(64, 210, 245, 0.16) 0%, rgba(126, 0, 226, 0.14) 40%, transparent 68%), linear-gradient(135deg, #1B1428 0%, #241838 100%);
 
   --text-primary: #F8F7FA;
   --text-secondary: #B4AEC2;

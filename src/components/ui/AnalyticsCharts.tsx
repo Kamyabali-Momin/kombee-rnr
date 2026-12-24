@@ -164,7 +164,7 @@ export function AnalyticsRow({
                               <div
                                 className="w-full h-full rounded-[10px]"
                                 style={{
-                                  background: "linear-gradient(180deg, #CF00FF 0%, #7E00E2 100%)",
+                                  background: "linear-gradient(180deg, #40D2F5 0%, #7E00E2 100%)",
                                 }}
                               />
                             ) : (
@@ -204,7 +204,7 @@ export function AnalyticsRow({
                             className={cn(
                               "absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full border-2 transition-all duration-200 z-10",
                               isActive
-                                ? "bg-white border-[#CF00FF] scale-110"
+                                ? "bg-[#FFBC00] border-white scale-110 shadow-xs"
                                 : "bg-[#7E00E2]/70 border-[var(--bg-surface)]"
                             )}
                           />
@@ -271,14 +271,26 @@ export function AnalyticsRow({
 
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 rounded-[12px] bg-[var(--bg-surface-secondary)]">
-              <div className="text-[12px] text-[var(--text-secondary)]">{right.metricA.label}</div>
+            <div
+              className="p-3 rounded-[12px] border border-[var(--border-subtle)]"
+              style={{ backgroundColor: "var(--accent-sky-soft)" }}
+            >
+              <div className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#40D2F5]" />
+                <span>{right.metricA.label}</span>
+              </div>
               <div className="mt-0.5 text-[16px] font-semibold text-[var(--text-primary)] tabular-nums">
                 {right.metricA.value}
               </div>
             </div>
-            <div className="p-3 rounded-[12px] bg-[var(--bg-surface-secondary)]">
-              <div className="text-[12px] text-[var(--text-secondary)]">{right.metricB.label}</div>
+            <div
+              className="p-3 rounded-[12px] border border-[var(--border-subtle)]"
+              style={{ backgroundColor: "var(--accent-coral-soft)" }}
+            >
+              <div className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F48050]" />
+                <span>{right.metricB.label}</span>
+              </div>
               <div className="mt-0.5 text-[16px] font-semibold text-[var(--text-primary)] tabular-nums">
                 {right.metricB.value}
               </div>

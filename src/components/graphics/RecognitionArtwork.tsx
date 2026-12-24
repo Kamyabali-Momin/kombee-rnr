@@ -27,34 +27,41 @@ const THEME_CONFIG: Record<
   {
     badge: string;
     imageSrc: string;
+    accentColor: string;
     dark?: boolean;
   }
 > = {
   THANK_YOU: {
     badge: "Thank You & Appreciation",
     imageSrc: "/images/recognitions/appreciation.jpg",
+    accentColor: "#F48050",
   },
   TEAMWORK: {
     badge: "Great Teamwork",
     imageSrc: "/images/recognitions/teamwork.jpg",
+    accentColor: "#40D2F5",
   },
   INNOVATION: {
     badge: "Innovation & Bias for Action",
     imageSrc: "/images/recognitions/trophy.jpg",
+    accentColor: "#40D2F5",
     dark: true,
   },
   BEST_PERFORMER: {
     badge: "Best Performer",
     imageSrc: "/images/recognitions/trophy.jpg",
+    accentColor: "#FFBC00",
     dark: true,
   },
   BIRTHDAY: {
     badge: "Happy Birthday",
     imageSrc: "/images/recognitions/birthday.png",
+    accentColor: "#F48050",
   },
   ANNIVERSARY: {
     badge: "Work Anniversary Milestone",
     imageSrc: "/images/recognitions/trophy.jpg",
+    accentColor: "#FFBC00",
     dark: true,
   },
 };
@@ -100,18 +107,18 @@ export function RecognitionArtworkCard({
       <div className="relative z-10 space-y-2 max-w-[68%]">
         <div className="flex flex-wrap items-center gap-2.5">
           <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold border ${
               isDarkSurface
-                ? "bg-white/15 text-white backdrop-blur-xs"
-                : "bg-white text-[#30054F] shadow-xs"
+                ? "bg-white/15 text-white border-white/20 backdrop-blur-xs"
+                : "bg-white/95 text-[#0F172A] border-[#E8E8EF] shadow-xs"
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5" style={{ color: cfg.accentColor }} />
             {awardTitle || valueName || cfg.badge}
           </span>
           <span
             className={`text-[12px] font-medium ${
-              isDarkSurface ? "text-white/80" : "text-[#667085]"
+              isDarkSurface ? "text-white/80" : "text-[#475467]"
             }`}
           >
             {dateLabel}
@@ -120,7 +127,7 @@ export function RecognitionArtworkCard({
 
         <div
           className={`text-[20px] leading-[26px] font-semibold tracking-[-0.015em] truncate ${
-            isDarkSurface ? "text-white" : "text-[#111723]"
+            isDarkSurface ? "text-white" : "text-[#0F172A]"
           }`}
         >
           {recipientName}
@@ -128,7 +135,7 @@ export function RecognitionArtworkCard({
 
         <div
           className={`text-[13px] flex flex-wrap items-center gap-2 ${
-            isDarkSurface ? "text-white/85" : "text-[#475467]"
+            isDarkSurface ? "text-white/85" : "text-[#334155]"
           }`}
         >
           <span>Kombee R&amp;R Verified Recognition</span>
@@ -136,8 +143,8 @@ export function RecognitionArtworkCard({
             <span
               className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold tabular-nums ${
                 isDarkSurface
-                  ? "bg-[#7E00E2] text-white"
-                  : "bg-white text-[#7E00E2] shadow-xs"
+                  ? "bg-[#7E00E2] text-white border border-white/20"
+                  : "bg-white text-[#7E00E2] border border-[#E8E8EF] shadow-xs"
               }`}
             >
               +{points} pts
