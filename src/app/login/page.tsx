@@ -181,15 +181,15 @@ export default function LoginPage() {
               return (
                 <div
                   key={f.title}
-                  className="p-5 rounded-[18px] bg-white/18 backdrop-blur-md border border-white/30 shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/22"
+                  className="p-5 rounded-[18px] bg-white/82 backdrop-blur-xl border border-white/90 shadow-[0_12px_32px_rgba(4,27,61,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-[0_16px_36px_rgba(4,27,61,0.14)]"
                 >
-                  <div className="w-12 h-12 rounded-[12px] bg-white/25 border border-white/35 flex items-center justify-center mb-3.5 shadow-xs">
+                  <div className="w-12 h-12 rounded-[12px] [background:var(--brand-gradient)] flex items-center justify-center mb-3.5 shadow-sm">
                     <Icon className="w-6 h-6 text-white" strokeWidth={2} />
                   </div>
-                  <div className="font-heading text-[15px] font-semibold text-white drop-shadow-xs">
+                  <div className="font-heading text-[15px] font-bold text-[#041B3D]">
                     {f.title}
                   </div>
-                  <p className="mt-1.5 text-[13px] leading-[1.5] text-white/90">
+                  <p className="mt-1.5 text-[13px] leading-[1.5] text-[#475569]">
                     {f.desc}
                   </p>
                 </div>
