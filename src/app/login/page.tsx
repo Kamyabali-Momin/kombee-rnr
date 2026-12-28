@@ -144,52 +144,53 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-[100dvh] bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col lg:flex-row relative">
-      {/* Left Hero Feature Banner using uploaded gradient background */}
+      {/* Left Hero Feature Banner (hidden on mobile/small tablet) */}
       <div
-        className="hidden lg:flex lg:w-[52%] xl:w-[54%] relative overflow-hidden p-10 xl:p-14 flex-col justify-between text-white"
+        className="hidden lg:flex lg:w-[50%] xl:w-[52%] relative overflow-hidden p-8 xl:p-14 flex-col justify-between text-white"
         style={{
           backgroundImage: "url('/login-bg.jpg')",
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
       >
-        <div className="absolute inset-0 bg-black/[0.08] pointer-events-none" />
+        <div className="absolute inset-0 bg-black/[0.06] pointer-events-none" />
 
-        <div className="relative z-10 w-full max-w-[680px] mx-auto">
+        <div className="relative z-10 w-full max-w-[620px] mx-auto">
           <img
             src="/logo-full-dark.svg"
             alt="Kombee Rewards & Recognition"
-            className="h-14 w-auto object-contain drop-shadow-sm"
+            className="h-11 xl:h-13 w-auto object-contain drop-shadow-sm"
           />
         </div>
 
-        <div className="relative z-10 w-full max-w-[680px] mx-auto space-y-8">
-          <div className="space-y-3">
-            <h2 className="font-heading text-[38px] xl:text-[46px] leading-[1.12] font-bold tracking-[-0.025em] drop-shadow-sm">
+        <div className="relative z-10 w-full max-w-[620px] mx-auto space-y-6 xl:space-y-8 my-6">
+          <div className="space-y-2.5">
+            <h2 className="font-heading text-[32px] xl:text-[44px] leading-[1.12] font-bold tracking-[-0.025em] drop-shadow-sm">
               Celebrate every win.
               <br />
               Reward what matters.
             </h2>
-            <p className="text-[16px] leading-[1.6] text-white/95 max-w-lg drop-shadow-xs">
+            <p className="text-[14px] xl:text-[16px] leading-[1.6] text-white/95 max-w-md drop-shadow-xs">
               India-first, global-ready Employee Rewards &amp; Recognition platform built for modern teams.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3.5 xl:gap-4">
             {FEATURES.map((f) => {
               const Icon = f.icon;
               return (
                 <div
                   key={f.title}
-                  className="p-5 rounded-[18px] bg-white/82 backdrop-blur-xl border border-white/90 shadow-[0_12px_32px_rgba(4,27,61,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-[0_16px_36px_rgba(4,27,61,0.14)]"
+                  className="p-4 xl:p-5 rounded-[18px] backdrop-blur-xl border border-white shadow-[0_12px_30px_rgba(4,27,61,0.12)] transition-all duration-200 hover:-translate-y-0.5"
+                  style={{ backgroundColor: "rgba(255, 255, 255, 0.92)" }}
                 >
-                  <div className="w-12 h-12 rounded-[12px] [background:var(--brand-gradient)] flex items-center justify-center mb-3.5 shadow-sm">
-                    <Icon className="w-6 h-6 text-white" strokeWidth={2} />
+                  <div className="w-11 h-11 xl:w-12 xl:h-12 rounded-[12px] [background:var(--brand-gradient)] flex items-center justify-center mb-3 shadow-sm">
+                    <Icon className="w-5 h-5 xl:w-6 xl:h-6 text-white" strokeWidth={2} />
                   </div>
-                  <div className="font-heading text-[15px] font-bold text-[#041B3D]">
+                  <div className="font-heading text-[14px] xl:text-[15px] font-bold text-[#041B3D]">
                     {f.title}
                   </div>
-                  <p className="mt-1.5 text-[13px] leading-[1.5] text-[#475569]">
+                  <p className="mt-1 text-[12px] xl:text-[13px] leading-[1.5] text-[#334155]">
                     {f.desc}
                   </p>
                 </div>
@@ -198,7 +199,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="relative z-10 w-full max-w-[680px] mx-auto flex items-center gap-2 text-[13px] font-medium text-white/95 drop-shadow-xs">
+        <div className="relative z-10 w-full max-w-[620px] mx-auto flex items-center gap-2 text-[12px] xl:text-[13px] font-medium text-white/95 drop-shadow-xs">
           <ShieldCheck className="w-4 h-4 text-white" />
           <span>Tenant-isolated • DPDP-ready • 6 Role-Based Workspaces</span>
         </div>
