@@ -15,6 +15,7 @@ import {
 import { EmptyStateGraphic } from "@/components/graphics/BrandVisuals";
 import { useToast } from "@/components/ui/Toast";
 import { formatDate, formatPoints } from "@/lib/format";
+import { cachedFetch, getCached } from "@/lib/client-cache";
 
 function formatRelativeTime(dateInput: string) {
   const diffSec = Math.max(1, Math.floor((Date.now() - new Date(dateInput).getTime()) / 1000));
@@ -52,19 +53,33 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
   const { toast } = useToast();
   const [scope, setScope] = useState<"all" | "received" | "sent">(initialScope);
   const [valueFilter, setValueFilter] = useState<string>("");
-  const [items, setItems] = useState<FeedItem[]>([]);
-  const [values, setValues] = useState<{ id: string; name: string }[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialKey = `/api/recognitions?${new URLSearchParams({ scope: initialScope }).toString()}`;
+  const [items, setItems] = useState<FeedItem[]>(
+    () => (getCached<{ recognitions?: FeedItem[] }>(initialKey)?.recognitions) || []
+  );
+  const [values, setValues] = useState<{ id: string; name: string }[]>(
+    () => (getCached<{ values?: { id: string; name: string }[] }>("/api/hr/config")?.values) || []
+  );
+  const [loading, setLoading] = useState(() => !getCached(initialKey));
   const [commentText, setCommentText] = useState<Record<string, string>>({});
 
   async function loadFeed(s = scope, vId = valueFilter) {
-    setLoading(true);
+    const qs = new URLSearchParams({ scope: s });
+    if (vId) qs.set("valueId", vId);
+    const url = `/api/recognitions?${qs.toString()}`;
+    const cached = getCached<{ recognitions?: FeedItem[] }>(url);
+    if (cached?.recognitions) {
+      setItems(cached.recognitions);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     try {
-      const qs = new URLSearchParams({ scope: s });
-      if (vId) qs.set("valueId", vId);
       const [recRes, cfgRes] = await Promise.all([
-        fetch(`/api/recognitions?${qs.toString()}`).then((r) => r.json()),
-        values.length ? Promise.resolve(null) : fetch("/api/hr/config").then((r) => r.json()),
+        cachedFetch<{ recognitions?: FeedItem[] }>(url),
+        values.length
+          ? Promise.resolve(null)
+          : cachedFetch<{ values?: { id: string; name: string }[] }>("/api/hr/config"),
       ]);
       setItems(recRes.recognitions || []);
       if (cfgRes?.values) setValues(cfgRes.values);

@@ -11,6 +11,7 @@ import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
 import { SessionUser } from "@/lib/auth";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
+import { cachedFetch, getCached } from "@/lib/client-cache";
 
 function formatRelativeTime(dateInput: string) {
   const diffSec = Math.max(1, Math.floor((Date.now() - new Date(dateInput).getTime()) / 1000));
@@ -35,16 +36,20 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
       reactions?: { id: string }[];
       comments?: { id: string }[];
     }[]
-  >([]);
-  const [badges, setBadges] = useState<{ id: string; badge: { name: string; criteria: string } }[]>([]);
-  const [orders, setOrders] = useState<{ id: string; pointsDeducted: number; status: string }[]>([]);
+  >(() => (getCached<{ recognitions?: any[] }>("/api/recognitions")?.recognitions) || []);
+  const [badges, setBadges] = useState<{ id: string; badge: { name: string; criteria: string } }[]>(
+    () => (getCached<{ badges?: any[] }>("/api/wallet")?.badges) || []
+  );
+  const [orders, setOrders] = useState<{ id: string; pointsDeducted: number; status: string }[]>(
+    () => (getCached<{ orders?: any[] }>("/api/redemptions")?.orders) || []
+  );
   const [walletSummary, setWalletSummary] = useState<{
     availableBalance: number;
     lifetimeEarned: number;
     totalRedeemed: number;
     expiringSoonPts: number;
-  } | null>(null);
-  const [loading, setLoading] = useState(true);
+  } | null>(() => getCached<{ summary?: any }>("/api/wallet")?.summary || null);
+  const [loading, setLoading] = useState(() => !getCached("/api/recognitions"));
 
   const [greeting, setGreeting] = useState("Good morning");
 
@@ -57,9 +62,9 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/recognitions").then((r) => r.json()),
-      fetch("/api/wallet").then((r) => r.json()),
-      fetch("/api/redemptions").then((r) => r.json()),
+      cachedFetch<{ recognitions?: any[] }>("/api/recognitions"),
+      cachedFetch<{ badges?: any[]; summary?: any }>("/api/wallet"),
+      cachedFetch<{ orders?: any[] }>("/api/redemptions"),
     ])
       .then(([rec, wal, ord]) => {
         setFeed(rec.recognitions || []);

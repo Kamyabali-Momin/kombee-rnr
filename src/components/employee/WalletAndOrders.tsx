@@ -27,6 +27,7 @@ import { RecognitionArtworkCard } from "@/components/graphics/RecognitionArtwork
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
 import { formatDate, formatDateTime, formatInr, formatPoints } from "@/lib/format";
+import { cachedFetch, getCached } from "@/lib/client-cache";
 
 export function WalletAndOrders({
   user,
@@ -71,11 +72,25 @@ export function WalletAndOrders({
   });
 
   async function loadAll() {
-    setLoading(true);
+    const cachedWal = getCached<any>("/api/wallet");
+    const cachedOrd = getCached<any>("/api/redemptions");
+    if (cachedWal && cachedOrd) {
+      setTransactions(cachedWal.transactions || []);
+      setWalletSummary(cachedWal.summary || null);
+      if (cachedWal.preferences) setPrefs(cachedWal.preferences);
+      setBadges(cachedWal.badges || []);
+      setChallenges(cachedWal.challenges || []);
+      setSurveys(cachedWal.surveys || []);
+      setNotifications(cachedWal.notifications || []);
+      setOrders(cachedOrd.orders || []);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     try {
       const [walRes, ordRes] = await Promise.all([
-        fetch("/api/wallet").then((r) => r.json()),
-        fetch("/api/redemptions").then((r) => r.json()),
+        cachedFetch<any>("/api/wallet"),
+        cachedFetch<any>("/api/redemptions"),
       ]);
       setTransactions(walRes.transactions || []);
       setWalletSummary(walRes.summary || null);
