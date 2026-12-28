@@ -232,12 +232,40 @@ export default function LoginPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <Button variant="outline" type="button" onClick={() => handleSso("Google Workspace")}>
-                Google
-              </Button>
-              <Button variant="outline" type="button" onClick={() => handleSso("Microsoft Entra")}>
-                Microsoft
-              </Button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleSso("Google Workspace")}
+                className="h-12 px-3 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] hover:border-[#F57F4D]/40 flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50"
+              >
+                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#EA4335" d="M12 5.04c1.66 0 3.16.57 4.34 1.69l3.25-3.25C17.63 1.66 15.06.64 12 .64 7.36.64 3.37 3.3 1.43 7.17l3.79 2.94C6.12 7.38 8.81 5.04 12 5.04z" />
+                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.17-2 3.71-4.94 3.71-8.7z" />
+                  <path fill="#FBBC05" d="M5.22 14.89c-.23-.69-.36-1.43-.36-2.19s.13-1.5.36-2.19L1.43 7.57A11.35 11.35 0 0 0 .25 12.7c0 1.85.44 3.6 1.18 5.13l3.79-2.94z" />
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.71-2.88c-1.07.72-2.45 1.16-4.22 1.16-3.19 0-5.88-2.34-6.78-5.07l-3.79 2.94C3.37 21.11 7.36 24 12 24z" />
+                </svg>
+                <span className="text-left leading-tight">
+                  <span className="block text-[10px] font-medium text-[var(--text-muted)]">Continue with</span>
+                  <span className="block text-[13px] font-semibold text-[var(--text-primary)]">Google</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleSso("Microsoft Entra")}
+                className="h-12 px-3 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] hover:border-[#F57F4D]/40 flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50"
+              >
+                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="1.5" y="1.5" width="9.7" height="9.7" fill="#F25022" />
+                  <rect x="12.8" y="1.5" width="9.7" height="9.7" fill="#7FBA00" />
+                  <rect x="1.5" y="12.8" width="9.7" height="9.7" fill="#00A4EF" />
+                  <rect x="12.8" y="12.8" width="9.7" height="9.7" fill="#FFB900" />
+                </svg>
+                <span className="text-left leading-tight">
+                  <span className="block text-[10px] font-medium text-[var(--text-muted)]">Continue with</span>
+                  <span className="block text-[13px] font-semibold text-[var(--text-primary)]">Microsoft</span>
+                </span>
+              </button>
             </div>
           </Card>
 
