@@ -153,43 +153,43 @@ export default function LoginPage() {
           backgroundPosition: "center",
         }}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-black/25 via-black/15 to-black/30 pointer-events-none" />
+        <div className="absolute inset-0 bg-black/[0.08] pointer-events-none" />
 
-        <div className="relative z-10">
+        <div className="relative z-10 w-full max-w-[680px] mx-auto">
           <img
             src="/logo-full-dark.svg"
             alt="Kombee Rewards & Recognition"
-            className="h-12 w-auto object-contain drop-shadow-sm"
+            className="h-14 w-auto object-contain drop-shadow-sm"
           />
         </div>
 
-        <div className="relative z-10 max-w-xl space-y-8">
+        <div className="relative z-10 w-full max-w-[680px] mx-auto space-y-8">
           <div className="space-y-3">
-            <h2 className="font-heading text-[36px] xl:text-[42px] leading-[1.15] font-bold tracking-[-0.025em] drop-shadow-xs">
+            <h2 className="font-heading text-[38px] xl:text-[46px] leading-[1.12] font-bold tracking-[-0.025em] drop-shadow-sm">
               Celebrate every win.
               <br />
               Reward what matters.
             </h2>
-            <p className="text-[15px] leading-[1.6] text-white/90 max-w-md">
+            <p className="text-[16px] leading-[1.6] text-white/95 max-w-lg drop-shadow-xs">
               India-first, global-ready Employee Rewards &amp; Recognition platform built for modern teams.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-2 gap-4">
             {FEATURES.map((f) => {
               const Icon = f.icon;
               return (
                 <div
                   key={f.title}
-                  className="p-4 rounded-[16px] bg-white/15 backdrop-blur-md border border-white/25 shadow-sm transition-transform duration-200 hover:-translate-y-0.5"
+                  className="p-5 rounded-[18px] bg-white/18 backdrop-blur-md border border-white/30 shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/22"
                 >
-                  <div className="w-9 h-9 rounded-[10px] bg-white/20 border border-white/25 flex items-center justify-center mb-3">
-                    <Icon className="w-[18px] h-[18px] text-white" />
+                  <div className="w-12 h-12 rounded-[12px] bg-white/25 border border-white/35 flex items-center justify-center mb-3.5 shadow-xs">
+                    <Icon className="w-6 h-6 text-white" strokeWidth={2} />
                   </div>
-                  <div className="font-heading text-[14px] font-semibold text-white">
+                  <div className="font-heading text-[15px] font-semibold text-white drop-shadow-xs">
                     {f.title}
                   </div>
-                  <p className="mt-1 text-[12px] leading-[1.5] text-white/85">
+                  <p className="mt-1.5 text-[13px] leading-[1.5] text-white/90">
                     {f.desc}
                   </p>
                 </div>
@@ -198,7 +198,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center gap-2 text-[12px] text-white/85">
+        <div className="relative z-10 w-full max-w-[680px] mx-auto flex items-center gap-2 text-[13px] font-medium text-white/95 drop-shadow-xs">
           <ShieldCheck className="w-4 h-4 text-white" />
           <span>Tenant-isolated • DPDP-ready • 6 Role-Based Workspaces</span>
         </div>
