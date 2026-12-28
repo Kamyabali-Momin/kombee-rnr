@@ -13,7 +13,15 @@ import {
   Cake,
   Moon,
   Sun,
+  Mail,
+  Building2,
+  ShieldCheck,
+  Settings,
+  ArrowRight,
+  BadgeCheck,
+  Briefcase,
 } from "lucide-react";
+import { ROLE_LABELS } from "@/lib/rbac";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { Card, KpiCard } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -575,10 +583,226 @@ export function WalletAndOrders({
         </>
       )}
 
-      {(section === "profile" || section === "preferences") && (
+      {section === "profile" && (
         <>
           <PageHeader
-            title={section === "profile" ? "My Profile & DPDP Privacy" : "Notification & Language Preferences"}
+            title="My Profile"
+            subtitle="Manage your account details, rewards summary, and earned badges"
+            action={
+              <Link href="/employee/preferences">
+                <Button variant="outline" size="sm" icon={<Settings className="w-4 h-4" />}>
+                  Preferences &amp; Theme
+                </Button>
+              </Link>
+            }
+          />
+
+          {/* Hero Profile Banner */}
+          <div className="surface-card overflow-hidden">
+            <div
+              className="h-28 sm:h-32 w-full relative"
+              style={{
+                backgroundImage: "url('/wallet-bg.jpg')",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
+            >
+              <div className="pointer-events-none absolute inset-0 bg-black/[0.06]" />
+            </div>
+            <div className="px-5 sm:px-6 pb-6">
+              <div className="-mt-12 sm:-mt-14 flex flex-col sm:flex-row sm:items-end justify-between gap-4 relative z-10">
+                <div className="flex flex-col sm:flex-row sm:items-end gap-4">
+                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[var(--bg-surface)] p-1.5 shadow-lg shrink-0">
+                    <div className="w-full h-full rounded-full [background:var(--brand-gradient)] text-white font-heading text-[28px] sm:text-[32px] font-bold flex items-center justify-center">
+                      {user.avatarInitials || user.name.slice(0, 2).toUpperCase()}
+                    </div>
+                  </div>
+                  <div className="pb-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-heading text-[22px] sm:text-[24px] font-bold text-[var(--text-primary)]">
+                        {user.name}
+                      </h2>
+                      <Badge variant="primary">{ROLE_LABELS[user.activeRole]}</Badge>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[var(--text-secondary)]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Briefcase className="w-3.5 h-3.5 text-[#F57F4D]" />
+                        {user.designation || "Employee"}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Building2 className="w-3.5 h-3.5 text-[#F57F4D]" />
+                        {user.tenant?.name || "Kombee Platform"}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <BadgeCheck className="w-3.5 h-3.5 text-[#F57F4D]" />
+                        {user.employeeCode}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 pb-1">
+                  <Link href="/employee/recognise">
+                    <Button variant="outline" size="sm">Give Recognition</Button>
+                  </Link>
+                  <Link href="/employee/marketplace">
+                    <Button size="sm" className="btn-redeem-animated">Redeem Rewards</Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4-Column Profile Stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <KpiCard
+              label="Available Points"
+              value={formatPoints(walletSummary?.availableBalance ?? user.walletAvailablePts)}
+              subtext={`Worth ${formatInr((walletSummary?.availableBalance ?? user.walletAvailablePts) * rate)}`}
+            />
+            <KpiCard
+              label="Lifetime Earned"
+              value={formatPoints(walletSummary?.lifetimeEarned ?? user.lifetimeEarnedPts)}
+              subtext="Total points credited"
+            />
+            <KpiCard
+              label="Points Redeemed"
+              value={formatPoints(walletSummary?.totalRedeemed ?? 0)}
+              subtext={`${orders.length} ${orders.length === 1 ? "order" : "orders"}`}
+            />
+            <KpiCard
+              label="Badges Earned"
+              value={badges.length}
+              subtext="Achievements unlocked"
+            />
+          </div>
+
+          {/* 2-Column Account Details + Badges */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 space-y-5">
+              <Card>
+                <h3 className="font-heading text-[16px] font-semibold text-[var(--text-primary)] mb-4">
+                  Work &amp; Account Details
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {[
+                    { label: "Full Name", value: user.name },
+                    { label: "Work Email", value: user.email, icon: Mail },
+                    { label: "Employee Code", value: user.employeeCode },
+                    { label: "Designation", value: user.designation || "Employee" },
+                    { label: "Organisation", value: user.tenant?.name || "Kombee Platform" },
+                    { label: "Active Role", value: ROLE_LABELS[user.activeRole] },
+                    { label: "Conversion Rate", value: `1 pt = ₹${rate}` },
+                    { label: "Language", value: prefs.preferredLanguage === "hi" ? "हिन्दी (Hindi)" : "English (India)" },
+                  ].map((field) => (
+                    <div
+                      key={field.label}
+                      className="p-3.5 rounded-[12px] bg-[var(--bg-surface-secondary)]/60 border border-[var(--border-subtle)]"
+                    >
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                        {field.label}
+                      </div>
+                      <div className="mt-1 text-[14px] font-medium text-[var(--text-primary)] truncate">
+                        {field.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+
+              <Card>
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-[10px] bg-[var(--positive-bg)] text-[var(--positive-text)] flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-heading text-[15px] font-semibold text-[var(--text-primary)]">
+                      Privacy &amp; Data Protection (DPDP)
+                    </h3>
+                    <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                      Your profile, wallet ledger, and order history are strictly isolated to{" "}
+                      <strong>{user.tenant?.name || "your organisation"}</strong>. Manage notifications, quiet hours, language, and theme in Preferences.
+                    </p>
+                    <Link
+                      href="/employee/preferences"
+                      className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-semibold text-[#F57F4D] hover:underline"
+                    >
+                      Manage Preferences <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            <div className="lg:col-span-5 space-y-5">
+              <Card>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-heading text-[16px] font-semibold text-[var(--text-primary)]">
+                    Earned Badges
+                  </h3>
+                  <Link href="/employee/achievements" className="text-[12px] font-semibold text-[#F57F4D] hover:underline">
+                    View All →
+                  </Link>
+                </div>
+                {badges.length === 0 ? (
+                  <p className="text-[13px] text-[var(--text-muted)] py-4 text-center">
+                    No badges earned yet. Give or receive recognition to unlock achievements!
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {badges.slice(0, 4).map((ub) => (
+                      <div
+                        key={ub.id}
+                        className="flex items-center gap-3 p-3 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)]/40"
+                      >
+                        <div className="w-10 h-10 rounded-[10px] [background:var(--brand-gradient-tint)] text-[#F57F4D] flex items-center justify-center shrink-0">
+                          <Trophy className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate">
+                            {ub.badge.name}
+                          </div>
+                          <div className="text-[11px] text-[var(--text-muted)] truncate">
+                            {ub.badge.criteria} • {formatDate(ub.awardedAt)}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+
+              <Card>
+                <h3 className="font-heading text-[16px] font-semibold text-[var(--text-primary)] mb-3">
+                  Quick Links
+                </h3>
+                <div className="space-y-1.5">
+                  {[
+                    { label: "My Digital Wallet", href: "/employee/wallet" },
+                    { label: "My Orders & Vouchers", href: "/employee/orders" },
+                    { label: "Recognition Feed", href: "/employee/feed" },
+                    { label: "Notifications Inbox", href: "/employee/notifications" },
+                    { label: "Preferences & Theme", href: "/employee/preferences" },
+                  ].map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="flex items-center justify-between px-3 py-2.5 rounded-[10px] text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[#F57F4D] transition-colors"
+                    >
+                      <span>{link.label}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          </div>
+        </>
+      )}
+
+      {section === "preferences" && (
+        <>
+          <PageHeader
+            title="Notification & Language Preferences"
             subtitle={`${user.name} (${user.employeeCode}) • ${user.email}`}
           />
           <Card className="max-w-xl">
