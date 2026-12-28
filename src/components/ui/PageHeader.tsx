@@ -27,6 +27,7 @@ export function PageHeader({
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string>("/default-avatar.jpg");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -34,6 +35,24 @@ export function PageHeader({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    try {
+      const saved = localStorage.getItem(`kombee_profile_photo_${user.id}`);
+      setAvatarUrl(saved || "/default-avatar.jpg");
+    } catch {
+      // ignore storage errors
+    }
+    const onUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<{ userId: string; url: string }>).detail;
+      if (detail?.userId === user.id && detail.url) {
+        setAvatarUrl(detail.url);
+      }
+    };
+    window.addEventListener("kombee-avatar-updated", onUpdate);
+    return () => window.removeEventListener("kombee-avatar-updated", onUpdate);
+  }, [user?.id]);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -91,9 +110,11 @@ export function PageHeader({
               onClick={() => setProfileOpen(!profileOpen)}
               className="h-[42px] px-2 pr-2.5 rounded-[10px] hover:bg-[var(--bg-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
             >
-              <div className="w-7 h-7 rounded-full bg-[#F57F4D]/15 text-[#F57F4D] border border-[#F57F4D]/25 text-[11px] font-semibold flex items-center justify-center shrink-0">
-                {user.avatarInitials || user.name.slice(0, 2).toUpperCase()}
-              </div>
+              <img
+                src={avatarUrl}
+                alt={user.name}
+                className="w-8 h-8 rounded-full object-cover border border-[#F57F4D]/30 shrink-0 bg-[var(--bg-surface-secondary)]"
+              />
               <div className="min-w-0 hidden sm:block">
                 <div className="text-[12px] leading-[15px] font-semibold text-[var(--text-primary)] truncate max-w-[140px]">
                   {user.name}

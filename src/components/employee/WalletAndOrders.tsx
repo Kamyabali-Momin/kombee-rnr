@@ -20,6 +20,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Briefcase,
+  Camera,
 } from "lucide-react";
 import { ROLE_LABELS } from "@/lib/rbac";
 import { useTheme } from "@/components/theme/ThemeProvider";
@@ -46,6 +47,42 @@ export function WalletAndOrders({
 }) {
   const { toast } = useToast();
   const { theme, toggleTheme } = useTheme();
+  const [profilePhoto, setProfilePhoto] = useState<string>("/default-avatar.jpg");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`kombee_profile_photo_${user.id}`);
+      if (saved) setProfilePhoto(saved);
+    } catch {
+      // ignore storage errors
+    }
+  }, [user.id]);
+
+  function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast("Please choose an image file (PNG, JPG, WebP).", "error");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast("Image must be under 2 MB.", "error");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      setProfilePhoto(result);
+      try {
+        localStorage.setItem(`kombee_profile_photo_${user.id}`, result);
+        window.dispatchEvent(new CustomEvent("kombee-avatar-updated", { detail: { userId: user.id, url: result } }));
+      } catch {
+        // ignore storage quota errors
+      }
+      toast("Profile photo updated");
+    };
+    reader.readAsDataURL(file);
+  }
   const cachedWalInit = getCached<any>("/api/wallet");
   const cachedOrdInit = getCached<any>("/api/redemptions");
   const [loading, setLoading] = useState(() => !(cachedWalInit && cachedOrdInit));
@@ -600,7 +637,7 @@ export function WalletAndOrders({
           {/* Hero Profile Banner */}
           <div className="surface-card overflow-hidden">
             <div
-              className="h-28 sm:h-32 w-full relative"
+              className="h-28 sm:h-36 w-full relative"
               style={{
                 backgroundImage: "url('/wallet-bg.jpg')",
                 backgroundSize: "cover",
@@ -609,17 +646,33 @@ export function WalletAndOrders({
             >
               <div className="pointer-events-none absolute inset-0 bg-black/[0.06]" />
             </div>
-            <div className="px-5 sm:px-6 pb-6">
-              <div className="-mt-12 sm:-mt-14 flex flex-col sm:flex-row sm:items-end justify-between gap-4 relative z-10">
+            <div className="px-5 sm:px-6 pb-5 pt-2">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="flex flex-col sm:flex-row sm:items-end gap-4">
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[var(--bg-surface)] p-1.5 shadow-lg shrink-0">
-                    <div className="w-full h-full rounded-full [background:var(--brand-gradient)] text-white font-heading text-[28px] sm:text-[32px] font-bold flex items-center justify-center">
-                      {user.avatarInitials || user.name.slice(0, 2).toUpperCase()}
-                    </div>
+                  <div className="relative -mt-12 sm:-mt-14 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[var(--bg-surface)] p-1.5 shadow-lg shrink-0 group">
+                    <img
+                      src={profilePhoto}
+                      alt={user.name}
+                      className="w-full h-full rounded-full object-cover bg-[var(--bg-surface-secondary)]"
+                    />
+                    <label
+                      htmlFor="profile-photo-input"
+                      title="Change profile photo"
+                      className="absolute bottom-1 right-1 w-8 h-8 rounded-full [background:var(--brand-gradient)] text-white border-2 border-[var(--bg-surface)] shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      <input
+                        id="profile-photo-input"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleAvatarUpload}
+                        className="sr-only"
+                      />
+                    </label>
                   </div>
                   <div className="pb-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-heading text-[22px] sm:text-[24px] font-bold text-[var(--text-primary)]">
+                      <h2 className="font-heading text-[22px] sm:text-[24px] leading-tight font-bold text-[var(--text-primary)]">
                         {user.name}
                       </h2>
                       <Badge variant="primary">{ROLE_LABELS[user.activeRole]}</Badge>
@@ -640,7 +693,7 @@ export function WalletAndOrders({
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 pb-1">
+                <div className="flex flex-wrap items-center gap-2 pb-1">
                   <Link href="/employee/recognise">
                     <Button variant="outline" size="sm">Give Recognition</Button>
                   </Link>
