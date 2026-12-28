@@ -53,7 +53,13 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
   const { toast } = useToast();
   const [scope, setScope] = useState<"all" | "received" | "sent">(initialScope);
   const [valueFilter, setValueFilter] = useState<string>("");
-  const initialKey = `/api/recognitions?${new URLSearchParams({ scope: initialScope }).toString()}`;
+  const getFeedUrl = (s: "all" | "received" | "sent", vId: string) => {
+    if (s === "all" && !vId) return "/api/recognitions";
+    const qs = new URLSearchParams({ scope: s });
+    if (vId) qs.set("valueId", vId);
+    return `/api/recognitions?${qs.toString()}`;
+  };
+  const initialKey = getFeedUrl(initialScope, "");
   const [items, setItems] = useState<FeedItem[]>(
     () => (getCached<{ recognitions?: FeedItem[] }>(initialKey)?.recognitions) || []
   );
@@ -64,9 +70,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
   const [commentText, setCommentText] = useState<Record<string, string>>({});
 
   async function loadFeed(s = scope, vId = valueFilter) {
-    const qs = new URLSearchParams({ scope: s });
-    if (vId) qs.set("valueId", vId);
-    const url = `/api/recognitions?${qs.toString()}`;
+    const url = getFeedUrl(s, vId);
     const cached = getCached<{ recognitions?: FeedItem[] }>(url);
     if (cached?.recognitions) {
       setItems(cached.recognitions);
@@ -75,18 +79,21 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
       setLoading(true);
     }
     try {
-      const [recRes, cfgRes] = await Promise.all([
-        cachedFetch<{ recognitions?: FeedItem[] }>(url),
-        values.length
-          ? Promise.resolve(null)
-          : cachedFetch<{ values?: { id: string; name: string }[] }>("/api/hr/config"),
-      ]);
+      const recRes = await cachedFetch<{ recognitions?: FeedItem[] }>(url);
       setItems(recRes.recognitions || []);
-      if (cfgRes?.values) setValues(cfgRes.values);
     } finally {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (values.length) return;
+    cachedFetch<{ values?: { id: string; name: string }[] }>("/api/hr/config")
+      .then((cfgRes) => {
+        if (cfgRes?.values) setValues(cfgRes.values);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     loadFeed(scope, valueFilter);
@@ -205,7 +212,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
           {loading ? (
             <div className="space-y-4">
               {[1, 2].map((i) => (
-                <div key={i} className="surface-card h-64 animate-pulse" />
+                <div key={i} className="skeleton-shimmer h-64" />
               ))}
             </div>
           ) : items.length === 0 ? (
