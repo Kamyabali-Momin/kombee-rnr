@@ -224,23 +224,12 @@ export function RewardsMarketplace({
         <div
           className="relative overflow-hidden rounded-[18px] p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_8px_24px_rgba(245,127,77,0.24)]"
           style={{
-            background:
-              "linear-gradient(125deg, #F57F4D 0%, #FA9827 52%, #FDB800 100%)",
+            backgroundImage: "url('/wallet-bg.jpg')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
           }}
         >
-          <svg
-            className="absolute inset-0 w-full h-full opacity-[0.16] pointer-events-none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <defs>
-              <pattern id="marketDots" width="22" height="22" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1.4" fill="#FFFFFF" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#marketDots)" />
-          </svg>
-          <div className="pointer-events-none absolute -right-12 -top-12 w-52 h-52 rounded-full bg-white/15 blur-2xl" />
+          <div className="pointer-events-none absolute inset-0 bg-black/[0.06]" />
           <div className="relative z-10 space-y-1">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/90">
               Instant Digital Gift Cards
