@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Sparkles, MessageCircle, Send, Cake, Trophy, RefreshCw } from "lucide-react";
+import { Award, MessageCircle, Send, Cake, Trophy, RefreshCw } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -118,7 +118,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
               Refresh
             </Button>
             <Link href="/employee/recognise">
-              <Button icon={<Sparkles className="w-4 h-4" />}>Give Recognition</Button>
+              <Button icon={<Award className="w-4 h-4" />}>Give Recognition</Button>
             </Link>
           </div>
         }
@@ -199,7 +199,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
               description="Be the first to celebrate a colleague's impact with a thoughtful note or company value."
               action={
                 <Link href="/employee/recognise">
-                  <Button icon={<Sparkles className="w-4 h-4" />}>Give Recognition</Button>
+                  <Button icon={<Award className="w-4 h-4" />}>Give Recognition</Button>
                 </Link>
               }
             />

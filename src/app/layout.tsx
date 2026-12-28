@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
-const manrope = Manrope({
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-plus-jakarta-sans",
+  display: "swap",
+});
+
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-manrope",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -23,8 +30,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="light" className={manrope.variable} suppressHydrationWarning>
-      <body className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
+    <html
+      lang="en"
+      data-theme="light"
+      className={`${plusJakartaSans.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
+      <body
+        className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]"
+        suppressHydrationWarning
+      >
         <ThemeProvider>
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>

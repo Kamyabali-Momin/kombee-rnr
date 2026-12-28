@@ -66,7 +66,7 @@ export const ROLE_NAVIGATION: Record<RoleKey, NavGroup[]> = {
         { label: "Dashboard", href: "/hr", icon: "LayoutDashboard" },
         { label: "Employee Management", href: "/hr/employees", icon: "Users" },
         { label: "Organisation Structure", href: "/hr/organisation", icon: "Network" },
-        { label: "Recognition", href: "/employee/feed", icon: "Sparkles" },
+        { label: "Recognition", href: "/employee/feed", icon: "MessageSquareHeart" },
         { label: "Awards and Badges", href: "/hr/awards", icon: "Award" },
       ],
     },
@@ -96,7 +96,7 @@ export const ROLE_NAVIGATION: Record<RoleKey, NavGroup[]> = {
       items: [
         { label: "Team Overview", href: "/manager", icon: "LayoutDashboard" },
         { label: "My Team", href: "/manager/team", icon: "Users" },
-        { label: "Give Recognition", href: "/employee/recognise", icon: "Sparkles" },
+        { label: "Give Recognition", href: "/employee/recognise", icon: "HeartHandshake" },
         { label: "Awards & Nominations", href: "/manager/nominations", icon: "Award" },
         { label: "Approvals", href: "/manager/approvals", icon: "CheckSquare" },
       ],
@@ -116,7 +116,7 @@ export const ROLE_NAVIGATION: Record<RoleKey, NavGroup[]> = {
       title: "Recognise & Connect",
       items: [
         { label: "Home", href: "/employee", icon: "Home" },
-        { label: "Recognition Feed", href: "/employee/feed", icon: "Sparkles" },
+        { label: "Recognition Feed", href: "/employee/feed", icon: "MessageSquareHeart" },
         { label: "Give Recognition", href: "/employee/recognise", icon: "HeartHandshake" },
         { label: "My Recognitions", href: "/employee/recognitions", icon: "MessageSquareHeart" },
       ],
@@ -167,7 +167,7 @@ export const ROLE_NAVIGATION: Record<RoleKey, NavGroup[]> = {
       items: [
         { label: "Audit Overview", href: "/auditor", icon: "ShieldCheck" },
         { label: "Activity Logs", href: "/auditor/logs", icon: "FileSearch" },
-        { label: "Recognition History", href: "/auditor/recognitions", icon: "Sparkles" },
+        { label: "Recognition History", href: "/auditor/recognitions", icon: "Award" },
         { label: "Approval History", href: "/auditor/approvals", icon: "CheckSquare" },
         { label: "Budget History", href: "/auditor/budgets", icon: "Wallet" },
         { label: "Transaction Ledger", href: "/auditor/ledger", icon: "BookOpen" },

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, CheckCircle2, AlertCircle, Search, ImagePlus, X, ChevronDown } from "lucide-react";
+import { Award, CheckCircle2, AlertCircle, Search, ImagePlus, X, ChevronDown } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -141,7 +141,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               <button
                 type="button"
                 onClick={() => setPickerOpen(!pickerOpen)}
-                className="w-full h-11 px-3.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#3ED6FF] flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                className="w-full h-11 px-3.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#F57F4D] flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
               >
                 {selectedColleague ? (
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -175,7 +175,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                         value={colleagueSearch}
                         onChange={(e) => setColleagueSearch(e.target.value)}
                         placeholder="Search by name, role, or department..."
-                        className="w-full h-9 pl-9 pr-3 text-[13px] rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#3ED6FF]"
+                        className="w-full h-9 pl-9 pr-3 text-[13px] rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#F57F4D]"
                       />
                     </div>
                     <div className="max-h-56 overflow-y-auto divide-y divide-[var(--divider)]">
@@ -226,7 +226,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     onClick={() => setTemplateTheme(t.key)}
                     className={`h-10 px-3 rounded-[10px] text-[12px] font-medium border cursor-pointer transition-colors ${
                       templateTheme === t.key
-                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[#3ED6FF]"
+                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[#F57F4D]"
                         : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]"
                     }`}
                   >
@@ -293,7 +293,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                   </button>
                 </div>
               ) : (
-                <label className="flex items-center justify-center gap-2 h-11 px-4 rounded-[10px] border border-dashed border-[var(--border-subtle)] hover:border-[#3ED6FF] bg-[var(--bg-surface)] text-[13px] text-[var(--text-secondary)] cursor-pointer transition-colors">
+                <label className="flex items-center justify-center gap-2 h-11 px-4 rounded-[10px] border border-dashed border-[var(--border-subtle)] hover:border-[#F57F4D] bg-[var(--bg-surface)] text-[13px] text-[var(--text-secondary)] cursor-pointer transition-colors">
                   <ImagePlus className="w-4 h-4 text-[#F57F4D]" />
                   <span>Upload celebration photo or GIF</span>
                   <input
@@ -324,7 +324,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     onClick={() => setPoints(amt)}
                     className={`h-[42px] rounded-[10px] text-[13px] font-medium border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                       points === amt
-                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[#3ED6FF]"
+                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[#F57F4D]"
                         : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]"
                     }`}
                   >
@@ -334,7 +334,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               </div>
             </div>
 
-            <Button type="submit" size="lg" className="w-full" loading={submitting} icon={<Sparkles className="w-4 h-4" />}>
+            <Button type="submit" size="lg" className="w-full" loading={submitting} icon={<Award className="w-4 h-4" />}>
               Publish Recognition
             </Button>
           </form>

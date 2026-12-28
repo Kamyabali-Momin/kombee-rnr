@@ -49,7 +49,7 @@ export function HrConfigManager({ section }: { section: string }) {
     legalName: "",
     gstin: "",
     address: "",
-    primaryColor: "#3ED6FF",
+    primaryColor: "#F57F4D",
   });
 
   async function loadAll() {
@@ -76,7 +76,7 @@ export function HrConfigManager({ section }: { section: string }) {
           legalName: String(c.tenant.legalName ?? ""),
           gstin: String(c.tenant.gstin ?? ""),
           address: String(c.tenant.address ?? ""),
-          primaryColor: String(c.tenant.primaryColor ?? "#3ED6FF"),
+          primaryColor: String(c.tenant.primaryColor ?? "#F57F4D"),
         });
       }
     } finally {
@@ -120,7 +120,22 @@ export function HrConfigManager({ section }: { section: string }) {
   }
 
   if (loading || !cfg) {
-    return <Card>Loading configuration...</Card>;
+    return (
+      <div className="space-y-5">
+        <div className="h-[68px] rounded-[16px] bg-[var(--bg-surface)]/60 animate-pulse flex items-center justify-between px-4">
+          <div className="space-y-2">
+            <div className="h-5 w-48 rounded-md bg-[var(--border-subtle)]/70" />
+            <div className="h-3 w-64 rounded-md bg-[var(--border-subtle)]/50" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="surface-card h-[128px] animate-pulse" />
+          ))}
+        </div>
+        <div className="surface-card h-[260px] animate-pulse" />
+      </div>
+    );
   }
 
   return (
@@ -523,7 +538,7 @@ export function HrConfigManager({ section }: { section: string }) {
       {section === "audit" && (
         <>
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-[#3ED6FF]" />
+            <ShieldCheck className="w-6 h-6 text-[#F57F4D]" />
             <div>
               <h1 className="text-[24px] font-semibold text-[#101828]">HR Audit History</h1>
               <p className="text-[14px] text-[#475467]">Immutable log of all administrative and financial changes.</p>

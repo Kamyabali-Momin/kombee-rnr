@@ -8,27 +8,27 @@
   --bg-surface-secondary: #F0F8FC;
   --bg-surface-elevated: #FFFFFF;
   --bg-hover: #F2F6FA;
-  --bg-active-nav: linear-gradient(90deg, rgba(62, 214, 255, 0.16) 0%, rgba(245, 127, 77, 0.12) 61%, rgba(253, 184, 0, 0.16) 100%);
+  --bg-active-nav: linear-gradient(90deg, rgba(245, 127, 77, 0.14) 0%, rgba(253, 184, 0, 0.12) 100%);
   --bg-table-alt: #FAFBFD;
 
-  --brand-sky: #3ED6FF;
+  --brand-sky: #F57F4D;
   --brand-coral: #F57F4D;
   --brand-gold: #FDB800;
   --brand-deep: #041B3D;
 
-  --brand-primary: #3ED6FF;
-  --brand-primary-text: #041B3D;
-  --brand-primary-hover: #22C7F5;
-  --brand-secondary: #F57F4D;
-  --brand-gradient: linear-gradient(90deg, #3ED6FF 0%, #F57F4D 61%, #FDB800 100%);
-  --brand-gradient-hover: linear-gradient(90deg, #27CCFA 0%, #EE6D38 61%, #ECA800 100%);
-  --brand-gradient-vertical: linear-gradient(180deg, #3ED6FF 0%, #F57F4D 61%, #FDB800 100%);
-  --brand-gradient-tint: linear-gradient(90deg, rgba(62, 214, 255, 0.12) 0%, rgba(245, 127, 77, 0.10) 61%, rgba(253, 184, 0, 0.12) 100%);
+  --brand-primary: #F57F4D;
+  --brand-primary-text: #D95B26;
+  --brand-primary-hover: #E26A38;
+  --brand-secondary: #FDB800;
+  --brand-gradient: linear-gradient(90deg, #F57F4D 0%, #FDB800 100%);
+  --brand-gradient-hover: linear-gradient(90deg, #E86F3D 0%, #EDA900 100%);
+  --brand-gradient-vertical: linear-gradient(180deg, #F57F4D 0%, #FDB800 100%);
+  --brand-gradient-tint: linear-gradient(90deg, rgba(245, 127, 77, 0.14) 0%, rgba(253, 184, 0, 0.12) 100%);
 
-  --accent-sky: #3ED6FF;
-  --accent-sky-soft: rgba(62, 214, 255, 0.16);
+  --accent-sky: #F57F4D;
+  --accent-sky-soft: rgba(245, 127, 77, 0.12);
   --accent-coral: #F57F4D;
-  --accent-coral-soft: rgba(245, 127, 77, 0.16);
+  --accent-coral-soft: rgba(245, 127, 77, 0.14);
   --accent-gold: #FDB800;
   --accent-gold-soft: rgba(253, 184, 0, 0.18);
   --text-navy: #041B3D;
@@ -36,7 +36,7 @@
   --surface-gradient: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
   --card-shadow: 0 1px 3px rgba(4, 27, 61, 0.05), 0 0 0 1px #E4E7EC;
   --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --primary-ambient: radial-gradient(circle at 92% 90%, rgba(253, 184, 0, 0.15) 0%, rgba(245, 127, 77, 0.10) 38%, rgba(62, 214, 255, 0.08) 68%, rgba(255, 255, 255, 0) 88%), linear-gradient(135deg, #FFFFFF 0%, #F7FBFF 100%);
+  --primary-ambient: linear-gradient(135deg, #FFFFFF 0%, #FFF8EE 100%);
 
   --text-primary: #041B3D;
   --text-secondary: #475569;
@@ -68,27 +68,27 @@
   --bg-surface-secondary: #122442;
   --bg-surface-elevated: #162B4D;
   --bg-hover: #142747;
-  --bg-active-nav: linear-gradient(90deg, rgba(62, 214, 255, 0.20) 0%, rgba(245, 127, 77, 0.16) 61%, rgba(253, 184, 0, 0.20) 100%);
+  --bg-active-nav: linear-gradient(90deg, rgba(245, 127, 77, 0.20) 0%, rgba(253, 184, 0, 0.16) 100%);
   --bg-table-alt: #0F1F3A;
 
-  --brand-sky: #3ED6FF;
+  --brand-sky: #F57F4D;
   --brand-coral: #F57F4D;
   --brand-gold: #FDB800;
   --brand-deep: #041B3D;
 
-  --brand-primary: #3ED6FF;
-  --brand-primary-text: #3ED6FF;
-  --brand-primary-hover: #5EE0FF;
-  --brand-secondary: #F57F4D;
-  --brand-gradient: linear-gradient(90deg, #3ED6FF 0%, #F57F4D 61%, #FDB800 100%);
-  --brand-gradient-hover: linear-gradient(90deg, #5CE0FF 0%, #FF8E5E 61%, #FFC72C 100%);
-  --brand-gradient-vertical: linear-gradient(180deg, #3ED6FF 0%, #F57F4D 61%, #FDB800 100%);
-  --brand-gradient-tint: linear-gradient(90deg, rgba(62, 214, 255, 0.16) 0%, rgba(245, 127, 77, 0.13) 61%, rgba(253, 184, 0, 0.16) 100%);
+  --brand-primary: #F57F4D;
+  --brand-primary-text: #FF9A6E;
+  --brand-primary-hover: #FF9161;
+  --brand-secondary: #FDB800;
+  --brand-gradient: linear-gradient(90deg, #F57F4D 0%, #FDB800 100%);
+  --brand-gradient-hover: linear-gradient(90deg, #FF9161 0%, #FFC72C 100%);
+  --brand-gradient-vertical: linear-gradient(180deg, #F57F4D 0%, #FDB800 100%);
+  --brand-gradient-tint: linear-gradient(90deg, rgba(245, 127, 77, 0.20) 0%, rgba(253, 184, 0, 0.16) 100%);
 
-  --accent-sky: #3ED6FF;
-  --accent-sky-soft: rgba(62, 214, 255, 0.18);
+  --accent-sky: #F57F4D;
+  --accent-sky-soft: rgba(245, 127, 77, 0.18);
   --accent-coral: #F57F4D;
-  --accent-coral-soft: rgba(245, 127, 77, 0.18);
+  --accent-coral-soft: rgba(245, 127, 77, 0.20);
   --accent-gold: #FDB800;
   --accent-gold-soft: rgba(253, 184, 0, 0.18);
   --text-navy: #041B3D;
@@ -96,7 +96,7 @@
   --surface-gradient: linear-gradient(180deg, #0E1D37 0%, #0A162B 100%);
   --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px #192E52;
   --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --primary-ambient: radial-gradient(circle at 92% 90%, rgba(253, 184, 0, 0.18) 0%, rgba(245, 127, 77, 0.12) 38%, rgba(62, 214, 255, 0.10) 68%, transparent 88%), linear-gradient(135deg, #0D1C36 0%, #13284A 100%);
+  --primary-ambient: linear-gradient(135deg, #0D1C36 0%, #241A15 100%);
 
   --text-primary: #F5F7FA;
   --text-secondary: #B6C3D6;
@@ -131,27 +131,120 @@ body {
   padding: 0;
   background-color: var(--bg-app);
   color: var(--text-primary);
-  font-family: var(--font-manrope), "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", var(--font-inter), sans-serif;
+  }
+
+  h1 {
+    font-weight: 700;
+    font-size: clamp(22px, 1.6vw, 28px);
+    line-height: 1.2;
+  }
+
+  h2 {
+    font-weight: 600;
+    font-size: clamp(18px, 1.3vw, 22px);
+    line-height: 1.3;
+  }
+
+  button,
+  label {
+    font-family: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+.font-heading {
+  font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", var(--font-inter), sans-serif;
+}
+
+.font-sans {
+  font-family: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-points {
+  font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", var(--font-inter), sans-serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.btn-redeem-animated {
+  background: linear-gradient(90deg, #F57F4D 0%, #FDB800 50%, #F57F4D 100%) !important;
+  background-size: 200% 100% !important;
+  color: #FFFFFF !important;
+  animation: gradientShift 3.5s ease-in-out infinite;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease-out !important;
+  box-shadow: 0 4px 14px rgba(245, 127, 77, 0.32);
+}
+
+.btn-redeem-animated:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 20px rgba(245, 127, 77, 0.42);
+}
+
+.btn-redeem-animated:active {
+  transform: translateY(0) scale(0.98);
+}
+
 .surface-card {
   background: var(--surface-gradient);
   box-shadow: var(--card-shadow), var(--card-inner-highlight);
   border-radius: 16px;
-  transition: transform 200ms ease-out, box-shadow 200ms ease-out, background 200ms ease-out;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease-out, background 200ms ease-out;
+}
+
+.surface-card:hover {
+  box-shadow: 0 6px 20px rgba(4, 27, 61, 0.07), 0 0 0 1px #E4E7EC;
 }
 
 .surface-card-primary {
   background: var(--primary-ambient);
   box-shadow: var(--card-shadow), var(--card-inner-highlight);
   border-radius: 16px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease-out;
 }
 
 :focus-visible {

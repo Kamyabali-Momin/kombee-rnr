@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Sparkles, AlertCircle, ShoppingBag, Heart, MessageCircle } from "lucide-react";
+import { Award, AlertCircle, ShoppingBag, Heart, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -45,6 +45,15 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
     expiringSoonPts: number;
   } | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const [greeting, setGreeting] = useState("Good morning");
+
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour >= 12 && hour < 17) setGreeting("Good afternoon");
+    else if (hour >= 17) setGreeting("Good evening");
+    else setGreeting("Good morning");
+  }, []);
 
   useEffect(() => {
     Promise.all([
@@ -101,18 +110,23 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Home — ${user.name}`}
-        subtitle={`${user.designation || "Employee"} • ${level} Tier • 1 pt = ₹${rate}`}
+        title={`${greeting}, ${user.name}`}
+        subtitle={`${user.designation || "UI/UX Designer"} • ${level} Tier • 1 pt = ₹${rate}`}
         action={
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link href="/employee/marketplace">
-              <Button variant="outline" size="md" icon={<ShoppingBag className="w-4 h-4" />}>
-                Redeem Rewards
+            <Link href="/employee/recognise">
+              <Button variant="outline" size="md" icon={<Award className="w-4 h-4 text-[#F57F4D]" />}>
+                Give Recognition
               </Button>
             </Link>
-            <Link href="/employee/recognise">
-              <Button size="md" icon={<Sparkles className="w-4 h-4" />}>
-                Give Recognition
+            <Link href="/employee/marketplace">
+              <Button
+                variant="primary"
+                size="md"
+                className="btn-redeem-animated"
+                icon={<ShoppingBag className="w-4 h-4" />}
+              >
+                Redeem Rewards
               </Button>
             </Link>
           </div>
@@ -120,14 +134,14 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
       />
 
       {expiringSoonPts > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-[12px] bg-[var(--warning-bg)] text-[var(--warning-text)] text-[13px] border border-[var(--warning-text)]/15">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-[12px] bg-[var(--negative-bg)] text-[var(--negative-text)] text-[13px] border border-[var(--negative-text)]/20">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>
               <strong>Points Expiry Notice:</strong> {formatPoints(expiringSoonPts)} expire within 30 days. Redeem anytime at your locked rate (1 pt = ₹{rate}).
             </span>
           </div>
-          <Link href="/employee/marketplace" className="font-semibold underline">
+          <Link href="/employee/marketplace" className="font-semibold text-[var(--negative-text)] underline hover:opacity-80 transition-opacity">
             Browse Rewards →
           </Link>
         </div>

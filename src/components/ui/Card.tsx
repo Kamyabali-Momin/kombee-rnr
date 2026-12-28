@@ -14,8 +14,8 @@ export function Card({
 }) {
   const pad = {
     none: "",
-    sm: "p-4",
-    md: "p-5",
+    sm: "p-5",
+    md: "p-6",
   }[padding];
 
   return (
@@ -44,14 +44,14 @@ export function KpiCard({
   trend?: { text: string; positive?: boolean };
 }) {
   return (
-    <Card className="flex flex-col justify-between min-h-[144px]">
+    <Card className="flex flex-col justify-between min-h-[164px]">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
+        <span className="text-[13px] sm:text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
           {label}
         </span>
       </div>
-      <div className="mt-3">
-        <div className="text-[28px] leading-[36px] font-medium tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
+      <div className="mt-4">
+        <div className="font-points text-[28px] sm:text-[30px] leading-[1.2] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums">
           {value}
         </div>
         {(subtext || trend) && (

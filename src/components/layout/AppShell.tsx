@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -16,7 +16,6 @@ import {
   Settings,
   Users,
   Network,
-  Sparkles,
   Award,
   Wallet,
   Sliders,
@@ -44,15 +43,24 @@ import {
   Menu,
   X,
   Plus,
-  Moon,
-  Sun,
+  Layers,
 } from "lucide-react";
 import { SessionUser } from "@/lib/auth";
 import { ROLE_LABELS, ROLE_NAVIGATION, RoleKey } from "@/lib/rbac";
 import { cn } from "@/lib/format";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { useToast } from "@/components/ui/Toast";
 import { SessionProvider } from "./SessionContext";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+
+const ALL_ROLES: RoleKey[] = [
+  "PLATFORM_SUPER_ADMIN",
+  "HR_ADMIN",
+  "MANAGER",
+  "EMPLOYEE",
+  "FINANCE",
+  "AUDITOR",
+];
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   LayoutDashboard,
@@ -67,7 +75,6 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Settings,
   Users,
   Network,
-  Sparkles,
   Award,
   Wallet,
   Sliders,
@@ -122,13 +129,13 @@ const MOBILE_BOTTOM_NAV: Record<
   MANAGER: [
     { label: "Home", href: "/manager", icon: "LayoutDashboard" },
     { label: "Team", href: "/manager/team", icon: "Users" },
-    { label: "Recognise", href: "/employee/recognise", icon: "Sparkles" },
+    { label: "Recognise", href: "/employee/recognise", icon: "Award" },
     { label: "Approvals", href: "/manager/approvals", icon: "CheckSquare" },
     { label: "More", icon: "Menu", isMore: true },
   ],
   EMPLOYEE: [
     { label: "Home", href: "/employee", icon: "Home" },
-    { label: "Feed", href: "/employee/feed", icon: "Sparkles" },
+    { label: "Feed", href: "/employee/feed", icon: "MessageSquareHeart" },
     { label: "Recognise", href: "/employee/recognise", icon: "HeartHandshake" },
     { label: "Wallet", href: "/employee/wallet", icon: "Wallet" },
     { label: "Rewards", href: "/employee/marketplace", icon: "ShoppingBag" },
@@ -143,7 +150,7 @@ const MOBILE_BOTTOM_NAV: Record<
   AUDITOR: [
     { label: "Home", href: "/auditor", icon: "LayoutDashboard" },
     { label: "Logs", href: "/auditor/logs", icon: "FileSearch" },
-    { label: "History", href: "/auditor/recognitions", icon: "Sparkles" },
+    { label: "History", href: "/auditor/recognitions", icon: "Award" },
     { label: "Reports", href: "/auditor/reports", icon: "FileSpreadsheet" },
     { label: "More", icon: "Menu", isMore: true },
   ],
@@ -159,10 +166,55 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
+  const { toast } = useToast();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
+  const [switchingRole, setSwitchingRole] = useState(false);
+  const navRef = useRef<HTMLElement | null>(null);
+  const [indicator, setIndicator] = useState<{ top: number; height: number; ready: boolean }>({
+    top: 0,
+    height: 42,
+    ready: false,
+  });
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl) return;
+    const activeLink = navEl.querySelector<HTMLElement>('[data-active="true"]');
+    if (!activeLink) {
+      setIndicator((prev) => ({ ...prev, ready: false }));
+      return;
+    }
+    const navRect = navEl.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    const top = linkRect.top - navRect.top + navEl.scrollTop;
+    setIndicator({ top, height: linkRect.height, ready: true });
+  }, [pathname, user.activeRole]);
+
+  async function handleRoleSwitch(role: RoleKey, mode: "role_context" | "demo_account") {
+    setSwitchingRole(true);
+    setRoleSwitcherOpen(false);
+    try {
+      const res = await fetch("/api/auth/switch-role", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role, mode }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast(data.error || "Unable to switch role", "error");
+        return;
+      }
+      toast(`Switched to ${ROLE_LABELS[role]}`, "info");
+      router.push(data.redirectTo);
+      router.refresh();
+    } finally {
+      setSwitchingRole(false);
+    }
+  }
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -199,21 +251,37 @@ export function AppShell({
         {/* Desktop Sidebar (Floating rounded card: 248px) */}
         <aside className="hidden lg:flex flex-col w-[248px] bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[20px] shadow-[0_1px_4px_rgba(17,18,20,0.05)] sticky top-3 my-3 ml-3 h-[calc(100dvh-24px)] shrink-0 z-30 overflow-hidden">
           {/* 1. Brand Logo */}
-          <div className="h-16 px-4 flex items-center border-b border-[var(--divider)] shrink-0">
-            <Link href="/" className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-[10px] [background:var(--brand-gradient)] text-white font-bold text-[14px] flex items-center justify-center shrink-0 shadow-xs">
-                K
-              </div>
-              <span className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] truncate">
-                Kombee R&amp;R
-              </span>
+          <div className="h-[72px] px-4 flex items-center border-b border-[var(--divider)] shrink-0">
+            <Link href="/" className="flex items-center min-w-0 w-full">
+              <img
+                src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full-light.svg"}
+                alt="Kombee R&R"
+                className="h-11 w-auto max-w-[205px] object-contain object-left shrink-0"
+              />
             </Link>
           </div>
 
-          {/* 2. Static Navigation Groups (No Collapse) */}
-          <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main navigation">
+          {/* 2. Static Navigation Groups with Sliding Active Pill */}
+          <nav
+            ref={navRef}
+            className="relative flex-1 overflow-y-auto px-3 py-4 space-y-5"
+            aria-label="Main navigation"
+          >
+            {/* Smooth Sliding Active Tab Indicator */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 right-3 rounded-[10px] [background:var(--bg-active-nav)] shadow-[inset_0_0_0_1px_rgba(245,127,77,0.12)]"
+              style={{
+                top: 0,
+                height: `${indicator.height}px`,
+                transform: `translate3d(0, ${indicator.top}px, 0)`,
+                opacity: indicator.ready ? 1 : 0,
+                transition:
+                  "transform 300ms cubic-bezier(0.22, 1, 0.36, 1), height 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out",
+              }}
+            />
             {navGroups.map((group, idx) => (
-              <div key={idx}>
+              <div key={idx} className="relative z-10">
                 {group.title && (
                   <div className="px-2.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     {group.title}
@@ -227,19 +295,20 @@ export function AppShell({
                       <Link
                         key={item.href}
                         href={item.href}
+                        data-active={active ? "true" : undefined}
                         className={cn(
-                          "flex items-center gap-3 min-h-[42px] px-2.5 py-1.5 rounded-[10px] text-[14px] leading-[20px] font-medium transition-colors duration-150",
+                          "group flex items-center gap-3 min-h-[42px] px-2.5 py-1.5 rounded-[10px] text-[14px] leading-[20px] font-medium transition-all duration-200 ease-out active:scale-[0.98]",
                           active
-                            ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)]"
+                            ? "text-[var(--brand-primary-text)]"
                             : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                         )}
                       >
                         <span
                           className={cn(
-                            "w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0 transition-colors",
+                            "w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0 transition-all duration-200 ease-out",
                             active
-                              ? "bg-[var(--bg-surface)] border-[#3ED6FF]/50 text-[#F57F4D]"
-                              : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]"
+                              ? "bg-[var(--bg-surface)] border-[#F57F4D]/45 text-[#F57F4D] scale-105 shadow-xs"
+                              : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)] group-hover:border-[#F57F4D]/25 group-hover:text-[var(--text-primary)]"
                           )}
                         >
                           <Icon className="w-[15px] h-[15px]" />
@@ -255,7 +324,7 @@ export function AppShell({
 
           {/* 3. Bottom-Aligned Primary Action */}
           {quickAction && (
-            <div className="px-4 pt-2 pb-3 shrink-0">
+            <div className="px-4 py-3.5 border-t border-[var(--divider)] shrink-0">
               <Link
                 href={quickAction.href}
                 className="w-full h-[42px] px-4 rounded-[10px] [background:var(--brand-gradient)] text-white hover:[background:var(--brand-gradient-hover)] text-[14px] font-semibold flex items-center justify-center gap-2 transition-all shadow-xs hover:shadow-sm"
@@ -265,35 +334,6 @@ export function AppShell({
               </Link>
             </div>
           )}
-
-          {/* 4. User Profile Anchored at Bottom */}
-          <div className="px-4 py-3.5 border-t border-[var(--divider)] flex items-center justify-between gap-2.5 shrink-0">
-            <Link
-              href={user.tenantId ? "/employee/profile" : "/platform"}
-              className="flex items-center gap-2.5 min-w-0 flex-1"
-            >
-              <div className="w-8 h-8 rounded-full [background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] border border-[var(--border-subtle)] text-[12px] font-semibold flex items-center justify-center shrink-0">
-                {user.avatarInitials || user.name.slice(0, 2).toUpperCase()}
-              </div>
-              <div className="min-w-0">
-                <div className="text-[13px] font-medium text-[var(--text-primary)] truncate">
-                  {user.name}
-                </div>
-                <div className="text-[11px] text-[var(--text-muted)] truncate">
-                  {user.designation || ROLE_LABELS[user.activeRole]}
-                </div>
-              </div>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setLogoutConfirmOpen(true)}
-              title="Sign out"
-              aria-label="Sign out"
-              className="p-1.5 rounded-[8px] text-[var(--text-muted)] hover:bg-[var(--negative-bg)] hover:text-[var(--negative-text)] cursor-pointer shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
         </aside>
 
         {/* Mobile Top Bar */}
@@ -312,14 +352,13 @@ export function AppShell({
                 {user.tenant?.name || "Kombee R&R"}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="p-2 rounded-[8px] text-[var(--text-secondary)]"
-              aria-label="Toggle theme"
+            <Link
+              href={user.tenantId ? "/employee/profile" : "/platform"}
+              className="w-8 h-8 rounded-full bg-[#F57F4D]/15 text-[#F57F4D] border border-[#F57F4D]/25 text-[11px] font-semibold flex items-center justify-center shrink-0"
+              aria-label="My Profile"
             >
-              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
+              {user.avatarInitials || user.name.slice(0, 2).toUpperCase()}
+            </Link>
           </div>
 
           {/* Mobile Drawer */}
@@ -328,7 +367,13 @@ export function AppShell({
               <div className="fixed inset-0 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
               <aside className="relative w-72 max-w-[85vw] bg-[var(--bg-sidebar)] h-full flex flex-col z-10 p-3">
                 <div className="h-14 flex items-center justify-between border-b border-[var(--divider)] px-2">
-                  <span className="text-[15px] font-semibold">{user.tenant?.name || "Kombee R&R"}</span>
+                  <div className="flex items-center">
+                    <img
+                      src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full-light.svg"}
+                      alt="Kombee R&R"
+                      className="h-10 w-auto max-w-[190px] object-contain object-left shrink-0"
+                    />
+                  </div>
                   <button onClick={() => setMobileMenuOpen(false)} className="p-2" aria-label="Close menu">
                     <X className="w-5 h-5" />
                   </button>
@@ -360,7 +405,7 @@ export function AppShell({
                               className={cn(
                                 "w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0",
                                 active
-                                  ? "bg-[var(--bg-surface)] border-[#3ED6FF]/50 text-[#F57F4D]"
+                                  ? "bg-[var(--bg-surface)] border-[#F57F4D]/40 text-[#F57F4D]"
                                   : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]"
                               )}
                             >
@@ -385,8 +430,10 @@ export function AppShell({
           )}
 
           {/* Single Shared Fluid Main Content Container */}
-          <main className="flex-1 w-full min-w-0 p-4 lg:p-6 pb-24 lg:pb-6 space-y-6">
-            {children}
+          <main className="flex-1 w-full min-w-0 p-3 sm:p-4 lg:px-5 lg:pt-3 lg:pb-6 pb-24">
+            <div key={pathname} className="space-y-5 page-enter">
+              {children}
+            </div>
           </main>
         </div>
 
@@ -426,6 +473,75 @@ export function AppShell({
             );
           })}
         </nav>
+
+        {/* Floating Dev Role Switcher (Bottom-Right) */}
+        <div className="fixed bottom-20 lg:bottom-5 right-4 lg:right-5 z-40">
+          {roleSwitcherOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setRoleSwitcherOpen(false)}
+              />
+              <div className="absolute bottom-14 right-0 w-60 bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-[14px] shadow-2xl py-2 z-50">
+                {user.roles.length > 1 && (
+                  <div className="px-2.5 py-1.5 border-b border-[var(--divider)] mb-1">
+                    <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                      Authorised Roles
+                    </div>
+                    {user.roles.map((r) => (
+                      <button
+                        key={r}
+                        onClick={() => handleRoleSwitch(r, "role_context")}
+                        className={cn(
+                          "w-full text-left px-2.5 py-1.5 rounded-[8px] text-[13px] font-medium flex items-center justify-between cursor-pointer",
+                          user.activeRole === r
+                            ? "bg-[#F57F4D]/12 text-[#F57F4D]"
+                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+                        )}
+                      >
+                        <span>{ROLE_LABELS[r]}</span>
+                        {user.activeRole === r && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#F57F4D]" />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="px-2.5 py-1">
+                  <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                    Dev Role Switcher
+                  </div>
+                  {ALL_ROLES.map((r) => (
+                    <button
+                      key={r}
+                      onClick={() => handleRoleSwitch(r, "demo_account")}
+                      className={cn(
+                        "w-full text-left px-2.5 py-1.5 rounded-[8px] text-[13px] flex items-center justify-between cursor-pointer transition-colors",
+                        user.activeRole === r
+                          ? "bg-[#F57F4D]/12 text-[#F57F4D] font-medium"
+                          : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[#F57F4D]"
+                      )}
+                    >
+                      <span>{ROLE_LABELS[r]}</span>
+                      <span className="text-[11px] text-[var(--text-muted)]">Demo</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+          <button
+            type="button"
+            disabled={switchingRole}
+            onClick={() => setRoleSwitcherOpen(!roleSwitcherOpen)}
+            className="h-11 px-4 rounded-full [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white shadow-lg flex items-center gap-2 text-[13px] font-semibold cursor-pointer transition-all hover:scale-[1.03] active:scale-[0.98]"
+            title="Switch Role (Dev)"
+            aria-label="Switch Role"
+          >
+            <Layers className="w-4 h-4" />
+            <span>{ROLE_LABELS[user.activeRole]}</span>
+          </button>
+        </div>
       </div>
       <ConfirmDialog
         open={logoutConfirmOpen}

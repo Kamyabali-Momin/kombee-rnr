@@ -912,7 +912,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
             <Card key={intg.id} className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Plug className="w-4 h-4 text-[#3ED6FF]" />
+                  <Plug className="w-4 h-4 text-[#F57F4D]" />
                   <span className="font-semibold text-[14px]">{intg.provider}</span>
                 </div>
                 <Badge

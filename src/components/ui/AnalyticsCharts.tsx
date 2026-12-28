@@ -205,7 +205,7 @@ export function AnalyticsRow({
                               "absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full border-2 transition-all duration-200 z-10",
                               isActive
                                 ? "bg-[#FDB800] border-white scale-110 shadow-xs"
-                                : "bg-[#3ED6FF]/80 border-[var(--bg-surface)]"
+                                : "bg-[#F57F4D]/80 border-[var(--bg-surface)]"
                             )}
                           />
                         </div>

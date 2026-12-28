@@ -152,7 +152,11 @@ export function HrBudgetsManager() {
 
       <div className="grid grid-cols-1 gap-4">
         {loading ? (
-          <Card>Loading budgets...</Card>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="surface-card h-[160px] animate-pulse" />
+            ))}
+          </div>
         ) : (
           budgets.map((b) => {
             const remaining = b.allocatedInr - b.committedInr - b.debitedInr;

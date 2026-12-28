@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Sparkles } from "lucide-react";
+import { Award } from "lucide-react";
 
 export type ArtworkTheme =
   | "THANK_YOU"
@@ -115,7 +115,7 @@ export function RecognitionArtworkCard({
                 : "bg-white/95 text-[#041B3D] border-[#E4E7EC] shadow-xs"
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" style={{ color: cfg.accentColor }} />
+            <Award className="w-3.5 h-3.5" style={{ color: cfg.accentColor }} />
             {awardTitle || valueName || cfg.badge}
           </span>
           <span

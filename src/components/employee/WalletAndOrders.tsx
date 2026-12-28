@@ -11,7 +11,10 @@ import {
   Bell,
   CheckCheck,
   Cake,
+  Moon,
+  Sun,
 } from "lucide-react";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { Card, KpiCard } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -33,6 +36,7 @@ export function WalletAndOrders({
   section: string;
 }) {
   const { toast } = useToast();
+  const { theme, toggleTheme } = useTheme();
   const [loading, setLoading] = useState(true);
   const [transactions, setTransactions] = useState<
     { id: string; type: string; pointsSigned: number; balanceAfter: number; inrValue: number; referenceId: string; reason: string; expiresAt: string | null; createdAt: string }[]
@@ -142,7 +146,26 @@ export function WalletAndOrders({
   const expiringSoonPts = walletSummary?.expiringSoonPts ?? 0;
   const orderCountLabel = `${orders.length} ${orders.length === 1 ? "order" : "orders"}`;
 
-  if (loading) return <Card>Loading...</Card>;
+  if (loading) {
+    return (
+      <div className="space-y-5">
+        <div className="h-[68px] rounded-[16px] bg-[var(--bg-surface)]/60 animate-pulse flex items-center justify-between px-4">
+          <div className="space-y-2">
+            <div className="h-5 w-44 rounded-md bg-[var(--border-subtle)]/70" />
+            <div className="h-3 w-64 rounded-md bg-[var(--border-subtle)]/50" />
+          </div>
+          <div className="h-9 w-28 rounded-[10px] bg-[var(--border-subtle)]/60" />
+        </div>
+        <div className="surface-card h-[168px] animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="surface-card h-[120px] animate-pulse" />
+          ))}
+        </div>
+        <div className="surface-card h-[240px] animate-pulse" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -567,6 +590,37 @@ export function WalletAndOrders({
                 <option value="en">English (India)</option>
                 <option value="hi">हिन्दी (Hindi — R2 Preview)</option>
               </Select>
+              <div className="pt-3 border-t border-[var(--divider)]">
+                <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
+                  Appearance (Theme)
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => theme === "dark" && toggleTheme()}
+                    className={`h-11 px-3 rounded-[10px] border text-[13px] font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                      theme === "light"
+                        ? "border-[#F57F4D] bg-[#F57F4D]/10 text-[#F57F4D]"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+                    }`}
+                  >
+                    <Sun className="w-4 h-4" />
+                    <span>Light Mode</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => theme === "light" && toggleTheme()}
+                    className={`h-11 px-3 rounded-[10px] border text-[13px] font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                      theme === "dark"
+                        ? "border-[#F57F4D] bg-[#F57F4D]/15 text-[#FF9A6E]"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+                    }`}
+                  >
+                    <Moon className="w-4 h-4" />
+                    <span>Dark Mode</span>
+                  </button>
+                </div>
+              </div>
               <Button type="submit">Save Preferences</Button>
             </form>
           </Card>

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight, CheckCircle2, Inbox } from "lucide-react";
+import { ArrowRight, CheckCircle2, Inbox } from "lucide-react";
 import { formatInr, formatPoints } from "@/lib/format";
 
 export function LoginHeroIllustration() {
@@ -29,7 +29,7 @@ export function LoginHeroIllustration() {
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="space-y-1.5">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-medium backdrop-blur-xs border border-white/15">
-            <Sparkles className="w-3 h-3 text-[#FFBC00]" /> Kombee Rewards &amp; Recognition
+            Kombee Rewards &amp; Recognition
           </span>
           <h3 className="text-[18px] font-semibold leading-[24px]">
             Celebrate people. Reward impact.
@@ -66,58 +66,58 @@ export function DigitalWalletCard({
 
   return (
     <div
-      className="relative overflow-hidden rounded-[18px] p-6 text-white shadow-lg"
+      className="relative overflow-hidden rounded-[20px] p-6 sm:p-7 text-white shadow-[0_10px_30px_rgba(245,127,77,0.28)]"
       style={{
         background:
-          "radial-gradient(circle at 90% 15%, rgba(62, 214, 255, 0.25) 0%, transparent 45%), radial-gradient(circle at 85% 88%, rgba(253, 184, 0, 0.20) 0%, transparent 45%), radial-gradient(circle at 15% 85%, rgba(245, 127, 77, 0.16) 0%, transparent 42%), linear-gradient(135deg, #041B3D 0%, #092752 60%, #0E3468 100%)",
+          "linear-gradient(125deg, #F57F4D 0%, #FA9827 52%, #FDB800 100%)",
       }}
     >
-      <div className="absolute top-0 inset-x-0 h-1" style={{ background: "var(--brand-gradient)" }} />
-      {/* Subtle Multi-Accent Brand Rings & Pattern */}
+      {/* Subtle geometric dot + diagonal wave pattern */}
       <svg
-        className="absolute -right-8 -bottom-8 w-68 h-68 opacity-35 pointer-events-none"
-        viewBox="0 0 220 220"
-        fill="none"
+        className="absolute inset-0 w-full h-full opacity-[0.18] pointer-events-none"
+        xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
       >
-        <circle cx="120" cy="120" r="88" stroke="#3ED6FF" strokeWidth="1.5" />
-        <circle cx="120" cy="120" r="62" stroke="#FDB800" strokeWidth="1.2" strokeDasharray="5 5" />
-        <circle cx="120" cy="120" r="36" fill="#3ED6FF" fillOpacity="0.16" />
-        <circle cx="54" cy="64" r="5" fill="#F57F4D" fillOpacity="0.85" />
-        <circle cx="176" cy="52" r="4" fill="#FDB800" fillOpacity="0.85" />
+        <defs>
+          <pattern id="walletDots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.4" fill="#FFFFFF" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#walletDots)" />
       </svg>
+      <div className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/15 blur-2xl" />
+      <div className="pointer-events-none absolute left-1/3 -bottom-24 w-72 h-72 rounded-full bg-[#FDB800]/35 blur-2xl" />
 
-      <div className="relative z-10 flex flex-col justify-between gap-5">
-        <div className="flex items-start justify-between gap-3">
+      <div className="relative z-10 flex flex-col justify-between gap-6">
+        <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-[12px] font-medium uppercase tracking-wider text-white/80">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
               <span>Kombee Digital Wallet</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#3ED6FF]" />
             </div>
-            <div className="mt-1.5 text-[36px] leading-[42px] font-semibold tracking-[-0.03em] tabular-nums">
+            <div className="mt-2 font-points text-[36px] sm:text-[40px] leading-[1.1] font-extrabold tracking-[-0.03em] tabular-nums">
               {formatPoints(points)}
             </div>
-            <div className="mt-1 text-[14px] text-white/85 tabular-nums">
-              Equivalent to <strong className="text-[#FDB800]">{formatInr(inrValue)}</strong> (1 pt = ₹{rate})
+            <div className="mt-1.5 text-[14px] text-white/90 tabular-nums">
+              Equivalent to <strong className="font-semibold text-white">{formatInr(inrValue)}</strong> (1 pt = ₹{rate})
             </div>
           </div>
-          <div className="w-10 h-10 rounded-[12px] bg-white/15 border border-[#3ED6FF]/40 flex items-center justify-center shrink-0">
-            <Sparkles className="w-5 h-5 text-[#FDB800]" />
+          <div className="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xs border border-white/25 text-[11px] font-semibold text-white shrink-0">
+            Active Wallet
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/15">
-          <div className="inline-flex items-center gap-2 text-[12px] text-white/85">
-            <span className="w-2 h-2 rounded-full bg-[#F57F4D]" />
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/25">
+          <div className="inline-flex items-center gap-2 text-[12px] text-white/90">
+            <span className="w-2 h-2 rounded-full bg-white" />
             <span>{expiringText || "No immediate expiries • Locked rate at checkout"}</span>
           </div>
           {showCta && (
             <Link
               href="/employee/marketplace"
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] [background:var(--brand-gradient)] text-white text-[13px] font-semibold hover:brightness-105 transition-all shadow-xs"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] bg-white text-[#D95B26] text-[13px] font-semibold hover:bg-white/95 transition-all shadow-sm hover:-translate-y-0.5"
             >
               <span>Redeem Rewards</span>
-              <ArrowRight className="w-3.5 h-3.5 text-white" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           )}
         </div>
@@ -139,7 +139,7 @@ export function EmptyStateGraphic({
     <div className="surface-card p-10 text-center flex flex-col items-center justify-center">
       <div className="relative mb-4">
         <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#FDB800]" />
-        <span className="absolute -bottom-1 -left-1 w-2.5 h-2.5 rounded-full bg-[#3ED6FF]" />
+        <span className="absolute -bottom-1 -left-1 w-2.5 h-2.5 rounded-full bg-[#F57F4D]" />
         <div
           className="w-14 h-14 rounded-[16px] flex items-center justify-center text-[var(--brand-primary-text)] border border-[var(--border-subtle)]"
           style={{
@@ -166,7 +166,7 @@ export function SuccessCelebrationGraphic({
   return (
     <div className="flex flex-col items-center text-center animate-pop-in">
       <div className="relative mb-3">
-        <span className="absolute -top-1.5 -left-2 w-2.5 h-2.5 rounded-full bg-[#3ED6FF]" />
+        <span className="absolute -top-1.5 -left-2 w-2.5 h-2.5 rounded-full bg-[#F57F4D]" />
         <span className="absolute top-0 -right-2.5 w-2 h-2 rounded-full bg-[#FDB800]" />
         <span className="absolute -bottom-1 -right-1.5 w-2.5 h-2.5 rounded-full bg-[#F57F4D]" />
         <div

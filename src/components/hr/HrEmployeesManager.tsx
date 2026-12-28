@@ -244,7 +244,7 @@ export function HrEmployeesManager() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, employee ID, or work email..."
-              className="w-full h-10 pl-10 pr-3.5 text-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[8px] focus:outline-none focus:border-[#3ED6FF]"
+              className="w-full h-10 pl-10 pr-3.5 text-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[8px] focus:outline-none focus:border-[#F57F4D]"
             />
           </div>
           <div className="w-full sm:w-44">
@@ -569,7 +569,7 @@ export function HrEmployeesManager() {
                     });
                   }
                 }}
-                className="flex items-center justify-center gap-2 h-14 px-4 rounded-[10px] border border-dashed border-[var(--border-subtle)] hover:border-[#3ED6FF] bg-[var(--bg-app)] text-[13px] text-[var(--text-secondary)] cursor-pointer transition-colors"
+                className="flex items-center justify-center gap-2 h-14 px-4 rounded-[10px] border border-dashed border-[var(--border-subtle)] hover:border-[#F57F4D] bg-[var(--bg-app)] text-[13px] text-[var(--text-secondary)] cursor-pointer transition-colors"
               >
                 <Upload className="w-4 h-4 text-[#F57F4D]" />
                 <span>Drag &amp; drop a .csv file here, or click to browse</span>
@@ -593,7 +593,7 @@ export function HrEmployeesManager() {
                 rows={6}
                 value={csvText}
                 onChange={(e) => setCsvText(e.target.value)}
-                className="w-full p-3 font-mono text-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[8px] focus:outline-none focus:border-[#3ED6FF]"
+                className="w-full p-3 font-mono text-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-[8px] focus:outline-none focus:border-[#F57F4D]"
               />
               <div className="flex justify-end gap-3">
                 <Button variant="outline" onClick={() => setImportOpen(false)}>
