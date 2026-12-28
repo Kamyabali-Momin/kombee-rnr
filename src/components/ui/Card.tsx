@@ -35,6 +35,7 @@ export function KpiCard({
   label,
   value,
   subtext,
+  icon,
   trend,
 }: {
   label: string;
@@ -44,18 +45,27 @@ export function KpiCard({
   trend?: { text: string; positive?: boolean };
 }) {
   return (
-    <Card className="flex flex-col justify-between min-h-[164px]">
+    <Card
+      padding="sm"
+      className="flex flex-col justify-between min-h-[124px] p-5 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
+    >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] sm:text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
-          {label}
+        <span className="inline-flex items-center gap-2 text-[13px] leading-[18px] font-medium text-[var(--text-secondary)] truncate">
+          <span className="w-2 h-2 rounded-full bg-[#F57F4D] shrink-0" />
+          <span className="truncate">{label}</span>
         </span>
+        {icon && (
+          <div className="w-8 h-8 rounded-[9px] [background:var(--brand-gradient-tint)] text-[#F57F4D] flex items-center justify-center shrink-0">
+            {icon}
+          </div>
+        )}
       </div>
-      <div className="mt-4">
-        <div className="font-points text-[28px] sm:text-[30px] leading-[1.2] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums">
+      <div className="mt-3">
+        <div className="font-points text-[28px] leading-[34px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums">
           {value}
         </div>
         {(subtext || trend) && (
-          <div className="mt-1.5 flex items-center gap-2 text-[12px] leading-[18px] text-[var(--text-muted)]">
+          <div className="mt-1 flex items-center gap-2 text-[12px] leading-[18px] text-[var(--text-muted)]">
             {trend && (
               <span
                 className={cn(
