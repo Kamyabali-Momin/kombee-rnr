@@ -69,10 +69,10 @@ export function PageHeader({
   return (
     <div className="sticky top-14 lg:top-0 z-20 -mt-3 pt-3 pb-3 -mx-2 px-2 bg-[var(--bg-app)]">
       <header
-        className={`min-h-[72px] rounded-[16px] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-200 ease-out ${
+        className={`min-h-[72px] px-4 sm:px-6 py-3 sm:py-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-shadow duration-200 ease-out ${
           scrolled
-            ? "px-4 sm:px-6 py-3 sm:py-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_2px_10px_rgba(4,27,61,0.06)]"
-            : "px-1 py-2 bg-transparent border border-transparent shadow-none"
+            ? "shadow-[0_6px_20px_rgba(4,27,61,0.08)]"
+            : "shadow-[0_1px_3px_rgba(4,27,61,0.04)]"
         }`}
       >
       <div className="min-w-0 space-y-1">
@@ -108,7 +108,7 @@ export function PageHeader({
             <button
               type="button"
               onClick={() => setProfileOpen(!profileOpen)}
-              className="h-[42px] px-2 pr-2.5 rounded-[10px] hover:bg-[var(--bg-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
+              className="h-[42px] px-1.5 pr-2 rounded-[10px] bg-transparent border-0 hover:bg-[var(--bg-hover)]/60 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
             >
               <img
                 src={avatarUrl}
