@@ -14,6 +14,7 @@ import { EmptyStateGraphic, SuccessCelebrationGraphic } from "@/components/graph
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
 import { formatInr, formatPoints } from "@/lib/format";
+import { cachedFetch, getCached } from "@/lib/client-cache";
 
 interface RewardItem {
   id: string;
@@ -56,8 +57,10 @@ export function RewardsMarketplace({
 }) {
   const router = useRouter();
   const { toast } = useToast();
-  const [items, setItems] = useState<RewardItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<RewardItem[]>(
+    () => (getCached<{ items?: RewardItem[] }>("/api/marketplace?sort=popular")?.items) || []
+  );
+  const [loading, setLoading] = useState(() => !getCached("/api/marketplace?sort=popular"));
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [pointsRange, setPointsRange] = useState("ALL");
@@ -82,10 +85,16 @@ export function RewardsMarketplace({
   const [walletPts, setWalletPts] = useState(user.walletAvailablePts);
 
   async function loadItems() {
-    setLoading(true);
+    const url = `/api/marketplace?sort=${sort}`;
+    const cached = getCached<{ items?: RewardItem[] }>(url);
+    if (cached?.items) {
+      setItems(cached.items);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     try {
-      const res = await fetch(`/api/marketplace?sort=${sort}`);
-      const data = await res.json();
+      const data = await cachedFetch<{ items?: RewardItem[] }>(url);
       setItems(data.items || []);
     } finally {
       setLoading(false);

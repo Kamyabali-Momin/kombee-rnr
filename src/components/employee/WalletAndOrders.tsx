@@ -38,17 +38,27 @@ export function WalletAndOrders({
 }) {
   const { toast } = useToast();
   const { theme, toggleTheme } = useTheme();
-  const [loading, setLoading] = useState(true);
+  const cachedWalInit = getCached<any>("/api/wallet");
+  const cachedOrdInit = getCached<any>("/api/redemptions");
+  const [loading, setLoading] = useState(() => !(cachedWalInit && cachedOrdInit));
   const [transactions, setTransactions] = useState<
     { id: string; type: string; pointsSigned: number; balanceAfter: number; inrValue: number; referenceId: string; reason: string; expiresAt: string | null; createdAt: string }[]
-  >([]);
+  >(() => cachedWalInit?.transactions || []);
   const [orders, setOrders] = useState<
     { id: string; orderNumber: string; denominationInr: number; pointsDeducted: number; deliveryChannel: string; status: string; voucherCode: string | null; voucherPin: string | null; failureReason: string | null; createdAt: string; rewardItem: { brand: string; title: string } }[]
-  >([]);
-  const [badges, setBadges] = useState<{ id: string; awardedAt: string; badge: { name: string; description: string; criteria: string } }[]>([]);
-  const [challenges, setChallenges] = useState<{ id: string; title: string; description: string; rewardPoints: number; endsAt: string; participants: number }[]>([]);
-  const [surveys, setSurveys] = useState<{ id: string; title: string; question: string; responses: number; avgScore: number }[]>([]);
-  const [notifications, setNotifications] = useState<{ id: string; title: string; body: string; isRead: boolean; createdAt: string }[]>([]);
+  >(() => cachedOrdInit?.orders || []);
+  const [badges, setBadges] = useState<{ id: string; awardedAt: string; badge: { name: string; description: string; criteria: string } }[]>(
+    () => cachedWalInit?.badges || []
+  );
+  const [challenges, setChallenges] = useState<{ id: string; title: string; description: string; rewardPoints: number; endsAt: string; participants: number }[]>(
+    () => cachedWalInit?.challenges || []
+  );
+  const [surveys, setSurveys] = useState<{ id: string; title: string; question: string; responses: number; avgScore: number }[]>(
+    () => cachedWalInit?.surveys || []
+  );
+  const [notifications, setNotifications] = useState<{ id: string; title: string; body: string; isRead: boolean; createdAt: string }[]>(
+    () => cachedWalInit?.notifications || []
+  );
   const [walletSummary, setWalletSummary] = useState<{
     availableBalance: number;
     lifetimeEarned: number;
@@ -58,7 +68,7 @@ export function WalletAndOrders({
     reservedPts: number;
     adjustedPts: number;
     expiringSoonPts: number;
-  } | null>(null);
+  } | null>(() => cachedWalInit?.summary || null);
   const [revealedPins, setRevealedPins] = useState<Record<string, boolean>>({});
   const [enpsScore, setEnpsScore] = useState<number>(9);
   const [prefs, setPrefs] = useState({
