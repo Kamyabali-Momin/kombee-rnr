@@ -68,25 +68,12 @@ export function DigitalWalletCard({
     <div
       className="relative overflow-hidden rounded-[20px] p-6 sm:p-7 text-white shadow-[0_10px_30px_rgba(245,127,77,0.28)]"
       style={{
-        background:
-          "linear-gradient(125deg, #F57F4D 0%, #FA9827 52%, #FDB800 100%)",
+        backgroundImage: "url('/wallet-bg.jpg')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
       }}
     >
-      {/* Subtle geometric dot + diagonal wave pattern */}
-      <svg
-        className="absolute inset-0 w-full h-full opacity-[0.18] pointer-events-none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <defs>
-          <pattern id="walletDots" width="22" height="22" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.4" fill="#FFFFFF" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#walletDots)" />
-      </svg>
-      <div className="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/15 blur-2xl" />
-      <div className="pointer-events-none absolute left-1/3 -bottom-24 w-72 h-72 rounded-full bg-[#FDB800]/35 blur-2xl" />
+      <div className="pointer-events-none absolute inset-0 bg-black/[0.06]" />
 
       <div className="relative z-10 flex flex-col justify-between gap-6">
         <div className="flex items-start justify-between gap-4">
