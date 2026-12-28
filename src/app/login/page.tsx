@@ -2,13 +2,24 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, Smartphone, Mail, ArrowRight, Moon, Sun, Eye, EyeOff } from "lucide-react";
+import {
+  ShieldCheck,
+  Smartphone,
+  Mail,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Award,
+  Gift,
+  Wallet,
+  Lock,
+  Users,
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
 import { useTheme } from "@/components/theme/ThemeProvider";
-import { LoginHeroIllustration } from "@/components/graphics/BrandVisuals";
 
 const DEMO_ACCOUNTS = [
   { role: "PLATFORM_SUPER_ADMIN", label: "Platform Super Admin", name: "Vikramaditya Rao", email: "superadmin@kombee.io", desc: "Organisations, plans, trials & margins" },
@@ -19,10 +30,33 @@ const DEMO_ACCOUNTS = [
   { role: "AUDITOR", label: "Auditor", name: "Kavita Deshmukh", email: "auditor@acmetech.in", desc: "Read-only audit logs, approvals & ledger" },
 ];
 
+const FEATURES = [
+  {
+    icon: Award,
+    title: "Peer Recognition & Values",
+    desc: "Send kudos in under 60 seconds with company values, reactions, and celebrations.",
+  },
+  {
+    icon: Gift,
+    title: "Instant Digital Gift Cards",
+    desc: "Redeem wallet points across curated Indian & global brands with locked rates.",
+  },
+  {
+    icon: Wallet,
+    title: "Live Budgets & Approvals",
+    desc: "Track allocated, committed, and debited budgets in real time across teams.",
+  },
+  {
+    icon: Lock,
+    title: "Multi-Tenant Security",
+    desc: "Isolated workspaces with 6 role-based portals and tamper-evident audit trails.",
+  },
+];
+
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const [tab, setTab] = useState<"password" | "otp">("password");
   const [email, setEmail] = useState("employee@acmetech.in");
   const [password, setPassword] = useState("Password@123");
@@ -32,6 +66,7 @@ export default function LoginPage() {
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [demoOpen, setDemoOpen] = useState(false);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -86,6 +121,7 @@ export default function LoginPage() {
 
   async function handleDemoRole(demoEmail: string) {
     setLoading(true);
+    setDemoOpen(false);
     setError("");
     try {
       const res = await fetch("/api/auth/login", {
@@ -107,36 +143,91 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col lg:flex-row">
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 relative">
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label="Toggle theme"
-          className="absolute top-6 right-6 w-9 h-9 rounded-[9px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] flex items-center justify-center cursor-pointer"
-        >
-          {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </button>
+    <div className="min-h-[100dvh] bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col lg:flex-row relative">
+      {/* Left Hero Feature Banner using uploaded gradient background */}
+      <div
+        className="hidden lg:flex lg:w-[52%] xl:w-[54%] relative overflow-hidden p-10 xl:p-14 flex-col justify-between text-white"
+        style={{
+          backgroundImage: "url('/login-bg.jpg')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-br from-black/25 via-black/15 to-black/30 pointer-events-none" />
 
-        <div className="w-full max-w-[420px]">
-          <div className="flex items-center gap-2.5 mb-8">
-            <div className="w-8 h-8 rounded-[9px] [background:var(--brand-gradient)] text-white font-bold text-[15px] flex items-center justify-center shadow-xs">
-              K
-            </div>
-            <span className="text-[16px] font-semibold tracking-[-0.01em]">Kombee R&amp;R</span>
+        <div className="relative z-10">
+          <img
+            src="/logo-full-dark.svg"
+            alt="Kombee Rewards & Recognition"
+            className="h-12 w-auto object-contain drop-shadow-sm"
+          />
+        </div>
+
+        <div className="relative z-10 max-w-xl space-y-8">
+          <div className="space-y-3">
+            <h2 className="font-heading text-[36px] xl:text-[42px] leading-[1.15] font-bold tracking-[-0.025em] drop-shadow-xs">
+              Celebrate every win.
+              <br />
+              Reward what matters.
+            </h2>
+            <p className="text-[15px] leading-[1.6] text-white/90 max-w-md">
+              India-first, global-ready Employee Rewards &amp; Recognition platform built for modern teams.
+            </p>
           </div>
 
-          <h1 className="text-[20px] font-semibold text-[var(--text-primary)]">Sign in to your workspace</h1>
-          <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {FEATURES.map((f) => {
+              const Icon = f.icon;
+              return (
+                <div
+                  key={f.title}
+                  className="p-4 rounded-[16px] bg-white/15 backdrop-blur-md border border-white/25 shadow-sm transition-transform duration-200 hover:-translate-y-0.5"
+                >
+                  <div className="w-9 h-9 rounded-[10px] bg-white/20 border border-white/25 flex items-center justify-center mb-3">
+                    <Icon className="w-[18px] h-[18px] text-white" />
+                  </div>
+                  <div className="font-heading text-[14px] font-semibold text-white">
+                    {f.title}
+                  </div>
+                  <p className="mt-1 text-[12px] leading-[1.5] text-white/85">
+                    {f.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="relative z-10 flex items-center gap-2 text-[12px] text-white/85">
+          <ShieldCheck className="w-4 h-4 text-white" />
+          <span>Tenant-isolated • DPDP-ready • 6 Role-Based Workspaces</span>
+        </div>
+      </div>
+
+      {/* Right Sign-In Form */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 relative">
+        <div className="w-full max-w-[420px] page-enter">
+          <div className="mb-7 lg:hidden">
+            <img
+              src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full-light.svg"}
+              alt="Kombee Rewards & Recognition"
+              className="h-10 w-auto object-contain"
+            />
+          </div>
+
+          <h1 className="font-heading text-[26px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+            Sign in to your workspace
+          </h1>
+          <p className="mt-1.5 text-[14px] text-[var(--text-muted)]">
             Recognise colleagues, track team budgets, and redeem rewards.
           </p>
 
-          <Card className="mt-5">
+          <Card className="mt-6">
             <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--bg-surface-secondary)] rounded-[10px] mb-5">
               <button
                 type="button"
                 onClick={() => { setTab("password"); setError(""); }}
-                className={`h-8 rounded-[8px] text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                className={`h-9 rounded-[8px] text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                   tab === "password" ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs" : "text-[var(--text-muted)]"
                 }`}
               >
@@ -146,7 +237,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => { setTab("otp"); setError(""); }}
-                className={`h-8 rounded-[8px] text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                className={`h-9 rounded-[8px] text-[13px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                   tab === "otp" ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs" : "text-[var(--text-muted)]"
                 }`}
               >
@@ -263,49 +354,57 @@ export default function LoginPage() {
             </div>
           </Card>
 
-          <p className="mt-4 flex items-center justify-center gap-1.5 text-[12px] text-[var(--text-muted)]">
+          <p className="mt-5 flex items-center justify-center gap-1.5 text-[12px] text-[var(--text-muted)]">
             <ShieldCheck className="w-4 h-4 text-[var(--positive-text)]" />
-            <span>Multi-tenant isolated • DPDP Act 2023 aligned</span>
+            <span>Tenant-isolated • DPDP-ready • Multi-Role RBAC</span>
           </p>
         </div>
       </div>
 
-      {/* Right Demo Role Selector with Uploaded Gradient Banner Background */}
-      <div
-        className="lg:w-[460px] bg-[#041B3D] bg-cover bg-center border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col justify-center text-white relative overflow-hidden"
-        style={{ backgroundImage: "url('/images/login-bg.jpg')" }}
-      >
-        <div className="relative z-10">
-          <LoginHeroIllustration />
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-white/90 drop-shadow-xs mb-1">
-            Interactive Demo Access
-          </div>
-          <h2 className="text-[18px] font-semibold text-white drop-shadow-xs">Explore all 6 roles</h2>
-          <p className="mt-0.5 text-[12px] text-white/90 mb-4 drop-shadow-xs">
-            Password: <code className="px-1.5 py-0.5 rounded bg-[#041B3D]/35 text-white text-[11px]">Password@123</code>
-          </p>
-
-          <div className="space-y-2.5">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.role}
-                type="button"
-                disabled={loading}
-                onClick={() => handleDemoRole(acc.email)}
-                className="w-full text-left px-4 py-3 rounded-[12px] bg-white/95 hover:bg-white text-[#041B3D] shadow-sm transition-all flex items-center justify-between gap-3 cursor-pointer group"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-semibold text-[#041B3D]">{acc.label}</span>
-                    <span className="text-[12px] text-[#475569]">• {acc.name}</span>
-                  </div>
-                  <div className="text-[12px] text-[#64748B] truncate mt-0.5">{acc.desc}</div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-[#F57F4D] group-hover:translate-x-0.5 transition-transform shrink-0" />
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* Floating Demo Accounts Switcher (Bottom-Right) */}
+      <div className="fixed bottom-5 right-5 z-40">
+        {demoOpen && (
+          <>
+            <div className="fixed inset-0 z-40" onClick={() => setDemoOpen(false)} />
+            <div className="absolute bottom-14 right-0 w-80 max-w-[90vw] bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-[16px] shadow-2xl p-2 z-50 animate-pop-in">
+              <div className="px-3 py-2 border-b border-[var(--divider)] mb-1 flex items-center justify-between">
+                <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  Demo Accounts
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)]">Password@123</span>
+              </div>
+              <div className="space-y-0.5 max-h-[60vh] overflow-y-auto">
+                {DEMO_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.role}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleDemoRole(acc.email)}
+                    className="w-full text-left px-3 py-2 rounded-[10px] hover:bg-[var(--bg-hover)] flex items-center justify-between gap-2 transition-colors cursor-pointer group"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold text-[var(--text-primary)] group-hover:text-[#F57F4D] truncate">
+                        {acc.label}
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)] truncate">
+                        {acc.name} • {acc.desc}
+                      </div>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[#F57F4D] shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+        <button
+          type="button"
+          onClick={() => setDemoOpen((v) => !v)}
+          className="h-11 px-4 rounded-full [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white shadow-lg flex items-center gap-2 text-[13px] font-semibold cursor-pointer transition-all hover:scale-[1.03] active:scale-[0.98]"
+        >
+          <Users className="w-4 h-4" />
+          <span>Demo Accounts</span>
+        </button>
       </div>
     </div>
   );
