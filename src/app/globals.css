@@ -43,9 +43,9 @@
   --text-secondary: #475467;
   --text-muted: #A7ADBA;
 
-  --border-subtle: #D0D2D9;
+  --border-subtle: rgba(174, 174, 174, 0.32);
   --border-panel: #AEAEAE;
-  --divider: #E2E3E8;
+  --divider: rgba(174, 174, 174, 0.25);
 
   --btn-primary-bg: var(--brand-gradient);
   --btn-primary-hover: var(--brand-gradient-hover);
@@ -265,7 +265,7 @@ body {
 }
 
 .surface-card:hover {
-  border-color: #B4B6C0;
+  border-color: rgba(174, 174, 174, 0.6);
   box-shadow: 0 6px 18px rgba(11, 27, 63, 0.07);
 }
 
