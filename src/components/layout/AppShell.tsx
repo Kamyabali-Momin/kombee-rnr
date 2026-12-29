@@ -4,41 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
-  Building2,
-  CreditCard,
-  Clock,
-  Receipt,
-  Gift,
-  Handshake,
-  Plug,
-  ShieldCheck,
-  Settings,
-  Users,
-  Network,
-  Award,
-  Wallet,
-  Sliders,
-  Cake,
-  ShoppingBag,
-  BarChart3,
-  Bell,
-  FileSearch,
-  CheckSquare,
-  Activity,
-  Home,
-  HeartHandshake,
-  MessageSquareHeart,
-  Heart,
-  PackageCheck,
-  Trophy,
-  User,
-  PieChart,
-  BookOpen,
-  Scale,
-  FileCheck2,
-  ArrowUpCircle,
-  FileSpreadsheet,
   LogOut,
   Menu,
   X,
@@ -46,6 +11,46 @@ import {
   ChevronDown,
   User as UserIcon,
 } from "lucide-react";
+import {
+  SquaresFour,
+  Buildings,
+  CreditCard as PhCreditCard,
+  Clock as PhClock,
+  Receipt as PhReceipt,
+  Gift as PhGift,
+  Handshake as PhHandshake,
+  Plugs,
+  ShieldCheck as PhShieldCheck,
+  GearSix,
+  Users as PhUsers,
+  TreeStructure,
+  Medal,
+  Wallet as PhWallet,
+  Sliders as PhSliders,
+  Cake as PhCake,
+  Storefront,
+  ChartBar,
+  Bell as PhBell,
+  FileMagnifyingGlass,
+  CheckSquare as PhCheckSquare,
+  Pulse,
+  House,
+  HandHeart,
+  ChatCenteredText,
+  Sparkle,
+  Heart as PhHeart,
+  Package,
+  Trophy as PhTrophy,
+  User as PhUser,
+  ChartPie,
+  BookOpen as PhBookOpen,
+  Scales,
+  FileText,
+  ArrowCircleUp,
+  FileXls,
+  List,
+  type IconProps,
+} from "@phosphor-icons/react";
 import { SessionUser } from "@/lib/auth";
 import { ROLE_LABELS, ROLE_NAVIGATION, RoleKey } from "@/lib/rbac";
 import { cn } from "@/lib/format";
@@ -63,43 +68,60 @@ const ALL_ROLES: RoleKey[] = [
   "AUDITOR",
 ];
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  LayoutDashboard,
-  Building2,
-  CreditCard,
-  Clock,
-  Receipt,
-  Gift,
-  Handshake,
-  Plug,
-  ShieldCheck,
-  Settings,
-  Users,
-  Network,
-  Award,
-  Wallet,
-  Sliders,
-  Cake,
-  ShoppingBag,
-  BarChart3,
-  Bell,
-  FileSearch,
-  CheckSquare,
-  Activity,
-  Home,
-  HeartHandshake,
-  MessageSquareHeart,
-  Heart,
-  PackageCheck,
-  Trophy,
-  User,
-  PieChart,
-  BookOpen,
-  Scale,
-  FileCheck2,
-  ArrowUpCircle,
-  FileSpreadsheet,
+const ICON_MAP: Record<string, React.ComponentType<IconProps>> = {
+  LayoutDashboard: SquaresFour,
+  Building2: Buildings,
+  CreditCard: PhCreditCard,
+  Clock: PhClock,
+  Receipt: PhReceipt,
+  Gift: PhGift,
+  Handshake: PhHandshake,
+  Plug: Plugs,
+  ShieldCheck: PhShieldCheck,
+  Settings: GearSix,
+  Users: PhUsers,
+  Network: TreeStructure,
+  Award: Medal,
+  Wallet: PhWallet,
+  Sliders: PhSliders,
+  Cake: PhCake,
+  ShoppingBag: Storefront,
+  BarChart3: ChartBar,
+  Bell: PhBell,
+  FileSearch: FileMagnifyingGlass,
+  CheckSquare: PhCheckSquare,
+  Activity: Pulse,
+  Home: House,
+  HeartHandshake: HandHeart,
+  MessageSquareHeart: ChatCenteredText,
+  Heart: PhHeart,
+  PackageCheck: Package,
+  Trophy: PhTrophy,
+  User: PhUser,
+  PieChart: ChartPie,
+  BookOpen: PhBookOpen,
+  Scale: Scales,
+  FileCheck2: FileText,
+  ArrowUpCircle: ArrowCircleUp,
+  FileSpreadsheet: FileXls,
+  Menu: List,
 };
+
+function resolveNavIcon(iconKey: string, href?: string): React.ComponentType<IconProps> {
+  if (href === "/employee" || iconKey === "Home") return House;
+  if (href === "/employee/feed") return Sparkle;
+  if (href === "/employee/recognise") return HandHeart;
+  if (href === "/employee/recognitions") return ChatCenteredText;
+  if (href === "/employee/wallet") return PhWallet;
+  if (href === "/employee/marketplace") return Storefront;
+  if (href === "/employee/wishlist") return PhHeart;
+  if (href === "/employee/orders") return Package;
+  if (href === "/employee/achievements") return PhTrophy;
+  if (href === "/employee/celebrations") return PhCake;
+  if (href === "/employee/notifications") return PhBell;
+  if (href === "/employee/preferences") return GearSix;
+  return ICON_MAP[iconKey] || SquaresFour;
+}
 
 const CONTEXTUAL_ACTION: Record<RoleKey, { label: string; href: string }> = {
   PLATFORM_SUPER_ADMIN: { label: "Organisations", href: "/platform/organisations" },
@@ -294,7 +316,7 @@ export function AppShell({
                 )}
                 <div className="space-y-[5px]">
                   {group.items.map((item) => {
-                    const Icon = ICON_MAP[item.icon] || LayoutDashboard;
+                    const Icon = resolveNavIcon(item.icon, item.href);
                     const active = pathname === item.href;
                     return (
                       <Link
@@ -304,16 +326,17 @@ export function AppShell({
                         className={cn(
                           "group font-heading flex items-center gap-[14px] h-[42px] px-3 rounded-[10px] text-[14.5px] leading-[20px] font-medium transition-colors duration-[180ms] ease",
                           active
-                            ? "text-[#F5804A]"
-                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                            ? "text-[#F0713A]"
+                            : "text-[#1F2A44] hover:bg-[var(--bg-hover)] hover:text-[#0B1B3F]"
                         )}
                       >
                         <Icon
+                          size={21}
+                          weight={active ? "fill" : "regular"}
+                          color={active ? "#F0713A" : "#1F2A44"}
                           className={cn(
-                            "w-[20px] h-[20px] shrink-0 transition-colors duration-[180ms] ease",
-                            active
-                              ? "text-[#F5804A]"
-                              : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
+                            "shrink-0 transition-colors duration-[180ms] ease",
+                            active && "icon-active-scale"
                           )}
                         />
                         <span className="truncate">{item.label}</span>
@@ -347,7 +370,7 @@ export function AppShell({
                     onClick={() => setSidebarProfileOpen(false)}
                     className="w-full text-left px-2.5 py-2 rounded-[8px] text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] flex items-center gap-2.5"
                   >
-                    <Settings className="w-4 h-4" />
+                    <GearSix size={16} weight="regular" />
                     <span>Preferences &amp; Theme</span>
                   </Link>
                   <button
@@ -413,11 +436,11 @@ export function AppShell({
               <Link
                 href="/employee/notifications"
                 aria-label="Notifications"
-                className="relative w-9 h-9 rounded-[9px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[#F57F4D] flex items-center justify-center transition-colors"
+                className="relative w-9 h-9 rounded-[9px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[#1F2A44] hover:text-[#F0713A] flex items-center justify-center transition-colors"
               >
-                <Bell className="w-[18px] h-[18px]" />
+                <PhBell size={20} weight="regular" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F57F4D]" />
+                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F0713A]" />
                 )}
               </Link>
               <Link
@@ -460,7 +483,7 @@ export function AppShell({
                         </div>
                       )}
                       {group.items.map((item) => {
-                        const Icon = ICON_MAP[item.icon] || LayoutDashboard;
+                        const Icon = resolveNavIcon(item.icon, item.href);
                         const active = pathname === item.href;
                         return (
                           <Link
@@ -468,22 +491,21 @@ export function AppShell({
                             href={item.href}
                             onClick={() => setMobileMenuOpen(false)}
                             className={cn(
-                              "flex items-center gap-2.5 h-10 px-2 rounded-[10px] text-[14px] font-medium",
+                              "relative font-heading flex items-center gap-[14px] h-[42px] px-3 rounded-[10px] text-[14.5px] font-medium overflow-hidden",
                               active
-                                ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)]"
-                                : "text-[var(--text-secondary)]"
+                                ? "[background:var(--bg-active-nav)] text-[#F0713A]"
+                                : "text-[#1F2A44]"
                             )}
                           >
-                            <span
-                              className={cn(
-                                "w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0",
-                                active
-                                  ? "bg-[var(--bg-surface)] border-[#F57F4D]/40 text-[#F57F4D]"
-                                  : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]"
-                              )}
-                            >
-                              <Icon className="w-[15px] h-[15px]" />
-                            </span>
+                            {active && (
+                              <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#F0713A]" />
+                            )}
+                            <Icon
+                              size={21}
+                              weight={active ? "fill" : "regular"}
+                              color={active ? "#F0713A" : "#1F2A44"}
+                              className={cn("shrink-0", active && "icon-active-scale")}
+                            />
                             <span>{item.label}</span>
                           </Link>
                         );
@@ -516,7 +538,7 @@ export function AppShell({
           aria-label="Mobile navigation"
         >
           {(MOBILE_BOTTOM_NAV[user.activeRole] || MOBILE_BOTTOM_NAV.EMPLOYEE).map((item) => {
-            const Icon = ICON_MAP[item.icon] || Menu;
+            const Icon = resolveNavIcon(item.icon, item.href);
             const active = item.href ? pathname === item.href : false;
             if (item.isMore) {
               return (
@@ -524,9 +546,9 @@ export function AppShell({
                   key={item.label}
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
-                  className="flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-1 text-[11px] font-medium text-[var(--text-secondary)]"
+                  className="flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-1 text-[11px] font-medium text-[#1F2A44]"
                 >
-                  <Menu className="w-5 h-5 mb-0.5" />
+                  <List size={21} weight="regular" color="#1F2A44" className="mb-0.5" />
                   <span>{item.label}</span>
                 </button>
               );
@@ -537,10 +559,15 @@ export function AppShell({
                 href={item.href!}
                 className={cn(
                   "flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-1 text-[11px] font-medium transition-colors",
-                  active ? "text-[#F57F4D] font-semibold" : "text-[var(--text-secondary)]"
+                  active ? "text-[#F0713A] font-semibold" : "text-[#1F2A44]"
                 )}
               >
-                <Icon className="w-5 h-5 mb-0.5" />
+                <Icon
+                  size={21}
+                  weight={active ? "fill" : "regular"}
+                  color={active ? "#F0713A" : "#1F2A44"}
+                  className={cn("mb-0.5", active && "icon-active-scale")}
+                />
                 <span className="truncate max-w-[64px]">{item.label}</span>
               </Link>
             );
