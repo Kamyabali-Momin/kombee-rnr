@@ -62,12 +62,12 @@ export function KpiRow({
   return (
     <section
       aria-label="Key Performance Indicators"
-      className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] gap-4"
+      className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] gap-[13px]"
     >
       {/* Card 01 — Primary Metric */}
-      <div className="col-span-1 min-[420px]:col-span-2 md:col-span-3 xl:col-span-1 surface-card-primary p-4 sm:p-5 min-h-[128px] flex flex-col justify-between min-w-0">
+      <div className="col-span-1 min-[420px]:col-span-2 md:col-span-3 xl:col-span-1 surface-card-primary p-5 min-h-[150px] flex flex-col justify-between min-w-0">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
+          <span className="font-heading text-[14.5px] leading-[20px] font-medium text-[var(--text-secondary)]">
             {primary.label}
           </span>
           {primary.indicator && (
@@ -85,7 +85,7 @@ export function KpiRow({
         </div>
 
         <div className="mt-3">
-          <div className="font-points text-[28px] sm:text-[32px] xl:text-[34px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums truncate">
+          <div className="font-points text-[30px] sm:text-[33px] leading-[1.15] font-bold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums truncate">
             {primary.value}
           </div>
           {primary.subtext && (
@@ -109,10 +109,10 @@ export function KpiRow({
         return (
         <div
           key={idx}
-          className="surface-card p-4 sm:p-5 min-h-[128px] flex flex-col justify-between min-w-0"
+          className="surface-card p-5 min-h-[150px] flex flex-col justify-between min-w-0"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-[13px] sm:text-[14px] leading-[20px] font-medium text-[var(--text-secondary)] truncate">
+            <span className="font-heading inline-flex items-center gap-2 text-[14.5px] leading-[20px] font-medium text-[var(--text-secondary)] truncate">
               <span
                 className="w-2 h-2 rounded-full shrink-0"
                 style={{ backgroundColor: dotColor }}
@@ -125,7 +125,7 @@ export function KpiRow({
           </div>
 
           <div className="mt-4">
-            <div className="font-points text-[24px] sm:text-[26px] xl:text-[28px] leading-[1.2] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums truncate">
+            <div className="font-points text-[28px] sm:text-[33px] leading-[1.15] font-bold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums truncate">
               {item.value}
             </div>
             <div className="mt-1.5 flex items-center gap-1.5 text-[12px] leading-[18px] text-[var(--text-secondary)]">

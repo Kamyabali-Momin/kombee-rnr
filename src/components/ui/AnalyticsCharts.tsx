@@ -72,13 +72,13 @@ export function AnalyticsRow({
   return (
     <section
       aria-label="Analytics and Summary"
-      className="grid grid-cols-1 lg:grid-cols-[65fr_35fr] gap-4"
+      className="grid grid-cols-1 lg:grid-cols-[1386fr_747fr] gap-[13px]"
     >
-      {/* Left Analytics Card (65%) */}
-      <div className="surface-card p-4 sm:p-5 min-h-[340px] flex flex-col justify-between min-w-0">
+      {/* Left Analytics Card */}
+      <div className="surface-card p-5 min-h-[342px] flex flex-col justify-between min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
+            <h2 className="font-heading text-[20px] sm:text-[23px] leading-[1.25] font-medium text-[var(--text-primary)]">
               {left.title}
             </h2>
             <div className="mt-1 flex flex-wrap items-center gap-2">

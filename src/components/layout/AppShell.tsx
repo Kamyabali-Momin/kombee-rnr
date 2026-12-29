@@ -251,15 +251,15 @@ export function AppShell({
   return (
     <SessionProvider user={user}>
       <div className="min-h-[100dvh] w-full flex bg-[var(--bg-sidebar)] text-[var(--text-primary)]">
-        {/* Desktop Sidebar — Fixed 236px, full height, cream #FEFAF3, NO right border */}
-        <aside className="hidden lg:flex flex-col w-[236px] bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30">
-          {/* 1. Logo Area: height 76px, padding 16px */}
-          <div className="h-[76px] p-4 flex items-center shrink-0">
-            <Link href="/" className="flex items-center min-w-0 w-full">
+        {/* Desktop Sidebar — Fixed 266px, full height, cream #FEF9F1, NO right border */}
+        <aside className="hidden lg:flex flex-col w-[266px] bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30">
+          {/* 1. Logo Area: height 88px, logo 150px wide */}
+          <div className="h-[88px] px-5 flex items-center shrink-0">
+            <Link href="/" className="flex items-center min-w-0">
               <img
                 src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full-light.svg"}
                 alt="Kombee R&R"
-                className="h-9 w-auto max-w-[184px] object-contain object-left shrink-0"
+                className="w-[150px] h-auto object-contain object-left shrink-0"
               />
             </Link>
           </div>
@@ -267,32 +267,32 @@ export function AppShell({
           {/* 2. Only the menu list scrolls */}
           <nav
             ref={navRef}
-            className="relative flex-1 overflow-y-auto px-3 pb-4"
+            className="relative flex-1 overflow-y-auto px-3.5 pb-4"
             aria-label="Main navigation"
           >
             {/* Smooth Sliding Active Tab Indicator with 3px orange left bar */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 right-3 rounded-[10px] [background:var(--bg-active-nav)] overflow-hidden"
+              className="pointer-events-none absolute left-3.5 right-3.5 rounded-[10px] [background:var(--bg-active-nav)] overflow-hidden"
               style={{
                 top: 0,
                 height: `${indicator.height}px`,
                 transform: `translate3d(0, ${indicator.top}px, 0)`,
                 opacity: indicator.ready ? 1 : 0,
                 transition:
-                  "transform 180ms ease-out, height 180ms ease-out, opacity 180ms ease-out",
+                  "transform 180ms ease, height 180ms ease, opacity 180ms ease",
               }}
             >
               <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#F5804A]" />
             </div>
             {navGroups.map((group, idx) => (
-              <div key={idx} className={cn("relative z-10", idx === 0 ? "mt-2" : "mt-5")}>
+              <div key={idx} className={cn("relative z-10", idx === 0 ? "mt-2" : "mt-[26px]")}>
                 {group.title && (
-                  <div className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+                  <div className="px-3 mb-[10px] text-[11.5px] font-bold uppercase tracking-[0.04em] text-[#A7ADBA]">
                     {group.title}
                   </div>
                 )}
-                <div className="space-y-1">
+                <div className="space-y-[5px]">
                   {group.items.map((item) => {
                     const Icon = ICON_MAP[item.icon] || LayoutDashboard;
                     const active = pathname === item.href;
@@ -302,7 +302,7 @@ export function AppShell({
                         href={item.href}
                         data-active={active ? "true" : undefined}
                         className={cn(
-                          "group flex items-center gap-3 h-10 px-3 rounded-[10px] text-[14px] leading-[20px] font-medium transition-colors duration-[180ms] ease-out",
+                          "group font-heading flex items-center gap-[14px] h-[42px] px-3 rounded-[10px] text-[14.5px] leading-[20px] font-medium transition-colors duration-[180ms] ease",
                           active
                             ? "text-[#F5804A]"
                             : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -310,7 +310,7 @@ export function AppShell({
                       >
                         <Icon
                           className={cn(
-                            "w-[18px] h-[18px] shrink-0 transition-colors duration-[180ms] ease-out",
+                            "w-[20px] h-[20px] shrink-0 transition-colors duration-[180ms] ease",
                             active
                               ? "text-[#F5804A]"
                               : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
@@ -325,8 +325,8 @@ export function AppShell({
             ))}
           </nav>
 
-          {/* 3. User Profile pinned at bottom with top divider, padding 16px */}
-          <div className="relative p-4 border-t border-[var(--divider)] shrink-0">
+          {/* 3. User Profile fixed at bottom, 64px, top divider */}
+          <div className="relative h-[64px] px-4 border-t border-[var(--divider)] flex items-center shrink-0">
             {sidebarProfileOpen && (
               <>
                 <div
@@ -502,9 +502,9 @@ export function AppShell({
             </div>
           )}
 
-          {/* Content Panel: starts below sticky cream header, white-grey bg, 1px border, top-left radius 24 */}
-          <main className="flex-1 w-full min-w-0 bg-[var(--bg-content)] lg:rounded-tl-[24px] lg:border-t lg:border-l lg:border-[var(--border-subtle)] p-4 sm:p-5 pb-24 lg:pb-20">
-            <div key={pathname} className="space-y-8 page-enter">
+          {/* Content Panel: background #FDFDFE, 1px border #B9BBC4 top & left, top-left radius 24px, padding 20px */}
+          <main className="flex-1 w-full min-w-0 bg-[var(--bg-content)] lg:rounded-tl-[24px] lg:border-t lg:border-l lg:border-[#B9BBC4] p-[20px] pb-24 lg:pb-20">
+            <div key={pathname} className="page-enter">
               {children}
             </div>
           </main>

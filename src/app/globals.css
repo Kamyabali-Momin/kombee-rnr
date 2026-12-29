@@ -2,14 +2,14 @@
 
 :root,
 [data-theme="light"] {
-  --bg-app: #FEFAF3;
-  --bg-sidebar: #FEFAF3;
-  --bg-content: #FAFAFC;
+  --bg-app: #FEF9F1;
+  --bg-sidebar: #FEF9F1;
+  --bg-content: #FDFDFE;
   --bg-surface: #FFFFFF;
-  --bg-surface-secondary: #F9FAFB;
+  --bg-surface-secondary: #FAF7F2;
   --bg-surface-elevated: #FFFFFF;
   --bg-hover: rgba(245, 128, 74, 0.08);
-  --bg-active-nav: linear-gradient(90deg, rgba(245, 128, 74, 0.16) 0%, rgba(253, 182, 0, 0.10) 100%);
+  --bg-active-nav: linear-gradient(90deg, #FDE7D6 0%, #FFF3D4 100%);
   --bg-table-alt: #FAFBFD;
 
   --brand-sky: #F5804A;
@@ -18,13 +18,13 @@
   --brand-deep: #0B1B3F;
 
   --brand-primary: #F5804A;
-  --brand-primary-text: #D95B26;
+  --brand-primary-text: #F5804A;
   --brand-primary-hover: #E86F3D;
   --brand-secondary: #FDB600;
   --brand-gradient: linear-gradient(90deg, #F5804A 0%, #FDB600 100%);
   --brand-gradient-hover: linear-gradient(90deg, #E86F3D 0%, #EDA900 100%);
   --brand-gradient-vertical: linear-gradient(180deg, #F5804A 0%, #FDB600 100%);
-  --brand-gradient-tint: linear-gradient(90deg, rgba(245, 128, 74, 0.14) 0%, rgba(253, 182, 0, 0.10) 100%);
+  --brand-gradient-tint: linear-gradient(90deg, #FDE7D6 0%, #FFF3D4 100%);
 
   --accent-sky: #F5804A;
   --accent-sky-soft: rgba(245, 128, 74, 0.12);
@@ -34,17 +34,18 @@
   --accent-gold-soft: rgba(253, 182, 0, 0.18);
   --text-navy: #0B1B3F;
 
-  --surface-gradient: #FFFFFF;
-  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 0 0 1px #E8E8EC;
+  --surface-gradient: linear-gradient(180deg, #FEFEFF 0%, #FAFAFC 100%);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 0 0 1px #E6E5E8;
   --card-inner-highlight: none;
-  --primary-ambient: linear-gradient(135deg, #FFFFFF 0%, #FFF9F0 100%);
+  --primary-ambient: linear-gradient(135deg, #FEFEFF 0%, #FFF9F0 100%);
 
   --text-primary: #0B1B3F;
   --text-secondary: #475467;
-  --text-muted: #98A2B3;
+  --text-muted: #A7ADBA;
 
-  --border-subtle: #E8E8EC;
-  --divider: #E8E8EC;
+  --border-subtle: #E6E5E8;
+  --border-panel: #B9BBC4;
+  --divider: #E6E5E8;
 
   --btn-primary-bg: var(--brand-gradient);
   --btn-primary-hover: var(--brand-gradient-hover);
@@ -199,7 +200,7 @@ body {
 }
 
 .page-enter {
-  animation: pageEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageEnter 250ms ease both;
 }
 
 @keyframes skeletonShimmer {
@@ -256,20 +257,20 @@ body {
 
 .surface-card {
   background: var(--surface-gradient);
-  box-shadow: var(--card-shadow), var(--card-inner-highlight);
-  border-radius: 16px;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease-out, background 200ms ease-out;
+  box-shadow: var(--card-shadow);
+  border-radius: 18px;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
 .surface-card:hover {
-  box-shadow: 0 6px 20px rgba(4, 27, 61, 0.07), 0 0 0 1px #E4E7EC;
+  box-shadow: 0 6px 18px rgba(11, 27, 63, 0.07), 0 0 0 1px #D0D1D6;
 }
 
 .surface-card-primary {
   background: var(--primary-ambient);
-  box-shadow: var(--card-shadow), var(--card-inner-highlight);
-  border-radius: 16px;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease-out;
+  box-shadow: var(--card-shadow);
+  border-radius: 18px;
+  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
 :focus-visible {

@@ -113,33 +113,33 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div>
       <PageHeader
         title={`${greeting}, ${user.name}`}
         action={
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-[12px]">
             <Link href="/employee/recognise">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 border-[#F57F4D]/45 text-[#D95B26] hover:bg-[#F57F4D]/8"
-                icon={<Award className="w-4 h-4 text-[#F57F4D]" />}
+                className="h-[42px] px-4 rounded-[10px] border-[#F5804A] text-[#F5804A] hover:bg-[#F5804A]/8 font-heading font-semibold"
+                icon={<Award className="w-[18px] h-[18px] text-[#F5804A]" />}
               >
                 Give Recognition
               </Button>
             </Link>
-            <div className="inline-flex items-center rounded-[10px] border border-[#F57F4D]/35 bg-[#FFF9F2] overflow-hidden shadow-xs">
-              <div className="px-3 py-1.5 leading-tight border-r border-[#F57F4D]/20">
+            <div className="inline-flex h-[42px] items-center rounded-[10px] border border-[#F5804A]/45 bg-[#FEF9F1] overflow-hidden shadow-xs">
+              <div className="px-3 leading-tight border-r border-[#F5804A]/20">
                 <div className="text-[10px] font-medium text-[var(--text-muted)] whitespace-nowrap">
                   Available Reward Points
                 </div>
-                <div className="text-[12px] font-bold text-[#D95B26] tabular-nums whitespace-nowrap">
+                <div className="font-heading text-[12px] font-bold text-[#F5804A] tabular-nums whitespace-nowrap">
                   {formatPoints(availablePts)}
                 </div>
               </div>
               <Link
                 href="/employee/marketplace"
-                className="h-full px-3.5 py-2.5 [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white text-[12px] font-semibold flex items-center transition-all whitespace-nowrap"
+                className="h-full px-4 [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white font-heading text-[13px] font-semibold flex items-center transition-all duration-[180ms] ease whitespace-nowrap"
               >
                 Redeem
               </Link>
@@ -149,7 +149,7 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
       />
 
       {expiringSoonPts > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-[12px] bg-[var(--negative-bg)] text-[var(--negative-text)] text-[13px] border border-[var(--negative-text)]/20">
+        <div className="mb-[36px] min-h-[40px] flex flex-wrap items-center justify-between gap-3 px-4 py-2 rounded-[12px] bg-[var(--negative-bg)] text-[var(--negative-text)] text-[13px] border border-[var(--negative-text)]/20">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>
@@ -163,6 +163,7 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
       )}
 
       {/* Row 01: 5-Card KPI Summary */}
+      <div className="mb-[36px]">
       <KpiRow
         primary={{
           label: "Available Reward Points",
@@ -178,6 +179,7 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
           { label: "Points Redeemed", value: formatPoints(redeemedPts), subtext: orderCountLabel },
         ]}
       />
+      </div>
 
       {/* Row 02: 65% / 35% Analytics */}
       {(() => {
@@ -221,10 +223,10 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
       })()}
 
       {/* Row 03: Compact Social Recognition Post Cards */}
-      <section className="space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+      <section className="mt-[36px]">
+        <div className="mb-[17px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-baseline gap-2.5 min-w-0">
-            <h2 className="font-heading text-[17px] sm:text-[19px] leading-[1.3] font-semibold text-[var(--text-primary)] truncate">
+            <h2 className="font-heading text-[20px] sm:text-[23px] leading-[1.25] font-bold text-[var(--text-primary)] truncate">
               Social Recognition Feed
             </h2>
             <span className="text-[12px] text-[var(--text-muted)] shrink-0 whitespace-nowrap">
@@ -234,20 +236,20 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 shrink-0">
             <Link
               href="/employee/marketplace"
-              className="text-[12px] sm:text-[13px] font-medium text-[var(--text-secondary)] hover:text-[#F57F4D] transition-colors whitespace-nowrap"
+              className="text-[12px] sm:text-[13px] font-medium text-[var(--text-secondary)] hover:text-[#F5804A] transition-colors whitespace-nowrap"
             >
               Rewards Marketplace →
             </Link>
             <Link
               href="/employee/feed"
-              className="text-[12px] sm:text-[13px] font-semibold text-[#F57F4D] hover:opacity-80 transition-opacity whitespace-nowrap"
+              className="text-[12px] sm:text-[13px] font-semibold text-[#F5804A] hover:opacity-80 transition-opacity whitespace-nowrap"
             >
               View All →
             </Link>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-[13px]">
           {feed.slice(0, 6).map((r) => (
             <Link
               key={r.id}

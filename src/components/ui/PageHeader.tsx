@@ -67,10 +67,10 @@ export function PageHeader({
   }
 
   return (
-    <div className="sticky top-14 lg:top-0 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-[var(--bg-app)] lg:border-b lg:border-[var(--border-subtle)]">
-      <header className="min-h-[64px] lg:min-h-[76px] px-4 sm:px-6 py-3 lg:py-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="sticky top-14 lg:top-0 z-20 -mx-[20px] -mt-[20px] mb-[20px] bg-[var(--bg-app)]">
+      <header className="min-h-[72px] lg:min-h-[88px] px-[20px] lg:px-6 py-3 lg:py-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="min-w-0 space-y-0.5">
-        <h1 className="font-heading text-[22px] sm:text-[26px] lg:text-[28px] leading-[1.28] font-bold tracking-[-0.02em] text-[var(--text-primary)] whitespace-normal">
+        <h1 className="font-heading text-[22px] sm:text-[26px] lg:text-[29px] leading-[1.2] font-extrabold tracking-[-0.02em] text-[#0B1B3F] whitespace-normal">
           {title}
         </h1>
         {subtitle && (
@@ -80,14 +80,14 @@ export function PageHeader({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 shrink-0">
+      <div className="flex flex-wrap items-center gap-[12px] shrink-0">
         {showUtilities && (
           <Link
             href="/employee/notifications"
             aria-label="Notifications"
-            className="hidden lg:flex relative w-10 h-10 rounded-[10px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[#F5804A] items-center justify-center transition-colors duration-[180ms] ease-out shrink-0"
+            className="hidden lg:flex relative w-[42px] h-[42px] rounded-[10px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[#F5804A] items-center justify-center transition-colors duration-[180ms] ease shrink-0"
           >
-            <Bell className="w-[18px] h-[18px]" />
+            <Bell className="w-[25px] h-[25px]" strokeWidth={1.75} />
             {unreadCount > 0 && (
               <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F5804A]" />
             )}
