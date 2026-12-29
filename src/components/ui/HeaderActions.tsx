@@ -37,7 +37,7 @@ export function HeaderActions({
         <Link
           href={notificationsHref}
           aria-label="Notifications"
-          className="hidden lg:inline-flex relative w-[44px] h-[42px] rounded-[10px] gradient-border-pill text-[#33415C] items-center justify-center shrink-0"
+          className="hidden lg:inline-flex relative w-[44px] h-[42px] rounded-[10px] header-action-neutral text-[#33415C] items-center justify-center shrink-0"
         >
           <Bell size={22} weight="regular" color="#33415C" />
           {unreadCount > 0 && (
@@ -54,9 +54,9 @@ export function HeaderActions({
         <Link
           href={giveRecognitionHref}
           aria-label="Give Recognition"
-          className="inline-flex h-[42px] w-[42px] md:w-auto md:min-w-[166px] md:px-[16px] rounded-[10px] gradient-border-pill text-[#E8642F] font-heading text-[14.5px] font-medium items-center justify-center gap-[9px] whitespace-nowrap shrink-0"
+          className="inline-flex h-[42px] w-[42px] md:w-auto md:min-w-[166px] md:px-[16px] rounded-[10px] header-action-neutral text-[#C85A27] font-heading text-[14.5px] font-medium items-center justify-center gap-[9px] whitespace-nowrap shrink-0"
         >
-          <HandHeart size={20} weight="regular" color="#E8642F" className="shrink-0" />
+          <HandHeart size={20} weight="regular" color="#C85A27" className="shrink-0" />
           <span className="hidden md:inline">Give Recognition</span>
         </Link>
       )}
@@ -65,10 +65,10 @@ export function HeaderActions({
       {showPointsControl && (
         <div className="inline-flex h-[42px] items-stretch rounded-[10px] header-action-split overflow-hidden shrink-0">
           <div className="px-[14px] min-[1100px]:pl-[14px] min-[1100px]:pr-[36px] flex flex-col justify-center items-start leading-none">
-            <span className="hidden min-[1100px]:block font-heading text-[11px] leading-[13px] font-normal text-[#F59A23] whitespace-nowrap">
+            <span className="hidden min-[1100px]:block font-heading text-[11px] leading-[13px] font-normal text-[#1D2433] whitespace-nowrap">
               Available Reward Points
             </span>
-            <span className="font-heading text-[15px] leading-[18px] font-bold text-[#D9542B] tabular-nums whitespace-nowrap min-[1100px]:mt-[1px]">
+            <span className="font-heading text-[15px] leading-[18px] font-bold text-[#C85A27] tabular-nums whitespace-nowrap min-[1100px]:mt-[1px]">
               {formatPoints(points)}
             </span>
           </div>

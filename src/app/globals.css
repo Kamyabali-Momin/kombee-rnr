@@ -277,6 +277,26 @@ body {
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
+.header-action-neutral {
+  background: #FFFFFF;
+  border: 1px solid #C9CBD3;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.header-action-neutral:hover {
+  background: #FAF8F5;
+  border-color: #B4B6C0;
+}
+
+.header-action-neutral:active {
+  transform: scale(0.98);
+}
+
+.header-action-neutral:focus-visible {
+  outline: 2px solid #F5804A;
+  outline-offset: 2px;
+}
+
 .gradient-border-pill {
   border: 1px solid transparent;
   background: linear-gradient(#FFFDF9, #FFFDF9) padding-box,

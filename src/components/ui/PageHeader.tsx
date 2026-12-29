@@ -86,7 +86,7 @@ export function PageHeader({
           <Link
             href="/employee/notifications"
             aria-label="Notifications"
-            className="hidden lg:inline-flex relative w-[44px] h-[42px] rounded-[10px] gradient-border-pill text-[#33415C] items-center justify-center shrink-0"
+            className="hidden lg:inline-flex relative w-[44px] h-[42px] rounded-[10px] header-action-neutral text-[#33415C] items-center justify-center shrink-0"
           >
             <Bell size={22} weight="regular" color="#33415C" />
             {unreadCount > 0 && (
