@@ -53,12 +53,12 @@ const THEME_CONFIG: Record<
   },
   BIRTHDAY: {
     badge: "Happy Birthday",
-    imageSrc: "/images/recognitions/birthday.png",
+    imageSrc: "/images/recognitions/artwork-birthday.jpg",
     accentColor: "#F57F4D",
   },
   ANNIVERSARY: {
     badge: "Work Anniversary Milestone",
-    imageSrc: "/images/recognitions/artwork-trophy.jpg",
+    imageSrc: "/images/recognitions/artwork-anniversary.jpg",
     accentColor: "#FDB800",
   },
 };

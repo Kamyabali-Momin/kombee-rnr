@@ -363,9 +363,9 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
             </div>
             <div className="space-y-2.5 text-[12px]">
               {/* Birthday Celebration Mini Banner Card */}
-              <div className="relative overflow-hidden p-3 rounded-[12px] border border-[var(--border-subtle)] flex items-center gap-2.5">
+              <div className="relative overflow-hidden p-3 rounded-[12px] border border-[var(--border-subtle)] flex items-center gap-2.5 bg-[#FDF5F3]">
                 <img
-                  src="/images/recognitions/birthday.png"
+                  src="/images/recognitions/artwork-birthday.jpg"
                   alt="Birthday Celebration"
                   loading="lazy"
                   decoding="async"
@@ -375,7 +375,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background:
-                      "linear-gradient(90deg, rgba(245, 246, 248, 0.94) 0%, rgba(245, 246, 248, 0.72) 60%, rgba(245, 246, 248, 0.15) 100%)",
+                      "linear-gradient(90deg, rgba(255, 250, 248, 0.94) 0%, rgba(255, 250, 248, 0.72) 58%, rgba(255, 250, 248, 0.10) 100%)",
                   }}
                 />
                 <Avatar name="Ananya Sharma" size="sm" className="relative z-10" />
@@ -386,9 +386,9 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
               </div>
 
               {/* Work Anniversary Celebration Mini Banner Card */}
-              <div className="relative overflow-hidden p-3 rounded-[12px] border border-[var(--border-subtle)] flex items-center gap-2.5">
+              <div className="relative overflow-hidden p-3 rounded-[12px] border border-[var(--border-subtle)] flex items-center gap-2.5 bg-[#FCF8EE]">
                 <img
-                  src="/images/recognitions/trophy.jpg"
+                  src="/images/recognitions/artwork-anniversary.jpg"
                   alt="Work Anniversary"
                   loading="lazy"
                   decoding="async"
@@ -398,13 +398,13 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background:
-                      "linear-gradient(90deg, rgba(4, 27, 61, 0.90) 0%, rgba(4, 27, 61, 0.68) 62%, rgba(4, 27, 61, 0.15) 100%)",
+                      "linear-gradient(90deg, rgba(255, 252, 244, 0.94) 0%, rgba(255, 252, 244, 0.72) 58%, rgba(255, 252, 244, 0.10) 100%)",
                   }}
                 />
                 <Avatar name="Rohan Kulkarni" size="sm" className="relative z-10" />
                 <div className="relative z-10 min-w-0">
-                  <div className="font-semibold text-white truncate">Rohan Kulkarni</div>
-                  <div className="text-white/80 truncate">5-Year Work Anniversary</div>
+                  <div className="font-semibold text-[#041B3D] truncate">Rohan Kulkarni</div>
+                  <div className="text-[#475569] truncate">5-Year Work Anniversary</div>
                 </div>
               </div>
             </div>
