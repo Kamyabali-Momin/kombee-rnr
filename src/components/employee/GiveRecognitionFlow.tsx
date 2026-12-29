@@ -388,19 +388,19 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
 
           <div className="space-y-3 pt-3 border-t border-[var(--divider)]">
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)]">
+              <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)] min-w-0">
                 <div className="text-[11px] text-[var(--text-muted)]">Template</div>
                 <div className="text-[12px] font-semibold text-[var(--text-primary)] truncate mt-0.5">
                   {TEMPLATE_OPTIONS.find((t) => t.key === templateTheme)?.label}
                 </div>
               </div>
-              <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)]">
+              <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)] min-w-0">
                 <div className="text-[11px] text-[var(--text-muted)]">Value</div>
                 <div className="text-[12px] font-semibold text-[var(--text-primary)] truncate mt-0.5">
                   {selectedValue?.name || "—"}
                 </div>
               </div>
-              <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)]">
+              <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)] min-w-0">
                 <div className="text-[11px] text-[var(--text-muted)]">Reward</div>
                 <div className="text-[12px] font-semibold text-[var(--brand-primary-text)] mt-0.5 tabular-nums">
                   {points > 0 ? `+${points} pts` : "0 pts"}

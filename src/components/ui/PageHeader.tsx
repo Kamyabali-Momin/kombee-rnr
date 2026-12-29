@@ -69,18 +69,18 @@ export function PageHeader({
   return (
     <div className="sticky top-14 lg:top-0 z-20 -mt-3 pt-3 pb-3 -mx-2 px-2 bg-[var(--bg-app)]">
       <header
-        className={`min-h-[72px] px-4 sm:px-6 py-3 sm:py-3.5 rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-shadow duration-200 ease-out ${
+        className={`min-h-[64px] sm:min-h-[72px] px-3.5 sm:px-6 py-2.5 sm:py-3.5 rounded-[14px] sm:rounded-[16px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 transition-shadow duration-200 ease-out ${
           scrolled
             ? "shadow-[0_6px_20px_rgba(4,27,61,0.08)]"
             : "shadow-[0_1px_3px_rgba(4,27,61,0.04)]"
         }`}
       >
-      <div className="min-w-0 space-y-1">
-        <h1 className="font-heading text-[20px] sm:text-[22px] leading-[1.25] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate">
+      <div className="min-w-0 space-y-0.5 sm:space-y-1">
+        <h1 className="font-heading text-[18px] sm:text-[20px] lg:text-[22px] leading-[1.25] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-[12px] leading-[16px] font-normal text-[var(--text-muted)] truncate">
+          <p className="text-[12px] leading-[16px] font-normal text-[var(--text-muted)] line-clamp-1">
             {subtitle}
           </p>
         )}

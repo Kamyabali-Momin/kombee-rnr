@@ -534,7 +534,7 @@ export function AppShell({
             type="button"
             disabled={switchingRole}
             onClick={() => setRoleSwitcherOpen(!roleSwitcherOpen)}
-            className="h-11 px-4 rounded-full [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white shadow-lg flex items-center gap-2 text-[13px] font-semibold cursor-pointer transition-all hover:scale-[1.03] active:scale-[0.98]"
+            className="h-10 sm:h-11 px-3 sm:px-4 rounded-full [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white shadow-lg flex items-center gap-1.5 sm:gap-2 text-[12px] sm:text-[13px] font-semibold cursor-pointer transition-all hover:scale-[1.03] active:scale-[0.98]"
             title="Switch Role (Dev)"
             aria-label="Switch Role"
           >

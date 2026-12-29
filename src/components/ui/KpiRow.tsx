@@ -85,7 +85,7 @@ export function KpiRow({
         </div>
 
         <div className="mt-3">
-          <div className="font-points text-[32px] sm:text-[36px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums">
+          <div className="font-points text-[28px] sm:text-[32px] xl:text-[34px] leading-[1.15] font-extrabold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums truncate">
             {primary.value}
           </div>
           {primary.subtext && (
@@ -125,7 +125,7 @@ export function KpiRow({
           </div>
 
           <div className="mt-4">
-            <div className="font-points text-[28px] sm:text-[30px] leading-[1.2] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums">
+            <div className="font-points text-[24px] sm:text-[26px] xl:text-[28px] leading-[1.2] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums truncate">
               {item.value}
             </div>
             <div className="mt-1.5 flex items-center gap-1.5 text-[12px] leading-[18px] text-[var(--text-secondary)]">

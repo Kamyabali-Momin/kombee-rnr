@@ -166,7 +166,7 @@ export function HrConfigManager({ section }: { section: string }) {
                   postConfig({ entity: "department", ...deptForm }, "Department added");
                   setDeptForm({ name: "", code: "", headName: "" });
                 }}
-                className="grid grid-cols-3 gap-2"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
               >
                 <Input placeholder="Name" value={deptForm.name} onChange={(e) => setDeptForm({ ...deptForm, name: e.target.value })} required />
                 <Input placeholder="Code (e.g. MKT)" value={deptForm.code} onChange={(e) => setDeptForm({ ...deptForm, code: e.target.value })} required />

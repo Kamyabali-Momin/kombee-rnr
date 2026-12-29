@@ -626,7 +626,7 @@ export function HrEmployeesManager() {
 
           {step === 3 && validationResult && (
             <div className="space-y-4">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2.5">
                 <div className="p-3 rounded-[8px] bg-[#F2F4F7]">
                   <div className="text-[12px] text-[#667085]">Total Rows</div>
                   <div className="text-[20px] font-semibold">{validationResult.totalRows}</div>
@@ -701,8 +701,8 @@ export function HrEmployeesManager() {
               <p className="text-[13px] text-[#475467]">
                 Preview of {validationResult.validCount} valid employees ready for import:
               </p>
-              <div className="max-h-48 overflow-y-auto border border-[#E4E7EC] rounded-[8px]">
-                <table className="w-full text-left text-[13px]">
+              <div className="max-h-48 overflow-auto border border-[#E4E7EC] rounded-[8px]">
+                <table className="w-full min-w-[460px] text-left text-[13px]">
                   <thead className="bg-[#F9FAFB] border-b border-[#E4E7EC]">
                     <tr>
                       <th className="p-2">Code</th>
