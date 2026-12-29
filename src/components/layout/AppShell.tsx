@@ -252,14 +252,14 @@ export function AppShell({
     <SessionProvider user={user}>
       <div className="min-h-[100dvh] w-full flex bg-[var(--bg-sidebar)] text-[var(--text-primary)]">
         {/* Desktop Sidebar — Full-Height Warm Cream Rail matching reference */}
-        <aside className="hidden lg:flex flex-col w-[240px] bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30">
+        <aside className="hidden lg:flex flex-col w-[232px] bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30">
           {/* 1. Brand Logo */}
-          <div className="h-[68px] px-5 flex items-center shrink-0">
+          <div className="h-[64px] px-4 flex items-center shrink-0">
             <Link href="/" className="flex items-center min-w-0 w-full">
               <img
                 src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full-light.svg"}
                 alt="Kombee R&R"
-                className="h-10 w-auto max-w-[190px] object-contain object-left shrink-0"
+                className="h-9 w-auto max-w-[184px] object-contain object-left shrink-0"
               />
             </Link>
           </div>
@@ -267,7 +267,7 @@ export function AppShell({
           {/* 2. Clean Navigation Groups with Sliding Active Pill */}
           <nav
             ref={navRef}
-            className="relative flex-1 overflow-y-auto px-3 py-2 space-y-5"
+            className="relative flex-1 overflow-y-auto px-3 py-1.5 space-y-4"
             aria-label="Main navigation"
           >
             {/* Smooth Sliding Active Tab Indicator */}
@@ -501,8 +501,8 @@ export function AppShell({
           )}
 
           {/* Single Shared Fluid Main Content Container — framed white card on desktop */}
-          <main className="flex-1 w-full min-w-0 bg-[var(--bg-app)] lg:my-2.5 lg:mr-2.5 lg:rounded-[20px] lg:border lg:border-[var(--border-subtle)]/80 lg:shadow-[0_1px_4px_rgba(4,27,61,0.04)] p-3 sm:p-5 lg:px-6 lg:pt-0 lg:pb-8 pb-24">
-            <div key={pathname} className="space-y-5 page-enter">
+          <main className="flex-1 w-full min-w-0 bg-[var(--bg-app)] lg:my-2 lg:mr-2 lg:rounded-[18px] lg:border lg:border-[var(--border-subtle)]/80 lg:shadow-[0_1px_4px_rgba(4,27,61,0.04)] p-3 sm:p-4 lg:px-6 lg:pt-0 lg:pb-6 pb-24">
+            <div key={pathname} className="space-y-4 page-enter">
               {children}
             </div>
           </main>

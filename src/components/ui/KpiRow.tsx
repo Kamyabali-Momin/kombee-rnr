@@ -65,7 +65,7 @@ export function KpiRow({
       className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] gap-4"
     >
       {/* Card 01 — Primary Metric */}
-      <div className="col-span-1 min-[420px]:col-span-2 md:col-span-3 xl:col-span-1 surface-card-primary p-5 sm:p-6 min-h-[164px] flex flex-col justify-between min-w-0">
+      <div className="col-span-1 min-[420px]:col-span-2 md:col-span-3 xl:col-span-1 surface-card-primary p-4 sm:p-5 min-h-[128px] flex flex-col justify-between min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
             {primary.label}
@@ -109,7 +109,7 @@ export function KpiRow({
         return (
         <div
           key={idx}
-          className="surface-card p-5 sm:p-6 min-h-[164px] flex flex-col justify-between min-w-0"
+          className="surface-card p-4 sm:p-5 min-h-[128px] flex flex-col justify-between min-w-0"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 text-[13px] sm:text-[14px] leading-[20px] font-medium text-[var(--text-secondary)] truncate">
