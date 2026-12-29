@@ -44,7 +44,7 @@ export function Drawer({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex justify-end bg-black/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[9999] flex justify-end bg-black/45 backdrop-blur-[2px] animate-backdrop-fade"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-title"
@@ -52,7 +52,7 @@ export function Drawer({
       <div className="fixed inset-0" onClick={onClose} />
       <aside
         className={cn(
-          "relative z-10 w-full h-[100dvh] bg-[var(--bg-surface)] text-[var(--text-primary)] border-l border-[var(--border-subtle)] shadow-2xl flex flex-col animate-pop-in",
+          "relative z-10 w-full h-[100dvh] bg-[var(--bg-surface)] text-[var(--text-primary)] border-l border-[var(--border-subtle)] shadow-2xl flex flex-col animate-slide-in-right",
           width
         )}
       >
