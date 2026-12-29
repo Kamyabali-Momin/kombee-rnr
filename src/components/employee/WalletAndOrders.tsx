@@ -566,7 +566,7 @@ export function WalletAndOrders({
               <Cake className="w-5 h-5 text-[#F57F4D]" />
               <h2 className="text-[16px] font-semibold">Today&apos;s Milestones</h2>
             </div>
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
               <RecognitionArtworkCard
                 theme="BIRTHDAY"
                 recipientName="Ananya Sharma"

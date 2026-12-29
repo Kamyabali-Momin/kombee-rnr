@@ -82,14 +82,14 @@ export function RecognitionArtworkCard({
   const isDarkSurface = !!cfg.dark;
 
   return (
-    <div className="relative overflow-hidden rounded-[16px] border border-[var(--border-subtle)] min-h-[128px] sm:min-h-[144px] p-4 sm:p-6 flex items-center bg-[#FAF7F2]">
-      {/* Full-Bleed Wide Banner Background Image */}
+    <div className="relative overflow-hidden rounded-[16px] border border-[var(--border-subtle)] min-h-[140px] sm:min-h-[164px] p-4 sm:p-5 lg:p-6 flex items-center bg-[#FCF8F1]">
+      {/* Wide Banner Background Image — keeps full illustration visible without cropping */}
       <img
         src={cfg.imageSrc}
         alt={cfg.badge}
         loading="lazy"
         decoding="async"
-        className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-contain sm:object-cover md:object-contain object-right pointer-events-none select-none"
       />
 
       {/* Subtle Left-Side Readability Scrim (stronger on narrow mobile for crisp text) */}
