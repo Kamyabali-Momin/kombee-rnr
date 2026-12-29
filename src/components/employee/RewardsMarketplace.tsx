@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Drawer } from "@/components/ui/Drawer";
 import { Select } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { GiftCardArtwork } from "@/components/graphics/GiftCardArtwork";
+import { GiftCardArtwork, getBrandTextColor } from "@/components/graphics/GiftCardArtwork";
 import { EmptyStateGraphic, SuccessCelebrationGraphic } from "@/components/graphics/BrandVisuals";
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
@@ -80,6 +80,7 @@ export function RewardsMarketplace({
     failureReason?: string | null;
   } | null>(null);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [wishlistAnim, setWishlistAnim] = useState<Record<string, "add" | "remove">>({});
 
   const rate = user.tenant?.pointToInrRate || 1;
   const [walletPts, setWalletPts] = useState(user.walletAvailablePts);
@@ -106,6 +107,21 @@ export function RewardsMarketplace({
   }, [sort]);
 
   async function toggleWishlist(rewardItemId: string) {
+    const current = items.find((i) => i.id === rewardItemId);
+    const nextState: "add" | "remove" = current?.wishlisted ? "remove" : "add";
+    setWishlistAnim((prev) => ({ ...prev, [rewardItemId]: nextState }));
+    // Optimistic update for snappy animation
+    setItems((prev) =>
+      prev.map((i) => (i.id === rewardItemId ? { ...i, wishlisted: nextState === "add" } : i))
+    );
+    window.setTimeout(() => {
+      setWishlistAnim((prev) => {
+        const copy = { ...prev };
+        delete copy[rewardItemId];
+        return copy;
+      });
+    }, 450);
+
     const res = await fetch("/api/marketplace", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -117,6 +133,10 @@ export function RewardsMarketplace({
         prev.map((i) => (i.id === rewardItemId ? { ...i, wishlisted: data.wishlisted } : i))
       );
       toast(data.wishlisted ? "Saved to wishlist" : "Removed from wishlist", "info");
+    } else if (current) {
+      setItems((prev) =>
+        prev.map((i) => (i.id === rewardItemId ? { ...i, wishlisted: current.wishlisted } : i))
+      );
     }
   }
 
@@ -277,11 +297,11 @@ export function RewardsMarketplace({
         </div>
       )}
 
-      <div className="flex flex-col lg:flex-row gap-4 items-start">
+      <div className="flex flex-col lg:flex-row gap-5 items-start">
         {/* Left-Rail Faceted Filters (Desktop) */}
         {!wishlistOnly && (
-          <Card padding="sm" className="hidden lg:block w-[210px] xl:w-[225px] shrink-0 space-y-3.5">
-            <div className="flex items-center justify-between">
+          <Card padding="none" className="hidden lg:block w-[228px] xl:w-[244px] shrink-0 p-4 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--divider)]">
               <h2 className="text-[13px] font-semibold text-[var(--text-primary)]">Filters</h2>
               <button
                 onClick={() => {
@@ -291,45 +311,45 @@ export function RewardsMarketplace({
                   setInStockOnly(false);
                   setSearch("");
                 }}
-                className="text-[11px] text-[var(--brand-primary-text)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-[11px] font-medium text-[var(--brand-primary-text)] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" /> Reset all
               </button>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)] cursor-pointer">
+            <div className="space-y-2.5 pb-3.5 border-b border-[var(--divider)]">
+              <label className="flex items-center gap-2.5 text-[12px] text-[var(--text-secondary)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={withinBalance}
                   onChange={(e) => setWithinBalance(e.target.checked)}
-                  className="accent-[var(--brand-primary)]"
+                  className="accent-[var(--brand-primary)] w-3.5 h-3.5"
                 />
                 <span>Within My Balance</span>
               </label>
-              <label className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)] cursor-pointer">
+              <label className="flex items-center gap-2.5 text-[12px] text-[var(--text-secondary)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={inStockOnly}
                   onChange={(e) => setInStockOnly(e.target.checked)}
-                  className="accent-[var(--brand-primary)]"
+                  className="accent-[var(--brand-primary)] w-3.5 h-3.5"
                 />
                 <span>In-Stock Only</span>
               </label>
             </div>
 
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+            <div className="pb-3.5 border-b border-[var(--divider)]">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 px-1">
                 Category
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {CATEGORIES.map((c) => (
                   <button
                     key={c.key}
                     onClick={() => setCategory(c.key)}
-                    className={`w-full text-left px-2 py-1 rounded-[7px] text-[12px] cursor-pointer transition-colors ${
+                    className={`w-full text-left px-2.5 py-1.5 rounded-[8px] text-[12px] cursor-pointer transition-colors ${
                       category === c.key
-                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] font-medium"
+                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] font-semibold"
                         : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
@@ -340,10 +360,10 @@ export function RewardsMarketplace({
             </div>
 
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 px-1">
                 Points Range
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {[
                   { key: "ALL", label: "Any Points" },
                   { key: "UNDER_500", label: "Under 500 pts" },
@@ -353,9 +373,9 @@ export function RewardsMarketplace({
                   <button
                     key={p.key}
                     onClick={() => setPointsRange(p.key)}
-                    className={`w-full text-left px-2 py-1 rounded-[7px] text-[12px] cursor-pointer transition-colors ${
+                    className={`w-full text-left px-2.5 py-1.5 rounded-[8px] text-[12px] cursor-pointer transition-colors ${
                       pointsRange === p.key
-                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] font-medium"
+                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] font-semibold"
                         : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
@@ -385,6 +405,8 @@ export function RewardsMarketplace({
               {filtered.map((item) => {
                 const minPts = Math.ceil((item.denominations[0] || 250) / rate);
                 const canAfford = walletPts >= minPts;
+                const brandColor = getBrandTextColor(item.brand);
+                const animState = wishlistAnim[item.id];
                 return (
                   <Card
                     key={item.id}
@@ -402,10 +424,16 @@ export function RewardsMarketplace({
                         <button
                           onClick={() => toggleWishlist(item.id)}
                           aria-label="Toggle wishlist"
-                          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/95 text-[#111723] flex items-center justify-center shadow-xs hover:scale-110 transition-transform cursor-pointer z-20"
+                          className={`absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/95 text-[#111723] flex items-center justify-center shadow-xs hover:scale-110 transition-transform cursor-pointer z-20 ${
+                            animState === "add"
+                              ? "animate-heart-add"
+                              : animState === "remove"
+                              ? "animate-heart-remove"
+                              : ""
+                          }`}
                         >
                           <Heart
-                            className={`w-3.5 h-3.5 ${
+                            className={`w-3.5 h-3.5 transition-colors duration-200 ${
                               item.wishlisted ? "fill-[#DC2626] text-[#DC2626]" : "text-[#667085]"
                             }`}
                           />
@@ -424,7 +452,10 @@ export function RewardsMarketplace({
 
                     <div className="pt-2 border-t border-[var(--divider)] flex items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-[13px] sm:text-[14px] font-semibold text-[var(--brand-primary-text)] tabular-nums truncate">
+                        <div
+                          className="text-[13px] sm:text-[14px] font-bold tabular-nums truncate"
+                          style={{ color: brandColor }}
+                        >
                           {formatPoints(minPts)}
                         </div>
                         <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)] truncate">

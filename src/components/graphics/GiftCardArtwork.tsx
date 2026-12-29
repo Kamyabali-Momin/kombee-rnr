@@ -69,6 +69,23 @@ const BRAND_THEMES: Record<
   },
 };
 
+export const BRAND_TEXT_COLORS: Record<string, string> = {
+  "Amazon Pay": "#0F172A",
+  Swiggy: "#E85D04",
+  Flipkart: "#1D4ED8",
+  Zomato: "#DC2626",
+  MakeMyTrip: "#1E3A8A",
+  BookMyShow: "#BE123C",
+  Zepto: "#7E00E2",
+  Croma: "#0F766E",
+  "Cult.fit": "#374151",
+  GiveIndia: "#15803D",
+};
+
+export function getBrandTextColor(brand: string): string {
+  return BRAND_TEXT_COLORS[brand] || "#F57F4D";
+}
+
 export function GiftCardArtwork({
   brand,
   minDenomInr,
