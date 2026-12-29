@@ -250,9 +250,9 @@ export function AppShell({
 
   return (
     <SessionProvider user={user}>
-      <div className="min-h-[100dvh] w-full flex bg-[var(--bg-app)] text-[var(--text-primary)]">
+      <div className="min-h-[100dvh] w-full flex bg-[var(--bg-sidebar)] text-[var(--text-primary)]">
         {/* Desktop Sidebar — Full-Height Warm Cream Rail matching reference */}
-        <aside className="hidden lg:flex flex-col w-[240px] bg-[var(--bg-sidebar)] border-r border-[var(--border-subtle)]/80 sticky top-0 h-[100dvh] shrink-0 z-30">
+        <aside className="hidden lg:flex flex-col w-[240px] bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30">
           {/* 1. Brand Logo */}
           <div className="h-[68px] px-5 flex items-center shrink-0">
             <Link href="/" className="flex items-center min-w-0 w-full">
@@ -500,8 +500,8 @@ export function AppShell({
             </div>
           )}
 
-          {/* Single Shared Fluid Main Content Container */}
-          <main className="flex-1 w-full min-w-0 p-3 sm:p-4 lg:px-6 lg:pt-0 lg:pb-8 pb-24">
+          {/* Single Shared Fluid Main Content Container — framed white card on desktop */}
+          <main className="flex-1 w-full min-w-0 bg-[var(--bg-app)] lg:my-2.5 lg:mr-2.5 lg:rounded-[20px] lg:border lg:border-[var(--border-subtle)]/80 lg:shadow-[0_1px_4px_rgba(4,27,61,0.04)] p-3 sm:p-5 lg:px-6 lg:pt-0 lg:pb-8 pb-24">
             <div key={pathname} className="space-y-5 page-enter">
               {children}
             </div>

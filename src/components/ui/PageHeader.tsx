@@ -67,7 +67,7 @@ export function PageHeader({
   }
 
   return (
-    <div className="sticky top-14 lg:top-0 z-20 -mx-3 sm:-mx-4 lg:-mx-6 px-3 sm:px-4 lg:px-6 bg-[var(--bg-app)]">
+    <div className="sticky top-14 lg:top-0 z-20 -mx-3 sm:-mx-5 lg:-mx-6 px-3 sm:px-5 lg:px-6 bg-[var(--bg-app)] lg:rounded-t-[20px]">
       <header
         className={`min-h-[60px] lg:h-[68px] py-2.5 lg:py-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 border-b transition-colors duration-200 ${
           scrolled ? "border-[var(--border-subtle)]" : "border-transparent"
