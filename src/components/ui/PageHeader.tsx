@@ -85,9 +85,9 @@ export function PageHeader({
           <Link
             href="/employee/notifications"
             aria-label="Notifications"
-            className="hidden lg:flex relative w-[42px] h-[42px] rounded-[10px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[#F5804A] items-center justify-center transition-colors duration-[180ms] ease shrink-0"
+            className="hidden lg:flex relative w-[42px] h-[42px] rounded-[11px] gradient-border-pill text-[#344054] hover:text-[#D9602B] items-center justify-center shrink-0"
           >
-            <Bell className="w-[25px] h-[25px]" strokeWidth={1.75} />
+            <Bell className="w-[21px] h-[21px]" strokeWidth={1.75} />
             {unreadCount > 0 && (
               <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F5804A]" />
             )}

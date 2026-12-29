@@ -277,6 +277,17 @@ body {
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
+.gradient-border-pill {
+  background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+    linear-gradient(90deg, #F5804A 0%, #FDB600 100%) border-box;
+  border: 1px solid transparent;
+  transition: box-shadow 180ms ease, transform 180ms ease, background 180ms ease;
+}
+
+.gradient-border-pill:hover {
+  box-shadow: 0 3px 10px rgba(245, 128, 74, 0.16);
+}
+
 :focus-visible {
   outline: 2px solid var(--brand-primary);
   outline-offset: 2px;

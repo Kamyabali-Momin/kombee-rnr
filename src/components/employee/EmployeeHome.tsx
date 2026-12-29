@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, AlertCircle, ShoppingBag, Heart, MessageCircle } from "lucide-react";
+import { AlertCircle, ShoppingBag, Heart, MessageCircle } from "lucide-react";
+import { HandHeart } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -118,28 +119,25 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
         title={`${greeting}, ${user.name}`}
         action={
           <div className="flex flex-wrap items-center gap-[12px]">
-            <Link href="/employee/recognise">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-[42px] px-4 rounded-[10px] border-[#F5804A] text-[#F5804A] hover:bg-[#F5804A]/8 font-heading font-semibold"
-                icon={<Award className="w-[18px] h-[18px] text-[#F5804A]" />}
-              >
-                Give Recognition
-              </Button>
+            <Link
+              href="/employee/recognise"
+              className="inline-flex h-[42px] px-5 rounded-[11px] gradient-border-pill text-[#C85A27] hover:text-[#B34D1E] font-heading text-[14px] font-medium items-center gap-2.5 whitespace-nowrap"
+            >
+              <HandHeart size={20} weight="regular" className="text-[#C85A27] shrink-0" />
+              <span>Give Recognition</span>
             </Link>
-            <div className="inline-flex h-[42px] items-center rounded-[10px] border border-[#F5804A]/45 bg-[#FEF9F1] overflow-hidden shadow-xs">
-              <div className="px-3 leading-tight border-r border-[#F5804A]/20">
-                <div className="text-[10px] font-medium text-[var(--text-muted)] whitespace-nowrap">
+            <div className="inline-flex h-[42px] items-stretch rounded-[11px] gradient-border-pill overflow-hidden">
+              <div className="px-4 flex flex-col justify-center leading-none">
+                <div className="font-heading text-[10.5px] font-medium text-[#E89B1E] whitespace-nowrap">
                   Available Reward Points
                 </div>
-                <div className="font-heading text-[12px] font-bold text-[#F5804A] tabular-nums whitespace-nowrap">
+                <div className="font-heading text-[14px] font-semibold text-[#C85A27] tabular-nums whitespace-nowrap mt-0.5">
                   {formatPoints(availablePts)}
                 </div>
               </div>
               <Link
                 href="/employee/marketplace"
-                className="h-full px-4 [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white font-heading text-[13px] font-semibold flex items-center transition-all duration-[180ms] ease whitespace-nowrap"
+                className="h-full px-5 [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white font-heading text-[14px] font-semibold flex items-center transition-all duration-[180ms] ease whitespace-nowrap"
               >
                 Redeem
               </Link>
