@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ShoppingBag, Heart, MessageCircle } from "lucide-react";
-import { HandHeart } from "@phosphor-icons/react";
+import { HeaderActions } from "@/components/ui/HeaderActions";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -117,33 +117,8 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
     <div>
       <PageHeader
         title={`${greeting}, ${user.name}`}
-        action={
-          <div className="flex flex-wrap items-center gap-[12px]">
-            <Link
-              href="/employee/recognise"
-              className="inline-flex h-[42px] px-5 rounded-[11px] gradient-border-pill text-[#C85A27] hover:text-[#B34D1E] font-heading text-[14px] font-medium items-center gap-2.5 whitespace-nowrap"
-            >
-              <HandHeart size={20} weight="regular" className="text-[#C85A27] shrink-0" />
-              <span>Give Recognition</span>
-            </Link>
-            <div className="inline-flex h-[42px] items-stretch rounded-[11px] gradient-border-pill overflow-hidden">
-              <div className="px-4 flex flex-col justify-center leading-none">
-                <div className="font-heading text-[10.5px] font-medium text-[#E89B1E] whitespace-nowrap">
-                  Available Reward Points
-                </div>
-                <div className="font-heading text-[14px] font-semibold text-[#C85A27] tabular-nums whitespace-nowrap mt-0.5">
-                  {formatPoints(availablePts)}
-                </div>
-              </div>
-              <Link
-                href="/employee/marketplace"
-                className="h-full px-5 [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white font-heading text-[14px] font-semibold flex items-center transition-all duration-[180ms] ease whitespace-nowrap"
-              >
-                Redeem
-              </Link>
-            </div>
-          </div>
-        }
+        showUtilities={false}
+        action={<HeaderActions availablePts={availablePts} />}
       />
 
       {expiringSoonPts > 0 && (

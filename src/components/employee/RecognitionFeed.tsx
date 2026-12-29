@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { HeaderActions } from "@/components/ui/HeaderActions";
 import { Avatar } from "@/components/ui/Avatar";
 import {
   RecognitionArtworkCard,
@@ -129,19 +130,19 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
       <PageHeader
         title={scope === "all" ? "Social Recognition Feed" : "My Recognitions"}
         subtitle="Celebrate colleagues, react to milestones, and share appreciation across teams"
+        showUtilities={false}
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-[10px]">
             <Button
               variant="outline"
               size="md"
+              className="h-[42px] rounded-[10px]"
               icon={<RefreshCw className="w-4 h-4" />}
               onClick={() => loadFeed(scope, valueFilter)}
             >
-              Refresh
+              <span className="hidden sm:inline">Refresh</span>
             </Button>
-            <Link href="/employee/recognise">
-              <Button icon={<Award className="w-4 h-4" />}>Give Recognition</Button>
-            </Link>
+            <HeaderActions />
           </div>
         }
       />

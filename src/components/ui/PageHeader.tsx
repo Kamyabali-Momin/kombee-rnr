@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, ChevronDown, LogOut, Settings, User } from "lucide-react";
+import { ChevronDown, LogOut, Settings, User } from "lucide-react";
+import { Bell } from "@phosphor-icons/react";
 import { useSessionUser } from "@/components/layout/SessionContext";
 import { ROLE_LABELS } from "@/lib/rbac";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -85,11 +86,11 @@ export function PageHeader({
           <Link
             href="/employee/notifications"
             aria-label="Notifications"
-            className="hidden lg:flex relative w-[42px] h-[42px] rounded-[11px] gradient-border-pill text-[#344054] hover:text-[#D9602B] items-center justify-center shrink-0"
+            className="hidden lg:inline-flex relative w-[44px] h-[42px] rounded-[10px] gradient-border-pill text-[#33415C] items-center justify-center shrink-0"
           >
-            <Bell className="w-[21px] h-[21px]" strokeWidth={1.75} />
+            <Bell size={22} weight="regular" color="#33415C" />
             {unreadCount > 0 && (
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F5804A]" />
+              <span className="absolute top-[9px] right-[10px] w-[7px] h-[7px] rounded-full bg-[#F5804A]" />
             )}
           </Link>
         )}
