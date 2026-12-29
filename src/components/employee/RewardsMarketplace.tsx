@@ -387,10 +387,10 @@ export function RewardsMarketplace({
           </Card>
         )}
 
-        {/* Gift Card Grid (4 cols xl, 3 cols md, 2 cols sm) */}
+        {/* Gift Card Grid (4 cols >=1920px, 3 cols <1920px, 2 cols tablet/large mobile, 1 col small mobile) */}
         <div className="w-full flex-1 min-w-0">
           {loading ? (
-            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 min-[1920px]:grid-cols-4 gap-4 sm:gap-5">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="surface-card h-64 animate-pulse" />
               ))}
@@ -401,7 +401,7 @@ export function RewardsMarketplace({
               description="Try clearing your filters or searching for another gift card brand."
             />
           ) : (
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 min-[1920px]:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
               {filtered.map((item) => {
                 const minPts = Math.ceil((item.denominations[0] || 250) / rate);
                 const canAfford = walletPts >= minPts;
