@@ -611,6 +611,12 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                 : isPopular
                 ? "Perfect for growing teams"
                 : "For large organisations";
+            const planBg =
+              plan.code === "STARTER"
+                ? "/images/plans/plan-starter.png"
+                : isPopular
+                ? "/images/plans/plan-growth.png"
+                : "/images/plans/plan-enterprise.png";
             return (
               <div
                 key={plan.code}
@@ -619,32 +625,33 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                 {/* Top Elevated Nested Price Card */}
                 <div className="rounded-[22px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_6px_20px_rgba(4,27,61,0.05)] p-3 flex flex-col gap-4">
                   <div
-                    className={`rounded-[16px] p-5 flex flex-col gap-5 ${
-                      isPopular
-                        ? "[background:linear-gradient(135deg,rgba(245,127,77,0.16)_0%,rgba(253,184,0,0.18)_100%)] border border-[#F57F4D]/25"
-                        : "bg-[var(--bg-surface-secondary)]/85 border border-[var(--border-subtle)]/60"
-                    }`}
+                    className="relative overflow-hidden rounded-[16px] p-5 min-h-[144px] flex flex-col justify-between"
+                    style={{
+                      backgroundImage: `url('${planBg}')`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="relative z-10 flex items-center justify-between gap-2">
                       <span
                         className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-xs ${
                           isPopular
                             ? "bg-white text-[#D95B26]"
-                            : "bg-white text-[var(--text-primary)]"
+                            : "bg-white text-[#041B3D]"
                         }`}
                       >
                         {plan.name.replace(" Plan", "")}
                       </span>
-                      <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                      <span className="text-[11px] font-semibold text-[#041B3D]/80 bg-white/65 backdrop-blur-xs px-2.5 py-0.5 rounded-full">
                         {plan.defaultSeats.toLocaleString("en-IN")} seats
                       </span>
                     </div>
 
-                    <div className="flex items-baseline gap-1">
-                      <span className="font-points text-[34px] sm:text-[38px] leading-[1.05] font-extrabold text-[var(--text-primary)] tabular-nums">
+                    <div className="relative z-10 flex items-baseline gap-1.5 pt-4">
+                      <span className="font-points text-[36px] sm:text-[40px] leading-[1.05] font-extrabold text-[#041B3D] tabular-nums">
                         {formatInr(plan.pricePerSeatInr)}
                       </span>
-                      <span className="text-[13px] font-medium text-[var(--text-secondary)]">
+                      <span className="text-[13px] font-medium text-[#334155]">
                         / seat / mo
                       </span>
                     </div>
