@@ -600,175 +600,99 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
 
       {/* Dedicated Subscription Plans Page */}
       {activeSection === "plans" && (
-        <div className="space-y-6">
-          {/* Warm Brand Overview Banner */}
-          <div
-            className="relative overflow-hidden rounded-[20px] p-5 sm:p-6 text-white shadow-[0_10px_28px_rgba(245,127,77,0.24)] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-            style={{
-              backgroundImage: "url('/wallet-bg.jpg')",
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          >
-            <div className="pointer-events-none absolute inset-0 bg-black/[0.06]" />
-            <div className="relative z-10 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
-                Multi-Tenant SaaS Pricing
-              </div>
-              <h2 className="font-heading text-[20px] sm:text-[22px] font-bold">
-                Flexible plans built for growing teams in India &amp; globally
-              </h2>
-              <p className="text-[13px] text-white/90">
-                Annual agreements • Qualified 30-day pilot • Zero hidden catalogue fees
-              </p>
-            </div>
-            <div className="relative z-10 flex items-center gap-3 shrink-0">
-              <div className="px-4 py-2 rounded-[12px] bg-white/20 border border-white/30 backdrop-blur-xs text-center">
-                <div className="text-[10px] uppercase tracking-wider text-white/85">Active Plans</div>
-                <div className="font-points text-[20px] font-extrabold text-white tabular-nums">
-                  {PLAN_CATALOGUE.length}
-                </div>
-              </div>
-              <div className="px-4 py-2 rounded-[12px] bg-white/20 border border-white/30 backdrop-blur-xs text-center">
-                <div className="text-[10px] uppercase tracking-wider text-white/85">Total Orgs</div>
-                <div className="font-points text-[20px] font-extrabold text-white tabular-nums">
-                  {tenants.length}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 3-Column Polished Pricing Tier Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch pt-1">
-            {PLAN_CATALOGUE.map((plan) => {
-              const assigned = tenants.filter((t) => t.planCode === plan.code);
-              const isPopular = plan.code === "GROWTH";
-              const isEnterprise = plan.code === "ENTERPRISE";
-              return (
-                <div
-                  key={plan.code}
-                  className={`relative rounded-[20px] p-6 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-1 ${
-                    isPopular
-                      ? "bg-[var(--bg-surface)] border-2 border-[#F57F4D] shadow-[0_14px_36px_rgba(245,127,77,0.18)] lg:-translate-y-1.5"
-                      : "surface-card hover:shadow-lg"
-                  }`}
-                >
-                  {isPopular && (
-                    <div
-                      className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider text-white shadow-md whitespace-nowrap"
-                      style={{ background: "var(--brand-gradient)" }}
-                    >
-                      Most Popular
-                    </div>
-                  )}
-
-                  <div className="space-y-5">
-                    {/* Plan Header */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`w-11 h-11 rounded-[12px] flex items-center justify-center shrink-0 ${
-                            isPopular
-                              ? "[background:var(--brand-gradient)] text-white shadow-sm"
-                              : isEnterprise
-                              ? "bg-[#041B3D] text-white"
-                              : "[background:var(--brand-gradient-tint)] text-[#F57F4D]"
-                          }`}
-                        >
-                          {isEnterprise ? (
-                            <Building2 className="w-5 h-5" />
-                          ) : (
-                            <Layers className="w-5 h-5" />
-                          )}
-                        </div>
-                        <div>
-                          <h2 className="font-heading text-[18px] font-bold text-[var(--text-primary)]">
-                            {plan.name}
-                          </h2>
-                          <div className="text-[12px] text-[var(--text-muted)]">
-                            {plan.code === "STARTER"
-                              ? "For emerging teams"
-                              : isPopular
-                              ? "For scaling organisations"
-                              : "For large enterprises"}
-                          </div>
-                        </div>
-                      </div>
-                      <Badge variant="success">Active</Badge>
-                    </div>
-
-                    {/* Price Display */}
-                    <div className="p-4 rounded-[14px] bg-[var(--bg-surface-secondary)]/70 border border-[var(--border-subtle)]">
-                      <div className="flex items-baseline gap-1">
-                        <span className="font-points text-[36px] leading-[1.1] font-extrabold text-[var(--text-primary)] tabular-nums">
-                          {formatInr(plan.pricePerSeatInr)}
-                        </span>
-                        <span className="text-[13px] font-medium text-[var(--text-muted)]">
-                          / seat / mo
-                        </span>
-                      </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium text-[var(--text-secondary)]">
-                        <span className="px-2 py-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-                          {plan.frequency}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-                          Up to {plan.defaultSeats.toLocaleString("en-IN")} seats
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Features List */}
-                    <div className="space-y-2.5">
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                        What&apos;s Included
-                      </div>
-                      <ul className="space-y-2.5 text-[13px] text-[var(--text-secondary)]">
-                        {plan.features.map((f) => (
-                          <li key={f} className="flex items-center gap-2.5">
-                            <span className="w-5 h-5 rounded-full bg-[var(--positive-bg)] text-[var(--positive-text)] flex items-center justify-center shrink-0">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                            </span>
-                            <span className="font-medium text-[var(--text-primary)]">{f}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  {/* Footer */}
-                  <div className="pt-4 border-t border-[var(--divider)] space-y-3">
-                    <div className="flex items-center justify-between text-[13px]">
-                      <span className="text-[var(--text-muted)]">Assigned Organisations</span>
-                      <span className="px-2.5 py-0.5 rounded-full [background:var(--brand-gradient-tint)] text-[#D95B26] font-bold text-[12px] tabular-nums">
-                        {assigned.length} {assigned.length === 1 ? "org" : "orgs"}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch pt-1">
+          {PLAN_CATALOGUE.map((plan) => {
+            const assigned = tenants.filter((t) => t.planCode === plan.code);
+            const isPopular = plan.code === "GROWTH";
+            const isEnterprise = plan.code === "ENTERPRISE";
+            const shortSubtitle =
+              plan.code === "STARTER"
+                ? "Perfect for small teams"
+                : isPopular
+                ? "Perfect for growing teams"
+                : "For large organisations";
+            return (
+              <div
+                key={plan.code}
+                className="rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_2px_10px_rgba(4,27,61,0.04)] p-2.5 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(4,27,61,0.08)]"
+              >
+                {/* Top Elevated Nested Price Card */}
+                <div className="rounded-[22px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_6px_20px_rgba(4,27,61,0.05)] p-3 flex flex-col gap-4">
+                  <div
+                    className={`rounded-[16px] p-5 flex flex-col gap-5 ${
+                      isPopular
+                        ? "[background:linear-gradient(135deg,rgba(245,127,77,0.16)_0%,rgba(253,184,0,0.18)_100%)] border border-[#F57F4D]/25"
+                        : "bg-[var(--bg-surface-secondary)]/85 border border-[var(--border-subtle)]/60"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-xs ${
+                          isPopular
+                            ? "bg-white text-[#D95B26]"
+                            : "bg-white text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {plan.name.replace(" Plan", "")}
+                      </span>
+                      <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                        {plan.defaultSeats.toLocaleString("en-IN")} seats
                       </span>
                     </div>
-                    {assigned.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {assigned.slice(0, 3).map((t) => (
-                          <span
-                            key={t.id}
-                            className="px-2 py-0.5 rounded-[6px] bg-[var(--bg-surface-secondary)] text-[11px] font-medium text-[var(--text-secondary)] truncate max-w-[140px]"
-                          >
-                            {t.name}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <Button
-                      variant={isPopular ? "primary" : "outline"}
-                      className="w-full"
-                      size="sm"
-                      onClick={() => setCreateOpen(true)}
-                      icon={<Plus className="w-3.5 h-3.5" />}
-                    >
-                      Provision {plan.name.replace(" Plan", "")} Org
-                    </Button>
+
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-points text-[34px] sm:text-[38px] leading-[1.05] font-extrabold text-[var(--text-primary)] tabular-nums">
+                        {formatInr(plan.pricePerSeatInr)}
+                      </span>
+                      <span className="text-[13px] font-medium text-[var(--text-secondary)]">
+                        / seat / mo
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="px-2 space-y-0.5">
+                    <div className="text-[14px] font-semibold text-[var(--text-primary)]">
+                      {shortSubtitle}
+                    </div>
+                    <div className="text-[12px] text-[var(--text-muted)]">
+                      Billing: {plan.frequency}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setCreateOpen(true)}
+                    className={`w-full h-12 rounded-full text-[14px] font-semibold cursor-pointer transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] shadow-md ${
+                      isPopular
+                        ? "[background:var(--brand-gradient)] text-white hover:shadow-[0_8px_20px_rgba(245,127,77,0.35)]"
+                        : "bg-[#111723] text-white hover:bg-[#1E293B]"
+                    }`}
+                  >
+                    Provision {plan.name.replace(" Plan", "")} Org
+                  </button>
+                </div>
+
+                {/* Bottom Feature Checklist */}
+                <div className="px-4 pt-5 pb-4 flex-1 flex flex-col justify-between gap-5">
+                  <ul className="space-y-3 text-[14px] text-[var(--text-secondary)]">
+                    {plan.features.map((f) => (
+                      <li key={f} className="flex items-center gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="pt-3 border-t border-[var(--divider)] flex items-center justify-between text-[12px]">
+                    <span className="text-[var(--text-muted)]">Assigned Organisations</span>
+                    <span className="font-semibold text-[var(--text-primary)] tabular-nums">
+                      {assigned.length} {assigned.length === 1 ? "org" : "orgs"}
+                    </span>
                   </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
