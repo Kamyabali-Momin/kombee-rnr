@@ -87,6 +87,8 @@ export function PageHeader({
       </div>
 
       <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 shrink-0">
+        {action}
+
         {showUtilities && (
           <Link
             href="/employee/notifications"
@@ -99,8 +101,6 @@ export function PageHeader({
             )}
           </Link>
         )}
-
-        {action}
 
         {/* User Profile Dropdown anchored top-right */}
         {user && (
