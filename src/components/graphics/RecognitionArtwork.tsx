@@ -33,36 +33,33 @@ const THEME_CONFIG: Record<
 > = {
   THANK_YOU: {
     badge: "Thank You & Appreciation",
-    imageSrc: "/images/recognitions/appreciation.jpg",
-    accentColor: "#F48050",
+    imageSrc: "/images/recognitions/artwork-thank-you.jpg",
+    accentColor: "#F57F4D",
   },
   TEAMWORK: {
     badge: "Great Teamwork",
-    imageSrc: "/images/recognitions/teamwork.jpg",
-    accentColor: "#40D2F5",
+    imageSrc: "/images/recognitions/artwork-teamwork.jpg",
+    accentColor: "#F57F4D",
   },
   INNOVATION: {
     badge: "Innovation & Bias for Action",
-    imageSrc: "/images/recognitions/trophy.jpg",
-    accentColor: "#40D2F5",
-    dark: true,
+    imageSrc: "/images/recognitions/artwork-innovation.jpg",
+    accentColor: "#F57F4D",
   },
   BEST_PERFORMER: {
     badge: "Best Performer",
-    imageSrc: "/images/recognitions/trophy.jpg",
-    accentColor: "#FFBC00",
-    dark: true,
+    imageSrc: "/images/recognitions/artwork-trophy.jpg",
+    accentColor: "#FDB800",
   },
   BIRTHDAY: {
     badge: "Happy Birthday",
     imageSrc: "/images/recognitions/birthday.png",
-    accentColor: "#F48050",
+    accentColor: "#F57F4D",
   },
   ANNIVERSARY: {
     badge: "Work Anniversary Milestone",
-    imageSrc: "/images/recognitions/trophy.jpg",
-    accentColor: "#FFBC00",
-    dark: true,
+    imageSrc: "/images/recognitions/artwork-trophy.jpg",
+    accentColor: "#FDB800",
   },
 };
 
@@ -85,7 +82,7 @@ export function RecognitionArtworkCard({
   const isDarkSurface = !!cfg.dark;
 
   return (
-    <div className="relative overflow-hidden rounded-[16px] border border-[var(--border-subtle)] min-h-[144px] p-5 sm:p-6 flex items-center">
+    <div className="relative overflow-hidden rounded-[16px] border border-[var(--border-subtle)] min-h-[128px] sm:min-h-[144px] p-4 sm:p-6 flex items-center bg-[#FAF7F2]">
       {/* Full-Bleed Wide Banner Background Image */}
       <img
         src={cfg.imageSrc}
@@ -95,18 +92,18 @@ export function RecognitionArtworkCard({
         className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
       />
 
-      {/* Subtle Left-Side Readability Scrim */}
+      {/* Subtle Left-Side Readability Scrim (stronger on narrow mobile for crisp text) */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background: isDarkSurface
             ? "linear-gradient(90deg, rgba(4, 27, 61, 0.86) 0%, rgba(4, 27, 61, 0.56) 48%, rgba(4, 27, 61, 0) 76%)"
-            : "linear-gradient(90deg, rgba(245, 246, 248, 0.92) 0%, rgba(245, 246, 248, 0.62) 48%, rgba(245, 246, 248, 0) 76%)",
+            : "linear-gradient(90deg, rgba(255, 252, 246, 0.94) 0%, rgba(255, 252, 246, 0.72) 52%, rgba(255, 252, 246, 0) 80%)",
         }}
       />
 
       {/* Live HTML Text Overlay (Left-Aligned) */}
-      <div className="relative z-10 space-y-2 max-w-[68%]">
+      <div className="relative z-10 space-y-1.5 sm:space-y-2 max-w-[78%] sm:max-w-[68%] min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold border ${
