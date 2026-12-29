@@ -158,6 +158,7 @@ const MOBILE_BOTTOM_NAV: Record<
 
 export function AppShell({
   user,
+  unreadCount = 0,
   children,
 }: {
   user: SessionUser;
@@ -338,27 +339,47 @@ export function AppShell({
 
         {/* Mobile Top Bar */}
         <div className="flex-1 flex flex-col min-w-0">
-          <div className="lg:hidden h-14 px-4 bg-[var(--bg-sidebar)] border-b border-[var(--border-subtle)] flex items-center justify-between sticky top-0 z-20">
-            <div className="flex items-center gap-2.5">
+          <div className="lg:hidden h-14 px-3 sm:px-4 bg-[var(--bg-sidebar)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 sticky top-0 z-20">
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="p-2 -ml-2 rounded-[8px] text-[var(--text-secondary)]"
+                className="w-9 h-9 -ml-1 rounded-[9px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] flex items-center justify-center shrink-0"
                 aria-label="Open menu"
               >
                 <Menu className="w-5 h-5" />
               </button>
-              <span className="text-[14px] font-semibold text-[var(--text-primary)]">
-                {user.tenant?.name || "Kombee R&R"}
-              </span>
+              <Link href="/" className="flex items-center min-w-0">
+                <img
+                  src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full-light.svg"}
+                  alt="Kombee R&R"
+                  className="h-7 w-auto max-w-[140px] object-contain object-left shrink-0"
+                />
+              </Link>
             </div>
-            <Link
-              href={user.tenantId ? "/employee/profile" : "/platform"}
-              className="w-8 h-8 rounded-full bg-[#F57F4D]/15 text-[#F57F4D] border border-[#F57F4D]/25 text-[11px] font-semibold flex items-center justify-center shrink-0"
-              aria-label="My Profile"
-            >
-              {user.avatarInitials || user.name.slice(0, 2).toUpperCase()}
-            </Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                href="/employee/notifications"
+                aria-label="Notifications"
+                className="relative w-9 h-9 rounded-[9px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[#F57F4D] flex items-center justify-center transition-colors"
+              >
+                <Bell className="w-[18px] h-[18px]" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F57F4D]" />
+                )}
+              </Link>
+              <Link
+                href={user.tenantId ? "/employee/profile" : "/platform"}
+                className="w-9 h-9 rounded-full overflow-hidden border border-[#F57F4D]/35 shrink-0 bg-[var(--bg-surface-secondary)]"
+                aria-label="My Profile"
+              >
+                <img
+                  src="/default-avatar.jpg"
+                  alt={user.name}
+                  className="w-full h-full object-cover"
+                />
+              </Link>
+            </div>
           </div>
 
           {/* Mobile Drawer */}

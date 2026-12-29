@@ -81,14 +81,14 @@ export function AnalyticsRow({
             <h2 className="text-[14px] leading-[20px] font-medium text-[var(--text-secondary)]">
               {left.title}
             </h2>
-            <div className="mt-1 flex items-baseline gap-2.5">
-              <span className="text-[36px] leading-[44px] font-medium tracking-[-0.025em] text-[var(--text-primary)] tabular-nums">
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <span className="font-heading text-[22px] sm:text-[28px] lg:text-[32px] leading-[1.2] font-bold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums">
                 {left.mainValue}
               </span>
               {left.comparison && (
                 <span
                   className={cn(
-                    "text-[12px] font-medium px-2.5 py-0.5 rounded-full",
+                    "text-[11px] sm:text-[12px] font-medium px-2.5 py-0.5 rounded-full whitespace-nowrap",
                     left.comparisonPositive !== false
                       ? "[background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)]"
                       : "bg-[var(--warning-bg)] text-[var(--warning-text)]"

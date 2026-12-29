@@ -212,23 +212,25 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
 
       {/* Row 03: Compact Social Recognition Post Cards */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-[18px] leading-[26px] font-semibold text-[var(--text-primary)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-baseline gap-2.5 min-w-0">
+            <h2 className="font-heading text-[17px] sm:text-[19px] leading-[1.3] font-semibold text-[var(--text-primary)] truncate">
               Social Recognition Feed
             </h2>
-            <span className="text-[12px] text-[var(--text-muted)]">{feed.length} posts</span>
+            <span className="text-[12px] text-[var(--text-muted)] shrink-0 whitespace-nowrap">
+              {feed.length} {feed.length === 1 ? "post" : "posts"}
+            </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 shrink-0">
             <Link
               href="/employee/marketplace"
-              className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="text-[12px] sm:text-[13px] font-medium text-[var(--text-secondary)] hover:text-[#F57F4D] transition-colors whitespace-nowrap"
             >
               Rewards Marketplace →
             </Link>
             <Link
               href="/employee/feed"
-              className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="text-[12px] sm:text-[13px] font-semibold text-[#F57F4D] hover:opacity-80 transition-opacity whitespace-nowrap"
             >
               View All →
             </Link>

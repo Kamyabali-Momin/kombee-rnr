@@ -192,37 +192,12 @@ export function RewardsMarketplace({
       <PageHeader
         title={wishlistOnly ? "My Saved Rewards" : "Rewards Marketplace"}
         subtitle={`Available Balance: ${formatPoints(walletPts)} (${formatInr(walletPts * rate)})`}
-        action={
-          <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-2 w-full sm:w-auto">
-            <div className="relative w-full min-[420px]:w-44 sm:w-64">
-              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search Swiggy, Amazon..."
-                className="w-full h-[42px] pl-9 pr-3 text-[13px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] focus:outline-none focus:border-[var(--brand-primary)]"
-              />
-            </div>
-            <div className="w-full min-[420px]:w-44">
-              <Select
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                className="h-[42px] text-[13px]"
-              >
-                <option value="popular">Most Popular</option>
-                <option value="pts_asc">Points: Low to High</option>
-                <option value="pts_desc">Points: High to Low</option>
-              </Select>
-            </div>
-          </div>
-        }
       />
 
       {/* Marketplace Banner */}
       {!wishlistOnly && (
         <div
-          className="relative overflow-hidden rounded-[18px] p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_8px_24px_rgba(245,127,77,0.24)]"
+          className="relative overflow-hidden rounded-[18px] p-4 sm:p-5 lg:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shadow-[0_8px_24px_rgba(245,127,77,0.24)]"
           style={{
             backgroundImage: "url('/wallet-bg.jpg')",
             backgroundSize: "cover",
@@ -230,23 +205,61 @@ export function RewardsMarketplace({
           }}
         >
           <div className="pointer-events-none absolute inset-0 bg-black/[0.06]" />
-          <div className="relative z-10 space-y-1">
+          <div className="relative z-10 space-y-1 min-w-0">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/90">
               Instant Digital Gift Cards
             </div>
-            <h2 className="font-heading text-[18px] sm:text-[20px] font-semibold">
+            <h2 className="font-heading text-[16px] sm:text-[18px] lg:text-[20px] leading-[1.3] font-semibold">
               Redeem points across {items.length} curated Indian &amp; global brands
             </h2>
-            <p className="text-[13px] text-white/90">
+            <p className="text-[12px] sm:text-[13px] text-white/90">
               Rate locked at checkout (1 pt = ₹{rate}) • Instant code &amp; PIN delivery under 60s
             </p>
           </div>
-          <div className="relative z-10 px-4 py-2.5 rounded-[12px] bg-white/20 border border-white/30 backdrop-blur-xs shrink-0">
+          <div className="relative z-10 px-4 py-2 rounded-[12px] bg-white/20 border border-white/30 backdrop-blur-xs shrink-0 self-start sm:self-auto">
             <div className="text-[11px] text-white/90">Spendable Balance</div>
-            <div className="font-points text-[20px] font-extrabold text-white tabular-nums">{formatPoints(walletPts)}</div>
+            <div className="font-points text-[18px] sm:text-[20px] font-extrabold text-white tabular-nums">{formatPoints(walletPts)}</div>
           </div>
         </div>
       )}
+
+      {/* Search, Sort & Mobile Filters Bar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="relative flex-1 sm:max-w-sm">
+          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search Swiggy, Amazon..."
+            className="w-full h-[42px] pl-9 pr-3 text-[13px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] focus:outline-none focus:border-[#F57F4D]"
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          {!wishlistOnly && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setMobileFilterOpen(true)}
+              className="lg:hidden h-[42px] shrink-0"
+              icon={<SlidersHorizontal className="w-4 h-4" />}
+            >
+              Filters
+            </Button>
+          )}
+          <div className="flex-1 sm:w-48 sm:flex-none">
+            <Select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="h-[42px] text-[13px]"
+            >
+              <option value="popular">Most Popular</option>
+              <option value="pts_asc">Points: Low to High</option>
+              <option value="pts_desc">Points: High to Low</option>
+            </Select>
+          </div>
+        </div>
+      </div>
 
       {!wishlistOnly && (
         <div className="lg:hidden flex items-center justify-between gap-2">
@@ -368,7 +381,7 @@ export function RewardsMarketplace({
               description="Try clearing your filters or searching for another gift card brand."
             />
           ) : (
-            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
               {filtered.map((item) => {
                 const minPts = Math.ceil((item.denominations[0] || 250) / rate);
                 const canAfford = walletPts >= minPts;
@@ -376,9 +389,9 @@ export function RewardsMarketplace({
                   <Card
                     key={item.id}
                     padding="sm"
-                    className="flex flex-col justify-between gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
+                    className="flex flex-col justify-between gap-2.5 sm:gap-3 p-3 sm:p-4 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 min-w-0"
                   >
-                    <div className="space-y-3">
+                    <div className="space-y-2.5 sm:space-y-3 min-w-0">
                       <div className="relative">
                         <GiftCardArtwork
                           brand={item.brand}
@@ -389,7 +402,7 @@ export function RewardsMarketplace({
                         <button
                           onClick={() => toggleWishlist(item.id)}
                           aria-label="Toggle wishlist"
-                          className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/95 text-[#111723] flex items-center justify-center shadow-xs hover:scale-110 transition-transform cursor-pointer z-20"
+                          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/95 text-[#111723] flex items-center justify-center shadow-xs hover:scale-110 transition-transform cursor-pointer z-20"
                         >
                           <Heart
                             className={`w-3.5 h-3.5 ${
@@ -399,27 +412,28 @@ export function RewardsMarketplace({
                         </button>
                       </div>
 
-                      <div>
-                        <div className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
+                      <div className="min-w-0">
+                        <div className="text-[13px] sm:text-[14px] font-semibold text-[var(--text-primary)] truncate">
                           {item.title}
                         </div>
-                        <div className="text-[12px] text-[var(--text-muted)] mt-0.5">
+                        <div className="text-[11px] sm:text-[12px] text-[var(--text-muted)] mt-0.5 truncate">
                           {item.denominations.map((d) => `₹${d}`).join(" • ")}
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-2.5 border-t border-[var(--divider)] flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-[14px] font-semibold text-[var(--brand-primary-text)] tabular-nums">
+                    <div className="pt-2 border-t border-[var(--divider)] flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[13px] sm:text-[14px] font-semibold text-[var(--brand-primary-text)] tabular-nums truncate">
                           {formatPoints(minPts)}
                         </div>
-                        <div className="text-[11px] text-[var(--text-muted)]">
+                        <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)] truncate">
                           {canAfford ? "Eligible" : "Low balance"}
                         </div>
                       </div>
                       <Button
                         size="sm"
+                        className="h-8 px-2.5 sm:px-3 text-[12px] shrink-0"
                         disabled={!item.inStock}
                         onClick={() => openCheckout(item)}
                       >

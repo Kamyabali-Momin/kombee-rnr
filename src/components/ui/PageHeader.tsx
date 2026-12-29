@@ -93,7 +93,7 @@ export function PageHeader({
           <Link
             href="/employee/notifications"
             aria-label="Notifications"
-            className="relative w-[42px] h-[42px] rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[#F57F4D] flex items-center justify-center transition-colors"
+            className="hidden lg:flex relative w-[42px] h-[42px] rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[#F57F4D] items-center justify-center transition-colors shrink-0"
           >
             <Bell className="w-[18px] h-[18px]" />
             {unreadCount > 0 && (
@@ -102,9 +102,9 @@ export function PageHeader({
           </Link>
         )}
 
-        {/* User Profile Dropdown anchored top-right */}
+        {/* User Profile Dropdown anchored top-right (desktop only — mobile uses fixed top bar) */}
         {user && (
-          <div className="relative">
+          <div className="relative hidden lg:block">
             <button
               type="button"
               onClick={() => setProfileOpen(!profileOpen)}
