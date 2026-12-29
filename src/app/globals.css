@@ -201,7 +201,7 @@ body {
 }
 
 .page-enter {
-  animation: pageEnter 250ms ease both;
+  animation: pageEnter 250ms ease backwards;
 }
 
 @keyframes skeletonShimmer {
