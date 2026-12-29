@@ -251,10 +251,10 @@ export function AppShell({
   return (
     <SessionProvider user={user}>
       <div className="min-h-[100dvh] w-full flex bg-[var(--bg-sidebar)] text-[var(--text-primary)]">
-        {/* Desktop Sidebar — Full-Height Warm Cream Rail matching reference */}
-        <aside className="hidden lg:flex flex-col w-[232px] bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30">
-          {/* 1. Brand Logo */}
-          <div className="h-[64px] px-4 flex items-center shrink-0">
+        {/* Desktop Sidebar — Fixed 236px, full height, cream #FEFAF3, NO right border */}
+        <aside className="hidden lg:flex flex-col w-[236px] bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30">
+          {/* 1. Logo Area: height 76px, padding 16px */}
+          <div className="h-[76px] p-4 flex items-center shrink-0">
             <Link href="/" className="flex items-center min-w-0 w-full">
               <img
                 src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full-light.svg"}
@@ -264,33 +264,35 @@ export function AppShell({
             </Link>
           </div>
 
-          {/* 2. Clean Navigation Groups with Sliding Active Pill */}
+          {/* 2. Only the menu list scrolls */}
           <nav
             ref={navRef}
-            className="relative flex-1 overflow-y-auto px-3 py-1.5 space-y-4"
+            className="relative flex-1 overflow-y-auto px-3 pb-4"
             aria-label="Main navigation"
           >
-            {/* Smooth Sliding Active Tab Indicator */}
+            {/* Smooth Sliding Active Tab Indicator with 3px orange left bar */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 right-3 rounded-[10px] [background:var(--bg-active-nav)]"
+              className="pointer-events-none absolute left-3 right-3 rounded-[10px] [background:var(--bg-active-nav)] overflow-hidden"
               style={{
                 top: 0,
                 height: `${indicator.height}px`,
                 transform: `translate3d(0, ${indicator.top}px, 0)`,
                 opacity: indicator.ready ? 1 : 0,
                 transition:
-                  "transform 300ms cubic-bezier(0.22, 1, 0.36, 1), height 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out",
+                  "transform 180ms ease-out, height 180ms ease-out, opacity 180ms ease-out",
               }}
-            />
+            >
+              <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#F5804A]" />
+            </div>
             {navGroups.map((group, idx) => (
-              <div key={idx} className="relative z-10">
+              <div key={idx} className={cn("relative z-10", idx === 0 ? "mt-2" : "mt-5")}>
                 {group.title && (
-                  <div className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
                     {group.title}
                   </div>
                 )}
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   {group.items.map((item) => {
                     const Icon = ICON_MAP[item.icon] || LayoutDashboard;
                     const active = pathname === item.href;
@@ -300,17 +302,17 @@ export function AppShell({
                         href={item.href}
                         data-active={active ? "true" : undefined}
                         className={cn(
-                          "group flex items-center gap-3 h-10 px-3 rounded-[10px] text-[13px] leading-[18px] font-medium transition-all duration-200 ease-out active:scale-[0.98]",
+                          "group flex items-center gap-3 h-10 px-3 rounded-[10px] text-[14px] leading-[20px] font-medium transition-colors duration-[180ms] ease-out",
                           active
-                            ? "text-[#D95B26] font-semibold"
+                            ? "text-[#F5804A]"
                             : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                         )}
                       >
                         <Icon
                           className={cn(
-                            "w-[17px] h-[17px] shrink-0 transition-colors duration-200",
+                            "w-[18px] h-[18px] shrink-0 transition-colors duration-[180ms] ease-out",
                             active
-                              ? "text-[#F57F4D]"
+                              ? "text-[#F5804A]"
                               : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
                           )}
                         />
@@ -323,8 +325,8 @@ export function AppShell({
             ))}
           </nav>
 
-          {/* 3. User Profile Anchored at Bottom of Sidebar */}
-          <div className="relative px-3 py-3 border-t border-[var(--border-subtle)]/70 shrink-0">
+          {/* 3. User Profile pinned at bottom with top divider, padding 16px */}
+          <div className="relative p-4 border-t border-[var(--divider)] shrink-0">
             {sidebarProfileOpen && (
               <>
                 <div
@@ -500,9 +502,9 @@ export function AppShell({
             </div>
           )}
 
-          {/* Single Shared Fluid Main Content Container — framed white card on desktop */}
-          <main className="flex-1 w-full min-w-0 bg-[var(--bg-app)] lg:my-2 lg:mr-2 lg:rounded-[18px] lg:border lg:border-[var(--border-subtle)]/80 lg:shadow-[0_1px_4px_rgba(4,27,61,0.04)] p-3 sm:p-4 lg:px-6 lg:pt-0 lg:pb-6 pb-24">
-            <div key={pathname} className="space-y-4 page-enter">
+          {/* Content Panel: starts below sticky cream header, white-grey bg, 1px border, top-left radius 24 */}
+          <main className="flex-1 w-full min-w-0 bg-[var(--bg-content)] lg:rounded-tl-[24px] lg:border-t lg:border-l lg:border-[var(--border-subtle)] p-4 sm:p-5 pb-24 lg:pb-20">
+            <div key={pathname} className="space-y-8 page-enter">
               {children}
             </div>
           </main>

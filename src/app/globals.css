@@ -2,48 +2,49 @@
 
 :root,
 [data-theme="light"] {
-  --bg-app: #FFFFFF;
-  --bg-sidebar: #FFF9F2;
+  --bg-app: #FEFAF3;
+  --bg-sidebar: #FEFAF3;
+  --bg-content: #FAFAFC;
   --bg-surface: #FFFFFF;
-  --bg-surface-secondary: #FAF7F2;
+  --bg-surface-secondary: #F9FAFB;
   --bg-surface-elevated: #FFFFFF;
-  --bg-hover: rgba(245, 127, 77, 0.08);
-  --bg-active-nav: linear-gradient(90deg, rgba(245, 127, 77, 0.14) 0%, rgba(253, 184, 0, 0.10) 100%);
+  --bg-hover: rgba(245, 128, 74, 0.08);
+  --bg-active-nav: linear-gradient(90deg, rgba(245, 128, 74, 0.16) 0%, rgba(253, 182, 0, 0.10) 100%);
   --bg-table-alt: #FAFBFD;
 
-  --brand-sky: #F57F4D;
-  --brand-coral: #F57F4D;
-  --brand-gold: #FDB800;
-  --brand-deep: #041B3D;
+  --brand-sky: #F5804A;
+  --brand-coral: #F5804A;
+  --brand-gold: #FDB600;
+  --brand-deep: #0B1B3F;
 
-  --brand-primary: #F57F4D;
+  --brand-primary: #F5804A;
   --brand-primary-text: #D95B26;
-  --brand-primary-hover: #E26A38;
-  --brand-secondary: #FDB800;
-  --brand-gradient: linear-gradient(90deg, #F57F4D 0%, #FDB800 100%);
+  --brand-primary-hover: #E86F3D;
+  --brand-secondary: #FDB600;
+  --brand-gradient: linear-gradient(90deg, #F5804A 0%, #FDB600 100%);
   --brand-gradient-hover: linear-gradient(90deg, #E86F3D 0%, #EDA900 100%);
-  --brand-gradient-vertical: linear-gradient(180deg, #F57F4D 0%, #FDB800 100%);
-  --brand-gradient-tint: linear-gradient(90deg, rgba(245, 127, 77, 0.14) 0%, rgba(253, 184, 0, 0.12) 100%);
+  --brand-gradient-vertical: linear-gradient(180deg, #F5804A 0%, #FDB600 100%);
+  --brand-gradient-tint: linear-gradient(90deg, rgba(245, 128, 74, 0.14) 0%, rgba(253, 182, 0, 0.10) 100%);
 
-  --accent-sky: #F57F4D;
-  --accent-sky-soft: rgba(245, 127, 77, 0.12);
-  --accent-coral: #F57F4D;
-  --accent-coral-soft: rgba(245, 127, 77, 0.14);
-  --accent-gold: #FDB800;
-  --accent-gold-soft: rgba(253, 184, 0, 0.18);
-  --text-navy: #041B3D;
+  --accent-sky: #F5804A;
+  --accent-sky-soft: rgba(245, 128, 74, 0.12);
+  --accent-coral: #F5804A;
+  --accent-coral-soft: rgba(245, 128, 74, 0.14);
+  --accent-gold: #FDB600;
+  --accent-gold-soft: rgba(253, 182, 0, 0.18);
+  --text-navy: #0B1B3F;
 
-  --surface-gradient: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
-  --card-shadow: 0 1px 3px rgba(4, 27, 61, 0.05), 0 0 0 1px #E4E7EC;
-  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --primary-ambient: linear-gradient(135deg, #FFFFFF 0%, #FFF8EE 100%);
+  --surface-gradient: #FFFFFF;
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 0 0 1px #E8E8EC;
+  --card-inner-highlight: none;
+  --primary-ambient: linear-gradient(135deg, #FFFFFF 0%, #FFF9F0 100%);
 
-  --text-primary: #041B3D;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --text-primary: #0B1B3F;
+  --text-secondary: #475467;
+  --text-muted: #98A2B3;
 
-  --border-subtle: #E4E7EC;
-  --divider: #E9ECF2;
+  --border-subtle: #E8E8EC;
+  --divider: #E8E8EC;
 
   --btn-primary-bg: var(--brand-gradient);
   --btn-primary-hover: var(--brand-gradient-hover);
@@ -64,6 +65,7 @@
 [data-theme="dark"] {
   --bg-app: #060D1A;
   --bg-sidebar: #0A1528;
+  --bg-content: #091326;
   --bg-surface: #0D1B33;
   --bg-surface-secondary: #122442;
   --bg-surface-elevated: #162B4D;

@@ -67,33 +67,29 @@ export function PageHeader({
   }
 
   return (
-    <div className="sticky top-14 lg:top-0 z-20 -mx-3 sm:-mx-4 lg:-mx-6 px-3 sm:px-4 lg:px-6 bg-[var(--bg-app)] lg:rounded-t-[18px]">
-      <header
-        className={`min-h-[58px] lg:h-[64px] py-2 lg:py-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 border-b transition-colors duration-200 ${
-          scrolled ? "border-[var(--border-subtle)]" : "border-[var(--divider)]/70"
-        }`}
-      >
+    <div className="sticky top-14 lg:top-0 z-20 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 bg-[var(--bg-app)] lg:border-b lg:border-[var(--border-subtle)]">
+      <header className="min-h-[64px] lg:min-h-[76px] px-4 sm:px-6 py-3 lg:py-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="min-w-0 space-y-0.5">
-        <h1 className="font-heading text-[18px] sm:text-[21px] lg:text-[22px] leading-[1.2] font-bold tracking-[-0.02em] text-[var(--text-primary)] truncate">
+        <h1 className="font-heading text-[22px] sm:text-[26px] lg:text-[28px] leading-[1.28] font-bold tracking-[-0.02em] text-[var(--text-primary)] whitespace-normal">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-[12px] leading-[16px] font-normal text-[var(--text-muted)] line-clamp-1">
+          <p className="text-[12px] leading-[16px] font-normal text-[var(--text-muted)]">
             {subtitle}
           </p>
         )}
       </div>
 
-      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 shrink-0">
+      <div className="flex flex-wrap items-center gap-3 shrink-0">
         {showUtilities && (
           <Link
             href="/employee/notifications"
             aria-label="Notifications"
-            className="hidden lg:flex relative w-9 h-9 rounded-[9px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[#F57F4D] items-center justify-center transition-colors shrink-0"
+            className="hidden lg:flex relative w-10 h-10 rounded-[10px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[#F5804A] items-center justify-center transition-colors duration-[180ms] ease-out shrink-0"
           >
             <Bell className="w-[18px] h-[18px]" />
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#F57F4D]" />
+              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F5804A]" />
             )}
           </Link>
         )}
