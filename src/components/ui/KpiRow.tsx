@@ -62,10 +62,10 @@ export function KpiRow({
   return (
     <section
       aria-label="Key Performance Indicators"
-      className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] gap-[13px]"
+      className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 min-[1440px]:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] gap-[13px]"
     >
       {/* Card 01 — Primary Metric */}
-      <div className="col-span-1 min-[420px]:col-span-2 md:col-span-3 xl:col-span-1 surface-card-primary p-5 min-h-[150px] flex flex-col justify-between min-w-0">
+      <div className="col-span-1 min-[480px]:col-span-2 lg:col-span-4 min-[1440px]:col-span-1 surface-card-primary p-5 min-h-[150px] flex flex-col justify-between min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="font-heading text-[14.5px] leading-[20px] font-medium text-[var(--text-secondary)]">
             {primary.label}
@@ -111,13 +111,13 @@ export function KpiRow({
           key={idx}
           className="surface-card p-5 min-h-[150px] flex flex-col justify-between min-w-0"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-heading inline-flex items-center gap-2 text-[14.5px] leading-[20px] font-medium text-[var(--text-secondary)] truncate">
+          <div className="flex items-start justify-between gap-2">
+            <span className="font-heading inline-flex items-center gap-2 text-[14px] leading-[19px] font-medium text-[var(--text-secondary)] min-w-0">
               <span
                 className="w-2 h-2 rounded-full shrink-0"
                 style={{ backgroundColor: dotColor }}
               />
-              <span className="truncate">{item.label}</span>
+              <span className="break-words">{item.label}</span>
             </span>
             <span title={item.tooltip || item.label} className="text-[var(--text-muted)] shrink-0">
               <Info className="w-3.5 h-3.5" />

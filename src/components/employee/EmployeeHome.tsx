@@ -222,12 +222,12 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-[13px]">
+        <div className="grid grid-cols-1 md:grid-cols-2 min-[1360px]:grid-cols-3 gap-[13px]">
           {feed.slice(0, 6).map((r) => (
             <Link
               key={r.id}
               href="/employee/feed"
-              className="surface-card p-5 flex flex-col justify-between gap-3.5 hover:-translate-y-0.5 transition-all group"
+              className="surface-card p-5 flex flex-col justify-between gap-3.5 hover:-translate-y-0.5 transition-all group min-w-0"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2.5">

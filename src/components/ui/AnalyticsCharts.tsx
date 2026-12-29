@@ -72,7 +72,7 @@ export function AnalyticsRow({
   return (
     <section
       aria-label="Analytics and Summary"
-      className="grid grid-cols-1 lg:grid-cols-[1386fr_747fr] gap-[13px]"
+      className="grid grid-cols-1 xl:grid-cols-[1386fr_747fr] gap-[13px]"
     >
       {/* Left Analytics Card */}
       <div className="surface-card p-5 min-h-[342px] flex flex-col justify-between min-w-0">
@@ -270,28 +270,28 @@ export function AnalyticsRow({
         <div className="my-4 border-t border-[var(--divider)]" />
 
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div
-              className="p-3 rounded-[12px] border border-[var(--border-subtle)]"
+              className="p-3 rounded-[12px] border border-[var(--border-subtle)] min-w-0"
               style={{ backgroundColor: "var(--accent-sky-soft)" }}
             >
               <div className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#40D2F5]" />
-                <span>{right.metricA.label}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#40D2F5] shrink-0" />
+                <span className="truncate">{right.metricA.label}</span>
               </div>
-              <div className="mt-0.5 text-[16px] font-semibold text-[var(--text-primary)] tabular-nums">
+              <div className="mt-0.5 text-[16px] font-semibold text-[var(--text-primary)] tabular-nums truncate">
                 {right.metricA.value}
               </div>
             </div>
             <div
-              className="p-3 rounded-[12px] border border-[var(--border-subtle)]"
+              className="p-3 rounded-[12px] border border-[var(--border-subtle)] min-w-0"
               style={{ backgroundColor: "var(--accent-coral-soft)" }}
             >
               <div className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#F48050]" />
-                <span>{right.metricB.label}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F48050] shrink-0" />
+                <span className="truncate">{right.metricB.label}</span>
               </div>
-              <div className="mt-0.5 text-[16px] font-semibold text-[var(--text-primary)] tabular-nums">
+              <div className="mt-0.5 text-[16px] font-semibold text-[var(--text-primary)] tabular-nums truncate">
                 {right.metricB.value}
               </div>
             </div>

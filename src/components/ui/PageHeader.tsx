@@ -69,7 +69,7 @@ export function PageHeader({
 
   return (
     <div className="sticky top-14 lg:top-0 z-20 -mx-[20px] lg:-ml-[21px] lg:-mr-[20px] -mt-[20px] mb-[20px] lg:mb-0 bg-[var(--bg-app)]">
-      <header className="min-h-[72px] lg:min-h-[88px] px-[20px] lg:px-6 py-3 lg:py-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <header className="min-h-[72px] lg:min-h-[88px] px-[20px] lg:px-6 py-3 xl:py-0 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
       <div className="min-w-0 space-y-0.5">
         <h1 className="font-heading text-[22px] sm:text-[26px] lg:text-[29px] leading-[1.2] font-extrabold tracking-[-0.02em] text-[#0B1B3F] whitespace-normal">
           {title}
