@@ -37,9 +37,9 @@ export function HeaderActions({
         <Link
           href={notificationsHref}
           aria-label="Notifications"
-          className="hidden lg:inline-flex relative w-[44px] h-[42px] rounded-[10px] header-action-neutral text-[#33415C] items-center justify-center shrink-0"
+          className="hidden lg:inline-flex relative w-[44px] h-[42px] rounded-[10px] header-action-neutral text-[var(--text-secondary)] hover:text-[#F5804A] items-center justify-center shrink-0"
         >
-          <Bell size={22} weight="regular" color="#33415C" />
+          <Bell size={22} weight="regular" />
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
@@ -65,10 +65,10 @@ export function HeaderActions({
       {showPointsControl && (
         <div className="inline-flex h-[42px] items-stretch rounded-[10px] header-action-split overflow-hidden shrink-0">
           <div className="px-[14px] min-[1100px]:pl-[14px] min-[1100px]:pr-[36px] flex flex-col justify-center items-start leading-none">
-            <span className="hidden min-[1100px]:block font-heading text-[11px] leading-[13px] font-normal text-[#1D2433] whitespace-nowrap">
+            <span className="hidden min-[1100px]:block font-heading text-[11px] leading-[13px] font-normal text-[var(--text-primary)] whitespace-nowrap">
               Available Reward Points
             </span>
-            <span className="font-heading text-[15px] leading-[18px] font-bold text-[#C85A27] tabular-nums whitespace-nowrap min-[1100px]:mt-[1px]">
+            <span className="font-heading text-[15px] leading-[18px] font-bold text-[#E8642F] dark:text-[#FF9A6E] tabular-nums whitespace-nowrap min-[1100px]:mt-[1px]">
               {formatPoints(points)}
             </span>
           </div>

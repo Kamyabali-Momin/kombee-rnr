@@ -313,7 +313,7 @@ export function WalletAndOrders({
                       <div className="min-w-0">
                         <div className="font-semibold text-[14px] text-[var(--text-primary)]">{t.reason}</div>
                         <div className="text-[12px] text-[var(--text-muted)] mt-0.5">
-                          {formatDateTime(t.createdAt)} • Ref: {t.referenceId}
+                          {formatDateTime(t.createdAt)} • Ref: {t.referenceId.length > 16 ? t.referenceId.slice(0, 8).toUpperCase() : t.referenceId}
                         </div>
                       </div>
                       <span
@@ -353,7 +353,7 @@ export function WalletAndOrders({
                       <td className="px-5 py-3 text-[var(--text-muted)]">{formatDateTime(t.createdAt)}</td>
                       <td className="px-5 py-3">
                         <div className="font-medium text-[var(--text-primary)]">{t.reason}</div>
-                        <div className="text-[12px] text-[var(--text-muted)]">Ref: {t.referenceId}</div>
+                        <div className="text-[12px] text-[var(--text-muted)]">Ref: {t.referenceId.length > 16 ? t.referenceId.slice(0, 8).toUpperCase() : t.referenceId}</div>
                       </td>
                       <td className="px-5 py-3">
                         <Badge variant="neutral">
@@ -459,7 +459,15 @@ export function WalletAndOrders({
                             size="sm"
                             variant="ghost"
                             icon={<RefreshCw className="w-3.5 h-3.5" />}
-                            onClick={() => toast(`Voucher resent via ${o.deliveryChannel}`, "info")}
+                            onClick={() => {
+                              const channelLabel =
+                                ({
+                                  IN_APP_EMAIL: "In-App & Email",
+                                  SMS: "SMS",
+                                  BOTH: "Email & SMS",
+                                } as Record<string, string>)[o.deliveryChannel] || o.deliveryChannel;
+                              toast(`Voucher resent via ${channelLabel}`, "info");
+                            }}
                           >
                             Resend
                           </Button>
@@ -483,7 +491,7 @@ export function WalletAndOrders({
         <>
           <PageHeader
             title="Achievements, Challenges & Pulse"
-            subtitle="Badges, Bronze–Platinum tier progress, active R2 challenges, and anonymous eNPS check-ins"
+            subtitle="Badges, Bronze–Platinum tier progress, active team challenges, and anonymous eNPS check-ins"
           />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card>
@@ -581,6 +589,32 @@ export function WalletAndOrders({
                 points={1000}
                 dateLabel="Today"
               />
+            </div>
+          </Card>
+
+          <Card>
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">Upcoming Milestones</h2>
+              <Badge variant="neutral">Next 30 Days</Badge>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[
+                { name: "Karthik Subramanian", type: "Birthday", date: "28 Dec", detail: "Platform Engineer • Engineering" },
+                { name: "Neha Verma", type: "1-Year Work Anniversary", date: "08 Jan", detail: "QA Automation Lead • Engineering" },
+                { name: "Kamyabali Momin", type: "Work Anniversary", date: "10 Jan", detail: "UI/UX Designer • Engineering" },
+              ].map((m) => (
+                <div
+                  key={`${m.name}-${m.type}`}
+                  className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)] flex items-center gap-3 min-w-0"
+                >
+                  <Avatar name={m.name} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate">{m.name}</div>
+                    <div className="text-[12px] text-[var(--text-secondary)] truncate">{m.type}</div>
+                    <div className="text-[11px] text-[var(--text-muted)] truncate">{m.date} • {m.detail}</div>
+                  </div>
+                </div>
+              ))}
             </div>
           </Card>
         </>
@@ -885,17 +919,20 @@ export function WalletAndOrders({
                 </div>
               </div>
               <Select
-                label="Preferred Language (i18n)"
+                label="Preferred Language"
                 value={prefs.preferredLanguage}
                 onChange={(e) => setPrefs({ ...prefs, preferredLanguage: e.target.value })}
               >
                 <option value="en">English (India)</option>
-                <option value="hi">हिन्दी (Hindi — R2 Preview)</option>
+                <option value="hi">हिन्दी (Hindi — Coming Soon)</option>
               </Select>
               <div className="pt-3 border-t border-[var(--divider)]">
-                <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
-                  Appearance (Theme)
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
+                    Appearance (Theme)
+                  </label>
+                  <span className="text-[11px] text-[var(--text-muted)]">Applies immediately</span>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"

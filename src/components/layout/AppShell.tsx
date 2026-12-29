@@ -327,16 +327,15 @@ export function AppShell({
                           "group font-heading flex items-center gap-[14px] h-[42px] px-3 rounded-[10px] text-[14.5px] leading-[20px] font-medium transition-colors duration-[180ms] ease",
                           active
                             ? "text-[#F0713A]"
-                            : "text-[#1F2A44] hover:bg-[var(--bg-hover)] hover:text-[#0B1B3F]"
+                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                         )}
                       >
                         <Icon
                           size={21}
                           weight={active ? "fill" : "regular"}
-                          color={active ? "#F0713A" : "#1F2A44"}
                           className={cn(
                             "shrink-0 transition-colors duration-[180ms] ease",
-                            active && "icon-active-scale"
+                            active ? "text-[#F0713A] icon-active-scale" : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
                           )}
                         />
                         <span className="truncate">{item.label}</span>
@@ -436,7 +435,7 @@ export function AppShell({
               <Link
                 href="/employee/notifications"
                 aria-label="Notifications"
-                className="relative w-9 h-9 rounded-[9px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[#1F2A44] hover:text-[#F0713A] flex items-center justify-center transition-colors"
+                className="relative w-9 h-9 rounded-[9px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[#F0713A] flex items-center justify-center transition-colors"
               >
                 <PhBell size={20} weight="regular" />
                 {unreadCount > 0 && (
@@ -494,7 +493,7 @@ export function AppShell({
                               "relative font-heading flex items-center gap-[14px] h-[42px] px-3 rounded-[10px] text-[14.5px] font-medium overflow-hidden",
                               active
                                 ? "[background:var(--bg-active-nav)] text-[#F0713A]"
-                                : "text-[#1F2A44]"
+                                : "text-[var(--text-secondary)]"
                             )}
                           >
                             {active && (
@@ -503,8 +502,10 @@ export function AppShell({
                             <Icon
                               size={21}
                               weight={active ? "fill" : "regular"}
-                              color={active ? "#F0713A" : "#1F2A44"}
-                              className={cn("shrink-0", active && "icon-active-scale")}
+                              className={cn(
+                                "shrink-0",
+                                active ? "text-[#F0713A] icon-active-scale" : "text-[var(--text-secondary)]"
+                              )}
                             />
                             <span>{item.label}</span>
                           </Link>
@@ -525,7 +526,7 @@ export function AppShell({
           )}
 
           {/* Content Panel: background #FDFDFE, continuous 1px left border seamlessly joining PageHeader's rounded-tl-[24px] curve */}
-          <main className="flex-1 w-full min-w-0 bg-[var(--bg-content)] lg:border-l lg:border-[var(--border-panel)] p-[20px] pb-24 lg:pb-20">
+          <main className="flex-1 w-full min-w-0 bg-[var(--bg-content)] lg:border-l lg:border-[var(--border-panel)] p-[20px] pb-28 lg:pb-24">
             <div key={pathname} className="page-enter">
               {children}
             </div>
@@ -546,9 +547,9 @@ export function AppShell({
                   key={item.label}
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
-                  className="flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-1 text-[11px] font-medium text-[#1F2A44]"
+                  className="flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-1 text-[11px] font-medium text-[var(--text-secondary)]"
                 >
-                  <List size={21} weight="regular" color="#1F2A44" className="mb-0.5" />
+                  <List size={21} weight="regular" className="mb-0.5 text-[var(--text-secondary)]" />
                   <span>{item.label}</span>
                 </button>
               );
@@ -559,14 +560,13 @@ export function AppShell({
                 href={item.href!}
                 className={cn(
                   "flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-1 text-[11px] font-medium transition-colors",
-                  active ? "text-[#F0713A] font-semibold" : "text-[#1F2A44]"
+                  active ? "text-[#F0713A] font-semibold" : "text-[var(--text-secondary)]"
                 )}
               >
                 <Icon
                   size={21}
                   weight={active ? "fill" : "regular"}
-                  color={active ? "#F0713A" : "#1F2A44"}
-                  className={cn("mb-0.5", active && "icon-active-scale")}
+                  className={cn("mb-0.5", active ? "text-[#F0713A] icon-active-scale" : "text-[var(--text-secondary)]")}
                 />
                 <span className="truncate max-w-[64px]">{item.label}</span>
               </Link>

@@ -473,6 +473,7 @@ async function main() {
   });
 
   // 8. Social Feed Recognitions (Mix of Monetary & Non-Monetary 0 pts)
+  const rec1CreatedAt = new Date(Date.now() - 1 * 86400000);
   const rec1 = await prisma.recognition.create({
     data: {
       tenantId: acme.id,
@@ -480,9 +481,10 @@ async function main() {
       recipientId: employee.id,
       valueId: valCustomer.id,
       type: "PEER_KUDOS",
-      message: "Huge thanks to Priya for jumping on the late-night customer call and resolving the webhook retry edge case in under 20 minutes!",
+      message: "Huge thanks to Kamyabali for jumping on the late-night customer call and resolving the webhook retry edge case in under 20 minutes!",
       points: 500,
       status: "PUBLISHED",
+      createdAt: rec1CreatedAt,
     },
   });
 
@@ -537,11 +539,11 @@ async function main() {
     data: {
       recognitionId: rec1.id,
       userId: prod1.id,
-      body: "Well deserved Priya! That saved our enterprise SLA.",
+      body: "Well deserved Kamyabali! That saved our enterprise SLA.",
     },
   });
 
-  // 9. Wallet Transactions for Priya (10,500 earned - 500 redeemed = 10,000 available)
+  // 9. Wallet Transactions for Kamyabali (10,500 earned - 500 redeemed = 10,000 available)
   await prisma.walletTransaction.createMany({
     data: [
       {
@@ -580,7 +582,7 @@ async function main() {
         referenceId: rec1.id,
         reason: "Peer Kudos from Rohan Kulkarni (Customer First)",
         expiresAt: new Date(Date.now() + 340 * 86400000),
-        createdAt: new Date(Date.now() - 1 * 86400000),
+        createdAt: rec1CreatedAt,
       },
     ],
   });
@@ -746,11 +748,10 @@ async function main() {
     prisma.badge.create({ data: { tenantId: acme.id, name: "5-Week Streak", description: "Consistent weekly appreciation habit", icon: "Flame", criteria: "5-week streak" } }),
   ]);
 
+  // Award only badges justified by actual seeded activity (1 kudos sent, 1 received)
   await prisma.userBadge.createMany({
     data: [
       { tenantId: acme.id, userId: employee.id, badgeId: b1.id },
-      { tenantId: acme.id, userId: employee.id, badgeId: b2.id },
-      { tenantId: acme.id, userId: employee.id, badgeId: b3.id },
     ],
   });
 
@@ -830,8 +831,9 @@ async function main() {
         tenantId: acme.id,
         userId: employee.id,
         title: "You received 500 pts from Rohan Kulkarni",
-        body: "Tagged with Customer First: \"Huge thanks to Priya for jumping on the late-night customer call...\"",
+        body: "Tagged with Customer First: \"Huge thanks to Kamyabali for jumping on the late-night customer call...\"",
         link: "/employee/feed",
+        createdAt: rec1CreatedAt,
       },
       {
         tenantId: acme.id,

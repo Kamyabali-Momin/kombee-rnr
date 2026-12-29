@@ -41,6 +41,8 @@ const CATEGORIES = [
   { key: "E_COMMERCE", label: "E-Commerce" },
   { key: "FOOD_DINING", label: "Food & Dining" },
   { key: "TRAVEL_HOTELS", label: "Travel & Hotels" },
+  { key: "FASHION", label: "Fashion" },
+  { key: "EXPERIENCES", label: "Curated Experiences" },
   { key: "GROCERY", label: "Grocery" },
   { key: "OTT", label: "OTT & Movies" },
   { key: "ELECTRONICS", label: "Electronics" },
@@ -66,6 +68,11 @@ export function RewardsMarketplace({
   const [pointsRange, setPointsRange] = useState("ALL");
   const [withinBalance, setWithinBalance] = useState(false);
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [taxExemptOnly, setTaxExemptOnly] = useState(false);
+  const [deliveryFilter, setDeliveryFilter] = useState("");
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+  const [maxPtsFilter, setMaxPtsFilter] = useState<number>(10000);
+  const [customAmtInput, setCustomAmtInput] = useState("");
   const [sort, setSort] = useState("popular");
 
   const [selected, setSelected] = useState<RewardItem | null>(null);
@@ -143,7 +150,27 @@ export function RewardsMarketplace({
   function openCheckout(item: RewardItem) {
     setSelected(item);
     setDenomInr(item.denominations[0] || 500);
+    setCustomAmtInput("");
     setRedeemResult(null);
+  }
+
+  function resetAllFilters() {
+    setCategory("");
+    setPointsRange("ALL");
+    setWithinBalance(false);
+    setInStockOnly(false);
+    setTaxExemptOnly(false);
+    setDeliveryFilter("");
+    setSelectedBrands([]);
+    setMaxPtsFilter(10000);
+    setSearch("");
+    setSort("popular");
+  }
+
+  function toggleBrandFilter(brand: string) {
+    setSelectedBrands((prev) =>
+      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
+    );
   }
 
   async function handleConfirmRedeem() {
@@ -177,13 +204,22 @@ export function RewardsMarketplace({
     }
   }
 
+  const allBrands = Array.from(new Set(items.map((i) => i.brand))).sort();
+  const catalogMaxPts = Math.max(
+    1000,
+    ...items.map((i) => Math.ceil((i.denominations[0] || 250) / rate))
+  );
+
   const filtered = items
     .filter((i) => (!wishlistOnly ? true : i.wishlisted))
     .filter((i) => (!category ? true : i.category === category))
     .filter((i) => (!inStockOnly ? true : i.inStock))
+    .filter((i) => (!taxExemptOnly ? true : i.isTaxExempt))
+    .filter((i) => (!deliveryFilter ? true : i.deliveryFormat === deliveryFilter))
+    .filter((i) => (selectedBrands.length === 0 ? true : selectedBrands.includes(i.brand)))
     .filter((i) => {
-      if (!search) return true;
-      const q = search.toLowerCase();
+      const q = search.trim().toLowerCase();
+      if (!q) return true;
       return (
         i.brand.toLowerCase().includes(q) ||
         i.title.toLowerCase().includes(q) ||
@@ -192,6 +228,7 @@ export function RewardsMarketplace({
     })
     .filter((i) => {
       const minPts = Math.ceil((i.denominations[0] || 250) / rate);
+      if (minPts > maxPtsFilter) return false;
       if (withinBalance && minPts > walletPts) return false;
       if (pointsRange === "UNDER_500") return minPts < 500;
       if (pointsRange === "500_2000") return minPts >= 500 && minPts <= 2000;
@@ -199,13 +236,16 @@ export function RewardsMarketplace({
       return true;
     })
     .sort((a, b) => {
-      if (sort === "pts_asc") return (a.denominations[0] || 0) - (b.denominations[0] || 0);
+      if (sort === "pts_asc" || sort === "best_value")
+        return (a.denominations[0] || 0) - (b.denominations[0] || 0);
       if (sort === "pts_desc") return (b.denominations[0] || 0) - (a.denominations[0] || 0);
+      if (sort === "newest") return a.sku.localeCompare(b.sku);
       return b.popularity - a.popularity;
     });
 
   const requiredPts = Math.ceil(denomInr / rate);
   const balanceAfter = walletPts - requiredPts;
+  const shortfallPts = Math.max(0, requiredPts - walletPts);
 
   return (
     <div className="space-y-6">
@@ -230,7 +270,9 @@ export function RewardsMarketplace({
               Instant Digital Gift Cards
             </div>
             <h2 className="font-heading text-[16px] sm:text-[18px] lg:text-[20px] leading-[1.3] font-semibold">
-              Redeem points across {items.length} curated Indian &amp; global brands
+              {loading && items.length === 0
+                ? "Redeem points across curated Indian & global brands"
+                : `Redeem points across ${items.length} curated Indian & global brands`}
             </h2>
             <p className="text-[12px] sm:text-[13px] text-white/90">
               Rate locked at checkout (1 pt = ₹{rate}) • Instant code &amp; PIN delivery under 60s
@@ -267,35 +309,22 @@ export function RewardsMarketplace({
               Filters
             </Button>
           )}
-          <div className="flex-1 sm:w-48 sm:flex-none">
+          <div className="flex-1 sm:w-56 sm:flex-none">
             <Select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="h-[42px] text-[13px]"
+              className="h-[42px] text-[13px] pr-8"
+              aria-label="Sort rewards"
             >
               <option value="popular">Most Popular</option>
+              <option value="newest">Newest Arrivals</option>
+              <option value="best_value">Best Value</option>
               <option value="pts_asc">Points: Low to High</option>
               <option value="pts_desc">Points: High to Low</option>
             </Select>
           </div>
         </div>
       </div>
-
-      {!wishlistOnly && (
-        <div className="lg:hidden flex items-center justify-between gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            icon={<SlidersHorizontal className="w-4 h-4" />}
-            onClick={() => setMobileFilterOpen(true)}
-          >
-            Filters &amp; Categories
-          </Button>
-          <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
-            {items.length} {items.length === 1 ? "reward" : "rewards"}
-          </span>
-        </div>
-      )}
 
       <div className="flex flex-col lg:flex-row gap-5 items-start">
         {/* Left-Rail Faceted Filters (Desktop) */}
@@ -304,13 +333,7 @@ export function RewardsMarketplace({
             <div className="flex items-center justify-between pb-3 border-b border-[var(--divider)]">
               <h2 className="text-[13px] font-semibold text-[var(--text-primary)]">Filters</h2>
               <button
-                onClick={() => {
-                  setCategory("");
-                  setPointsRange("ALL");
-                  setWithinBalance(false);
-                  setInStockOnly(false);
-                  setSearch("");
-                }}
+                onClick={resetAllFilters}
                 className="text-[11px] font-medium text-[var(--brand-primary-text)] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" /> Reset all
@@ -336,7 +359,56 @@ export function RewardsMarketplace({
                 />
                 <span>In-Stock Only</span>
               </label>
+              <label className="flex items-center gap-2.5 text-[12px] text-[var(--text-secondary)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={taxExemptOnly}
+                  onChange={(e) => setTaxExemptOnly(e.target.checked)}
+                  className="accent-[var(--brand-primary)] w-3.5 h-3.5"
+                />
+                <span>Tax-Exempt (80G)</span>
+              </label>
             </div>
+
+            <div className="pb-3.5 border-b border-[var(--divider)]">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 px-1">
+                Delivery Format
+              </div>
+              <Select
+                value={deliveryFilter}
+                onChange={(e) => setDeliveryFilter(e.target.value)}
+                className="h-9 text-[12px]"
+                aria-label="Filter by delivery format"
+              >
+                <option value="">All Formats</option>
+                <option value="DIGITAL_GIFT_CARD">Digital Gift Card</option>
+                <option value="CHARITY_DONATION">Charity Donation</option>
+              </Select>
+            </div>
+
+            {allBrands.length > 0 && (
+              <div className="pb-3.5 border-b border-[var(--divider)]">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 px-1">
+                  Brands
+                </div>
+                <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                  {allBrands.map((brand) => (
+                    <label
+                      key={brand}
+                      className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)] cursor-pointer px-1"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedBrands.includes(brand)}
+                        onChange={() => toggleBrandFilter(brand)}
+                        className="accent-[var(--brand-primary)] w-3.5 h-3.5"
+                      />
+                      <span className="truncate">{brand}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="pb-3.5 border-b border-[var(--divider)]">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2 px-1">
@@ -383,14 +455,30 @@ export function RewardsMarketplace({
                   </button>
                 ))}
               </div>
+              <div className="mt-3 px-1 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                  <span>Max Points</span>
+                  <span className="font-semibold tabular-nums">{formatPoints(maxPtsFilter)}</span>
+                </div>
+                <input
+                  type="range"
+                  min={250}
+                  max={Math.max(2000, catalogMaxPts, 10000)}
+                  step={250}
+                  value={maxPtsFilter}
+                  onChange={(e) => setMaxPtsFilter(Number(e.target.value))}
+                  className="w-full accent-[var(--brand-primary)]"
+                  aria-label="Maximum points filter"
+                />
+              </div>
             </div>
           </Card>
         )}
 
-        {/* Gift Card Grid (4 cols >=1440px, 3 cols <1440px, 2 cols tablet/large mobile, 1 col small mobile) */}
+        {/* Gift Card Grid (4 cols >=1440px, 3 cols 1280-1439px, 2 cols 480-1279px when filter rail is open) */}
         <div className="w-full flex-1 min-w-0">
           {loading ? (
-            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 min-[1440px]:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 min-[1440px]:grid-cols-4 gap-4 sm:gap-5">
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="surface-card h-64 animate-pulse" />
               ))}
@@ -401,7 +489,7 @@ export function RewardsMarketplace({
               description="Try clearing your filters or searching for another gift card brand."
             />
           ) : (
-            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 min-[1440px]:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 min-[1440px]:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
               {filtered.map((item) => {
                 const minPts = Math.ceil((item.denominations[0] || 250) / rate);
                 const canAfford = walletPts >= minPts;
@@ -490,7 +578,8 @@ export function RewardsMarketplace({
           <div className="space-y-4">
             <GiftCardArtwork
               brand={selected.brand}
-              minDenomInr={denomInr}
+              minDenomInr={selected.denominations[0] || 250}
+              amountLabel="From"
               isCharity={selected.deliveryFormat === "CHARITY_DONATION"}
               large
             />
@@ -506,9 +595,12 @@ export function RewardsMarketplace({
                   <button
                     key={d}
                     type="button"
-                    onClick={() => setDenomInr(d)}
+                    onClick={() => {
+                      setDenomInr(d);
+                      setCustomAmtInput("");
+                    }}
                     className={`px-3.5 h-9 rounded-[10px] text-[13px] font-medium border cursor-pointer transition-colors ${
-                      denomInr === d
+                      denomInr === d && !customAmtInput
                         ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
                         : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]"
                     }`}
@@ -517,6 +609,28 @@ export function RewardsMarketplace({
                   </button>
                 ))}
               </div>
+              {selected.allowCustomAmt && (
+                <div className="mt-3">
+                  <label className="block text-[12px] text-[var(--text-secondary)] mb-1">
+                    Or enter custom amount (₹{selected.minCustomInr} – ₹{selected.maxCustomInr})
+                  </label>
+                  <input
+                    type="number"
+                    min={selected.minCustomInr}
+                    max={selected.maxCustomInr}
+                    value={customAmtInput}
+                    onChange={(e) => {
+                      setCustomAmtInput(e.target.value);
+                      const parsed = Number(e.target.value);
+                      if (Number.isFinite(parsed) && parsed >= selected.minCustomInr && parsed <= selected.maxCustomInr) {
+                        setDenomInr(Math.round(parsed));
+                      }
+                    }}
+                    placeholder={`e.g. ${selected.minCustomInr}`}
+                    className="w-full h-10 px-3 text-[13px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] focus:outline-none focus:border-[#F57F4D]"
+                  />
+                </div>
+              )}
             </div>
 
             <Select
@@ -547,9 +661,14 @@ export function RewardsMarketplace({
                     balanceAfter < 0 ? "text-[var(--negative-text)]" : "text-[var(--positive-text)]"
                   }`}
                 >
-                  {formatPoints(balanceAfter)}
+                  {formatPoints(Math.max(0, balanceAfter))}
                 </span>
               </div>
+              {shortfallPts > 0 && (
+                <div className="p-2.5 rounded-[8px] bg-[var(--negative-bg)] text-[var(--negative-text)] text-[12px] font-medium">
+                  Insufficient balance — you are short by {formatPoints(shortfallPts)}.
+                </div>
+              )}
             </div>
 
             <div className="p-3 rounded-[10px] bg-[var(--bg-app)] border border-[var(--border-subtle)] text-[12px] text-[var(--text-secondary)] space-y-1">
@@ -691,18 +810,12 @@ export function RewardsMarketplace({
             <Button
               variant="outline"
               className="flex-1"
-              onClick={() => {
-                setCategory("");
-                setPointsRange("ALL");
-                setWithinBalance(false);
-                setInStockOnly(false);
-                setSearch("");
-              }}
+              onClick={resetAllFilters}
             >
               Reset
             </Button>
             <Button className="flex-1" onClick={() => setMobileFilterOpen(false)}>
-              Apply ({items.length})
+              Apply ({filtered.length})
             </Button>
           </div>
         </div>

@@ -36,6 +36,20 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
   const [points, setPoints] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{
+    recipientId?: string;
+    valueId?: string;
+    message?: string;
+  }>({});
+
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPickerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [pickerOpen]);
 
   useEffect(() => {
     Promise.all([
@@ -88,8 +102,18 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    const nextErrors: { recipientId?: string; valueId?: string; message?: string } = {};
     if (!recipientId) {
-      setError("Please select a colleague to recognise.");
+      nextErrors.recipientId = "Please select a colleague to recognise.";
+    }
+    if (!valueId) {
+      nextErrors.valueId = "Please choose a company value.";
+    }
+    if (!message.trim()) {
+      nextErrors.message = "Please write a short appreciation message.";
+    }
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
       return;
     }
     setSubmitting(true);
@@ -124,7 +148,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <Card className="lg:col-span-7 flex flex-col justify-between">
+        <Card className="lg:col-span-7 flex flex-col justify-between min-w-0">
           {error && (
             <div className="mb-4 p-3 rounded-[10px] bg-[var(--negative-bg)] text-[13px] text-[var(--negative-text)] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -132,7 +156,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
             {/* Searchable Employee Picker */}
             <div className="relative">
               <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-1.5">
@@ -185,13 +209,14 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                         </div>
                       ) : (
                         filteredColleagues.map((c) => (
-                          <button
-                            key={c.id}
-                            type="button"
-                            onClick={() => {
-                              setRecipientId(c.id);
-                              setPickerOpen(false);
-                            }}
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => {
+                          setRecipientId(c.id);
+                          setFieldErrors((prev) => ({ ...prev, recipientId: undefined }));
+                          setPickerOpen(false);
+                        }}
                             className={`w-full flex items-center gap-3 px-2.5 py-2 rounded-[8px] text-left hover:bg-[var(--bg-hover)] cursor-pointer ${
                               c.id === recipientId ? "[background:var(--bg-active-nav)]" : ""
                             }`}
@@ -211,6 +236,11 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     </div>
                   </div>
                 </>
+              )}
+              {fieldErrors.recipientId && (
+                <p className="mt-1.5 text-[12px] font-medium text-[var(--negative-text)]">
+                  {fieldErrors.recipientId}
+                </p>
               )}
             </div>
 
@@ -238,14 +268,17 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
 
             <div>
               <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
-                3. Tag a Company Value
+                3. Tag a Company Value <span className="text-[var(--negative-text)]">*</span>
               </label>
               <div className="flex flex-wrap gap-2">
                 {values.map((v) => (
                   <button
                     key={v.id}
                     type="button"
-                    onClick={() => setValueId(v.id)}
+                    onClick={() => {
+                      setValueId(v.id);
+                      setFieldErrors((prev) => ({ ...prev, valueId: undefined }));
+                    }}
                     className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium border cursor-pointer transition-colors ${
                       valueId === v.id
                         ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
@@ -256,6 +289,11 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                   </button>
                 ))}
               </div>
+              {fieldErrors.valueId && (
+                <p className="mt-1.5 text-[12px] font-medium text-[var(--negative-text)]">
+                  {fieldErrors.valueId}
+                </p>
+              )}
             </div>
 
             <div>
@@ -264,12 +302,21 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               </label>
               <textarea
                 rows={4}
-                required
                 value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  if (e.target.value.trim()) {
+                    setFieldErrors((prev) => ({ ...prev, message: undefined }));
+                  }
+                }}
                 placeholder="Be specific about what they did and the impact it created..."
                 className="w-full p-3.5 text-[14px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px] focus:outline-none focus:border-[var(--brand-primary)]"
               />
+              {fieldErrors.message && (
+                <p className="mt-1.5 text-[12px] font-medium text-[var(--negative-text)]">
+                  {fieldErrors.message}
+                </p>
+              )}
             </div>
 
             {/* Optional Image or GIF Attachment */}
@@ -341,7 +388,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
         </Card>
 
         {/* Live Custom Artwork Preview — Matched Height */}
-        <Card className="lg:col-span-5 h-full flex flex-col justify-between gap-5">
+        <Card className="lg:col-span-5 h-full flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">

@@ -70,20 +70,20 @@ const BRAND_THEMES: Record<
 };
 
 export const BRAND_TEXT_COLORS: Record<string, string> = {
-  "Amazon Pay": "#0F172A",
-  Swiggy: "#E85D04",
-  Flipkart: "#1D4ED8",
-  Zomato: "#DC2626",
-  MakeMyTrip: "#1E3A8A",
-  BookMyShow: "#BE123C",
-  Zepto: "#7E00E2",
-  Croma: "#0F766E",
-  "Cult.fit": "#374151",
-  GiveIndia: "#15803D",
+  "Amazon Pay": "var(--brand-text-amazon)",
+  Swiggy: "var(--brand-text-swiggy)",
+  Flipkart: "var(--brand-text-flipkart)",
+  Zomato: "var(--brand-text-zomato)",
+  MakeMyTrip: "var(--brand-text-mmt)",
+  BookMyShow: "var(--brand-text-bms)",
+  Zepto: "var(--brand-text-zepto)",
+  Croma: "var(--brand-text-croma)",
+  "Cult.fit": "var(--brand-text-cult)",
+  GiveIndia: "var(--brand-text-giveindia)",
 };
 
 export function getBrandTextColor(brand: string): string {
-  return BRAND_TEXT_COLORS[brand] || "#F57F4D";
+  return BRAND_TEXT_COLORS[brand] || "var(--brand-primary-text)";
 }
 
 export function GiftCardArtwork({
@@ -92,12 +92,14 @@ export function GiftCardArtwork({
   isCharity = false,
   large = false,
   hideCornerIcon = false,
+  amountLabel = "From",
 }: {
   brand: string;
   minDenomInr: number;
   isCharity?: boolean;
   large?: boolean;
   hideCornerIcon?: boolean;
+  amountLabel?: string;
 }) {
   const theme = BRAND_THEMES[brand] || {
     bg: "linear-gradient(90deg, #F57F4D 0%, #FDB800 100%)",
@@ -152,7 +154,7 @@ export function GiftCardArtwork({
           <div className="text-[11px] text-white/80">Digital Gift Card</div>
         </div>
         <div className="text-right shrink-0">
-          <div className="text-[10px] uppercase tracking-wider text-white/75">From</div>
+          <div className="text-[10px] uppercase tracking-wider text-white/75">{amountLabel}</div>
           <div className="text-[14px] font-semibold tabular-nums" style={{ color: theme.accent }}>
             ₹{minDenomInr}
           </div>

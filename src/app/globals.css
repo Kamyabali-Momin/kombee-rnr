@@ -61,6 +61,17 @@
 
   --hatch-stroke: rgba(62, 214, 255, 0.28);
   --chart-grid: rgba(4, 27, 61, 0.07);
+
+  --brand-text-amazon: #0F172A;
+  --brand-text-swiggy: #C2410C;
+  --brand-text-flipkart: #1D4ED8;
+  --brand-text-zomato: #B91C1C;
+  --brand-text-mmt: #1E3A8A;
+  --brand-text-bms: #9F1239;
+  --brand-text-zepto: #6B21A8;
+  --brand-text-croma: #0F766E;
+  --brand-text-cult: #374151;
+  --brand-text-giveindia: #15803D;
 }
 
 [data-theme="dark"] {
@@ -123,6 +134,17 @@
 
   --hatch-stroke: rgba(62, 214, 255, 0.25);
   --chart-grid: rgba(245, 247, 250, 0.08);
+
+  --brand-text-amazon: #E2E8F0;
+  --brand-text-swiggy: #FB923C;
+  --brand-text-flipkart: #60A5FA;
+  --brand-text-zomato: #F87171;
+  --brand-text-mmt: #93C5FD;
+  --brand-text-bms: #FB7185;
+  --brand-text-zepto: #C084FC;
+  --brand-text-croma: #2DD4BF;
+  --brand-text-cult: #D1D5DB;
+  --brand-text-giveindia: #4ADE80;
 }
 
 * {
@@ -278,14 +300,14 @@ body {
 }
 
 .header-action-neutral {
-  background: #FFFFFF;
-  border: 1px solid #C9CBD3;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
   transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
 .header-action-neutral:hover {
-  background: #FAF8F5;
-  border-color: #B4B6C0;
+  background: var(--bg-hover);
+  border-color: var(--border-panel);
 }
 
 .header-action-neutral:active {
@@ -299,13 +321,13 @@ body {
 
 .gradient-border-pill {
   border: 1px solid transparent;
-  background: linear-gradient(#FFFDF9, #FFFDF9) padding-box,
+  background: linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box,
     linear-gradient(90deg, #F5804A, #FDB600) border-box;
   transition: background 180ms ease, transform 180ms ease, filter 180ms ease;
 }
 
 .gradient-border-pill:hover {
-  background: linear-gradient(#FEF3EA, #FEF3EA) padding-box,
+  background: linear-gradient(var(--bg-hover), var(--bg-hover)) padding-box,
     linear-gradient(90deg, #F5804A, #FDB600) border-box;
 }
 
@@ -320,7 +342,7 @@ body {
 
 .header-action-split {
   border: 1px solid transparent;
-  background: linear-gradient(#FFFDF9, #FFFDF9) padding-box,
+  background: linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box,
     linear-gradient(90deg, #F5804A, #FDB600) border-box;
   transition: transform 180ms ease;
 }

@@ -147,10 +147,10 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
         }
       />
 
-      {/* Balanced 3-Column Social Workspace — Center column scrolls independently on desktop */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      {/* Balanced 3-Column Social Workspace — 3-col on xl+ so 1040px stays spacious */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left Rail: Pinned Feed Scope & Company Values Filter */}
-        <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-[132px] lg:self-start lg:max-h-[calc(100dvh-148px)] lg:overflow-y-auto no-scrollbar">
+        <aside className="xl:col-span-3 space-y-4 xl:sticky xl:top-[132px] xl:self-start xl:max-h-[calc(100dvh-148px)] xl:overflow-y-auto no-scrollbar min-w-0">
           <Card padding="sm" className="space-y-3">
             <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Feed View
@@ -209,7 +209,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
         </aside>
 
         {/* Center Rail: Natural Smooth-Scrolling Recognition Feed */}
-        <div className="lg:col-span-6 space-y-4 min-w-0">
+        <div className="xl:col-span-6 space-y-4 min-w-0">
           {loading ? (
             <div className="space-y-4">
               {[1, 2].map((i) => (
@@ -352,7 +352,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
         </div>
 
         {/* Right Rail: Pinned Celebrations & Rewards Shortcuts */}
-        <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-[132px] lg:self-start lg:max-h-[calc(100dvh-148px)] lg:overflow-y-auto no-scrollbar">
+        <aside className="xl:col-span-3 space-y-4 xl:sticky xl:top-[132px] xl:self-start xl:max-h-[calc(100dvh-148px)] xl:overflow-y-auto no-scrollbar min-w-0">
           <Card padding="sm" className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
