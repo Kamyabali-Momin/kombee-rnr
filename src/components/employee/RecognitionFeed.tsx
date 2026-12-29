@@ -207,8 +207,8 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
           </Card>
         </aside>
 
-        {/* Center Rail: Scrollable Instagram/LinkedIn-style Recognition Feed */}
-        <div className="lg:col-span-6 space-y-4 lg:h-[calc(100dvh-132px)] lg:overflow-y-auto lg:pr-2">
+        {/* Center Rail: Natural Smooth-Scrolling Recognition Feed */}
+        <div className="lg:col-span-6 space-y-4 min-w-0">
           {loading ? (
             <div className="space-y-4">
               {[1, 2].map((i) => (
@@ -231,13 +231,14 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
               return (
                 <Card key={item.id} className="space-y-4">
                   {/* Post Header */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5 sm:gap-3">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-10 h-10 rounded-full [background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] font-semibold text-[13px] flex items-center justify-center shrink-0 border border-[var(--border-subtle)]">
-                        {item.sender?.avatarInitials || "KM"}
+                        {item.sender?.avatarInitials ||
+                          (item.sender ? item.sender.name.slice(0, 2).toUpperCase() : "AC")}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[14px] text-[var(--text-primary)] truncate">
+                        <div className="text-[13px] sm:text-[14px] leading-snug text-[var(--text-primary)]">
                           <span className="font-semibold">
                             {item.sender?.name || "Automated Celebration"}
                           </span>{" "}
