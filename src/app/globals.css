@@ -35,7 +35,7 @@
   --text-navy: #0B1B3F;
 
   --surface-gradient: linear-gradient(180deg, #FEFEFF 0%, #FAFAFC 100%);
-  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 0 0 1px rgba(174, 174, 174, 0.42);
   --card-inner-highlight: none;
   --primary-ambient: linear-gradient(135deg, #FEFEFF 0%, #FFF9F0 100%);
 
@@ -43,9 +43,9 @@
   --text-secondary: #475467;
   --text-muted: #A7ADBA;
 
-  --border-subtle: #E6E5E8;
-  --border-panel: #E6E5E8;
-  --divider: #E6E5E8;
+  --border-subtle: rgba(174, 174, 174, 0.42);
+  --border-panel: #B9BBC4;
+  --divider: rgba(174, 174, 174, 0.35);
 
   --btn-primary-bg: var(--brand-gradient);
   --btn-primary-hover: var(--brand-gradient-hover);
@@ -106,6 +106,7 @@
   --text-muted: #8EA0BA;
 
   --border-subtle: #192E52;
+  --border-panel: #192E52;
   --divider: #152847;
 
   --btn-primary-bg: var(--brand-gradient);
@@ -257,28 +258,20 @@ body {
 
 .surface-card {
   background: var(--surface-gradient);
-  border: 1px solid var(--border-subtle);
   box-shadow: var(--card-shadow);
   border-radius: 18px;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
 .surface-card:hover {
-  border-color: #D0D1D6;
-  box-shadow: 0 6px 18px rgba(11, 27, 63, 0.07);
+  box-shadow: 0 6px 18px rgba(11, 27, 63, 0.07), 0 0 0 1px #D0D1D6;
 }
 
 .surface-card-primary {
   background: var(--primary-ambient);
-  border: 1px solid var(--border-subtle);
   box-shadow: var(--card-shadow);
   border-radius: 18px;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-}
-
-.surface-card-primary:hover {
-  border-color: #D0D1D6;
-  box-shadow: 0 6px 18px rgba(11, 27, 63, 0.07);
+  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
 :focus-visible {
