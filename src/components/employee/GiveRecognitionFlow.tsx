@@ -10,6 +10,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import {
   ArtworkTheme,
   RecognitionArtworkCard,
+  THEME_CONFIG,
 } from "@/components/graphics/RecognitionArtwork";
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
@@ -218,21 +219,43 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
                 2. Choose Artwork Card Template
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {TEMPLATE_OPTIONS.map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    onClick={() => setTemplateTheme(t.key)}
-                    className={`h-10 px-3 rounded-[10px] text-[12px] font-medium border cursor-pointer transition-colors ${
-                      templateTheme === t.key
-                        ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[#F57F4D]"
-                        : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]"
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {TEMPLATE_OPTIONS.map((t) => {
+                  const active = templateTheme === t.key;
+                  const meta = THEME_CONFIG[t.key];
+                  return (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => setTemplateTheme(t.key)}
+                      className={`group overflow-hidden rounded-[12px] border text-left cursor-pointer transition-all duration-200 min-w-0 ${
+                        active
+                          ? "border-[#F57F4D] ring-2 ring-[#F57F4D]/20 bg-[var(--bg-surface)] shadow-xs"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#F57F4D]/50"
+                      }`}
+                    >
+                      <div
+                        className="relative w-full h-11 sm:h-12 overflow-hidden"
+                        style={{ backgroundColor: meta.bgColor }}
+                      >
+                        <img
+                          src={meta.imageSrc}
+                          alt={t.label}
+                          className="w-full h-full object-contain object-right transition-transform duration-200 group-hover:scale-105"
+                        />
+                      </div>
+                      <div
+                        className={`px-2.5 py-1.5 text-[11px] sm:text-[12px] font-semibold truncate text-center border-t ${
+                          active
+                            ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[#F57F4D]/25"
+                            : "text-[var(--text-secondary)] border-[var(--divider)]"
+                        }`}
+                      >
+                        {t.label}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -307,7 +330,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-1 mb-2">
                 <label className="text-[13px] font-medium text-[var(--text-secondary)]">
                   5. Attach Points (Optional)
                 </label>
