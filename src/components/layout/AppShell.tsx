@@ -286,10 +286,10 @@ export function AppShell({
             </Link>
           </div>
 
-          {/* 2. Only the menu list scrolls */}
+          {/* 2. Only the menu list scrolls (scrollbar hidden visually) */}
           <nav
             ref={navRef}
-            className="relative flex-1 overflow-y-auto px-3.5 pb-4"
+            className="relative flex-1 overflow-y-auto no-scrollbar px-3.5 pb-4"
             aria-label="Main navigation"
           >
             {/* Smooth Sliding Active Tab Indicator with 3px orange left bar */}

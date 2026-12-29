@@ -35,7 +35,7 @@
   --text-navy: #0B1B3F;
 
   --surface-gradient: linear-gradient(180deg, #FEFEFF 0%, #FAFAFC 100%);
-  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 0 0 1px #E6E5E8;
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 0 0 1px rgba(174, 174, 174, 0.42);
   --card-inner-highlight: none;
   --primary-ambient: linear-gradient(135deg, #FEFEFF 0%, #FFF9F0 100%);
 
@@ -43,9 +43,9 @@
   --text-secondary: #475467;
   --text-muted: #A7ADBA;
 
-  --border-subtle: #E6E5E8;
+  --border-subtle: rgba(174, 174, 174, 0.42);
   --border-panel: #B9BBC4;
-  --divider: #E6E5E8;
+  --divider: rgba(174, 174, 174, 0.35);
 
   --btn-primary-bg: var(--brand-gradient);
   --btn-primary-hover: var(--brand-gradient-hover);
@@ -276,6 +276,14 @@ body {
 :focus-visible {
   outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 ::-webkit-scrollbar {
