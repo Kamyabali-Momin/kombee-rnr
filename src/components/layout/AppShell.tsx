@@ -524,8 +524,8 @@ export function AppShell({
             </div>
           )}
 
-          {/* Content Panel: background #FDFDFE, NO outer border (only cards have borders) */}
-          <main className="flex-1 w-full min-w-0 bg-[var(--bg-content)] lg:rounded-tl-[24px] p-[20px] pb-24 lg:pb-20">
+          {/* Content Panel: background #FDFDFE, soft hairline border matching reference */}
+          <main className="flex-1 w-full min-w-0 bg-[var(--bg-content)] lg:rounded-tl-[24px] lg:border-t lg:border-l lg:border-[var(--border-panel)] p-[20px] pb-24 lg:pb-20">
             <div key={pathname} className="page-enter">
               {children}
             </div>
