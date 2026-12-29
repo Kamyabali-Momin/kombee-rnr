@@ -150,7 +150,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
       {/* Balanced 3-Column Social Workspace — Center column scrolls independently on desktop */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Rail: Pinned Feed Scope & Company Values Filter */}
-        <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-[124px] lg:self-start">
+        <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-[132px] lg:self-start lg:max-h-[calc(100dvh-148px)] lg:overflow-y-auto no-scrollbar">
           <Card padding="sm" className="space-y-3">
             <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Feed View
@@ -352,7 +352,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
         </div>
 
         {/* Right Rail: Pinned Celebrations & Rewards Shortcuts */}
-        <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-[124px] lg:self-start">
+        <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-[132px] lg:self-start lg:max-h-[calc(100dvh-148px)] lg:overflow-y-auto no-scrollbar">
           <Card padding="sm" className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
