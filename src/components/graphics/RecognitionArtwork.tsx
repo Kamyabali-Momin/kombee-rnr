@@ -89,16 +89,16 @@ export function RecognitionArtworkCard({
 
   return (
     <div
-      className="relative overflow-hidden rounded-[16px] border border-[var(--border-subtle)] min-h-[124px] sm:min-h-[144px] lg:min-h-[156px] p-3.5 sm:p-5 flex items-center"
+      className="relative overflow-hidden rounded-[16px] border border-[var(--border-subtle)] min-h-[120px] sm:min-h-[128px] lg:min-h-[134px] p-4 sm:p-5 flex items-center"
       style={{ backgroundColor: cfg.bgColor }}
     >
-      {/* Wide Banner Background Image — seamless color match + zero cropping on all devices */}
+      {/* Full-Bleed Edge-to-Edge Banner Background Image */}
       <img
         src={cfg.imageSrc}
         alt={cfg.badge}
         loading="lazy"
         decoding="async"
-        className="absolute inset-0 w-full h-full object-contain object-right pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
       />
 
       {/* Left-Side Readability Scrim using exact theme bg color */}
