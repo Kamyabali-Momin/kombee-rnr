@@ -42,8 +42,9 @@ import {
   LogOut,
   Menu,
   X,
-  Plus,
   Layers,
+  ChevronDown,
+  User as UserIcon,
 } from "lucide-react";
 import { SessionUser } from "@/lib/auth";
 import { ROLE_LABELS, ROLE_NAVIGATION, RoleKey } from "@/lib/rbac";
@@ -174,6 +175,7 @@ export function AppShell({
   const [loggingOut, setLoggingOut] = useState(false);
   const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
   const [switchingRole, setSwitchingRole] = useState(false);
+  const [sidebarProfileOpen, setSidebarProfileOpen] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const [indicator, setIndicator] = useState<{ top: number; height: number; ready: boolean }>({
     top: 0,
@@ -249,29 +251,29 @@ export function AppShell({
   return (
     <SessionProvider user={user}>
       <div className="min-h-[100dvh] w-full flex bg-[var(--bg-app)] text-[var(--text-primary)]">
-        {/* Desktop Sidebar (Floating rounded card: 248px) */}
-        <aside className="hidden lg:flex flex-col w-[248px] bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-[20px] shadow-[0_1px_4px_rgba(17,18,20,0.05)] sticky top-3 my-3 ml-3 h-[calc(100dvh-24px)] shrink-0 z-30 overflow-hidden">
+        {/* Desktop Sidebar — Full-Height Warm Cream Rail matching reference */}
+        <aside className="hidden lg:flex flex-col w-[240px] bg-[var(--bg-sidebar)] border-r border-[var(--border-subtle)]/80 sticky top-0 h-[100dvh] shrink-0 z-30">
           {/* 1. Brand Logo */}
-          <div className="h-[72px] px-4 flex items-center border-b border-[var(--divider)] shrink-0">
+          <div className="h-[68px] px-5 flex items-center shrink-0">
             <Link href="/" className="flex items-center min-w-0 w-full">
               <img
                 src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full-light.svg"}
                 alt="Kombee R&R"
-                className="h-11 w-auto max-w-[205px] object-contain object-left shrink-0"
+                className="h-10 w-auto max-w-[190px] object-contain object-left shrink-0"
               />
             </Link>
           </div>
 
-          {/* 2. Static Navigation Groups with Sliding Active Pill */}
+          {/* 2. Clean Navigation Groups with Sliding Active Pill */}
           <nav
             ref={navRef}
-            className="relative flex-1 overflow-y-auto px-3 py-4 space-y-5"
+            className="relative flex-1 overflow-y-auto px-3 py-2 space-y-5"
             aria-label="Main navigation"
           >
             {/* Smooth Sliding Active Tab Indicator */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 right-3 rounded-[10px] [background:var(--bg-active-nav)] shadow-[inset_0_0_0_1px_rgba(245,127,77,0.12)]"
+              className="pointer-events-none absolute left-3 right-3 rounded-[10px] [background:var(--bg-active-nav)]"
               style={{
                 top: 0,
                 height: `${indicator.height}px`,
@@ -284,11 +286,11 @@ export function AppShell({
             {navGroups.map((group, idx) => (
               <div key={idx} className="relative z-10">
                 {group.title && (
-                  <div className="px-2.5 mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     {group.title}
                   </div>
                 )}
-                <div className="space-y-1.5">
+                <div className="space-y-0.5">
                   {group.items.map((item) => {
                     const Icon = ICON_MAP[item.icon] || LayoutDashboard;
                     const active = pathname === item.href;
@@ -298,22 +300,20 @@ export function AppShell({
                         href={item.href}
                         data-active={active ? "true" : undefined}
                         className={cn(
-                          "group flex items-center gap-3 min-h-[42px] px-2.5 py-1.5 rounded-[10px] text-[14px] leading-[20px] font-medium transition-all duration-200 ease-out active:scale-[0.98]",
+                          "group flex items-center gap-3 h-10 px-3 rounded-[10px] text-[13px] leading-[18px] font-medium transition-all duration-200 ease-out active:scale-[0.98]",
                           active
-                            ? "text-[var(--brand-primary-text)]"
+                            ? "text-[#D95B26] font-semibold"
                             : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                         )}
                       >
-                        <span
+                        <Icon
                           className={cn(
-                            "w-7 h-7 rounded-[8px] border flex items-center justify-center shrink-0 transition-all duration-200 ease-out",
+                            "w-[17px] h-[17px] shrink-0 transition-colors duration-200",
                             active
-                              ? "bg-[var(--bg-surface)] border-[#F57F4D]/45 text-[#F57F4D] scale-105 shadow-xs"
-                              : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)] group-hover:border-[#F57F4D]/25 group-hover:text-[var(--text-primary)]"
+                              ? "text-[#F57F4D]"
+                              : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
                           )}
-                        >
-                          <Icon className="w-[15px] h-[15px]" />
-                        </span>
+                        />
                         <span className="truncate">{item.label}</span>
                       </Link>
                     );
@@ -323,18 +323,68 @@ export function AppShell({
             ))}
           </nav>
 
-          {/* 3. Bottom-Aligned Primary Action */}
-          {quickAction && (
-            <div className="px-4 py-3.5 border-t border-[var(--divider)] shrink-0">
-              <Link
-                href={quickAction.href}
-                className="w-full h-[42px] px-4 rounded-[10px] [background:var(--brand-gradient)] text-white hover:[background:var(--brand-gradient-hover)] text-[14px] font-semibold flex items-center justify-center gap-2 transition-all shadow-xs hover:shadow-sm"
-              >
-                <Plus className="w-4 h-4" />
-                <span>{quickAction.label}</span>
-              </Link>
-            </div>
-          )}
+          {/* 3. User Profile Anchored at Bottom of Sidebar */}
+          <div className="relative px-3 py-3 border-t border-[var(--border-subtle)]/70 shrink-0">
+            {sidebarProfileOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setSidebarProfileOpen(false)}
+                />
+                <div className="absolute bottom-[68px] left-3 right-3 bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-[12px] shadow-xl p-1.5 z-50 animate-pop-in">
+                  <Link
+                    href={user.tenantId ? "/employee/profile" : "/platform"}
+                    onClick={() => setSidebarProfileOpen(false)}
+                    className="w-full text-left px-2.5 py-2 rounded-[8px] text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] flex items-center gap-2.5"
+                  >
+                    <UserIcon className="w-4 h-4" />
+                    <span>My Profile</span>
+                  </Link>
+                  <Link
+                    href="/employee/preferences"
+                    onClick={() => setSidebarProfileOpen(false)}
+                    className="w-full text-left px-2.5 py-2 rounded-[8px] text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] flex items-center gap-2.5"
+                  >
+                    <Settings className="w-4 h-4" />
+                    <span>Preferences &amp; Theme</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarProfileOpen(false);
+                      setLogoutConfirmOpen(true);
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded-[8px] text-[13px] font-medium text-[var(--negative-text)] hover:bg-[var(--negative-bg)] flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign out</span>
+                  </button>
+                </div>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => setSidebarProfileOpen((v) => !v)}
+              className="w-full px-2 py-2 rounded-[10px] hover:bg-[var(--bg-hover)] flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="/default-avatar.jpg"
+                  alt={user.name}
+                  className="w-8 h-8 rounded-full object-cover border border-[#F57F4D]/30 shrink-0 bg-[var(--bg-surface-secondary)]"
+                />
+                <div className="min-w-0">
+                  <div className="text-[13px] leading-tight font-semibold text-[var(--text-primary)] truncate">
+                    {user.name}
+                  </div>
+                  <div className="text-[11px] leading-tight text-[var(--text-muted)] truncate">
+                    {user.designation || ROLE_LABELS[user.activeRole]}
+                  </div>
+                </div>
+              </div>
+              <ChevronDown className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+            </button>
+          </div>
         </aside>
 
         {/* Mobile Top Bar */}
@@ -451,7 +501,7 @@ export function AppShell({
           )}
 
           {/* Single Shared Fluid Main Content Container */}
-          <main className="flex-1 w-full min-w-0 p-3 sm:p-4 lg:px-5 lg:pt-3 lg:pb-6 pb-24">
+          <main className="flex-1 w-full min-w-0 p-3 sm:p-4 lg:px-6 lg:pt-0 lg:pb-8 pb-24">
             <div key={pathname} className="space-y-5 page-enter">
               {children}
             </div>

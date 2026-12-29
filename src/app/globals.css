@@ -2,13 +2,13 @@
 
 :root,
 [data-theme="light"] {
-  --bg-app: #F5F6F8;
-  --bg-sidebar: #FFFFFF;
+  --bg-app: #FFFFFF;
+  --bg-sidebar: #FFF9F2;
   --bg-surface: #FFFFFF;
-  --bg-surface-secondary: #F0F8FC;
+  --bg-surface-secondary: #FAF7F2;
   --bg-surface-elevated: #FFFFFF;
-  --bg-hover: #F2F6FA;
-  --bg-active-nav: linear-gradient(90deg, rgba(245, 127, 77, 0.14) 0%, rgba(253, 184, 0, 0.12) 100%);
+  --bg-hover: rgba(245, 127, 77, 0.08);
+  --bg-active-nav: linear-gradient(90deg, rgba(245, 127, 77, 0.14) 0%, rgba(253, 184, 0, 0.10) 100%);
   --bg-table-alt: #FAFBFD;
 
   --brand-sky: #F57F4D;

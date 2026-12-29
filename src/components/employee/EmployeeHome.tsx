@@ -116,24 +116,34 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
     <div className="space-y-6">
       <PageHeader
         title={`${greeting}, ${user.name}`}
-        subtitle={`${user.designation || "UI/UX Designer"} • ${level} Tier • 1 pt = ₹${rate}`}
         action={
           <div className="flex flex-wrap items-center gap-2.5">
             <Link href="/employee/recognise">
-              <Button variant="outline" size="md" icon={<Award className="w-4 h-4 text-[#F57F4D]" />}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 border-[#F57F4D]/45 text-[#D95B26] hover:bg-[#F57F4D]/8"
+                icon={<Award className="w-4 h-4 text-[#F57F4D]" />}
+              >
                 Give Recognition
               </Button>
             </Link>
-            <Link href="/employee/marketplace">
-              <Button
-                variant="primary"
-                size="md"
-                className="btn-redeem-animated"
-                icon={<ShoppingBag className="w-4 h-4" />}
+            <div className="inline-flex items-center rounded-[10px] border border-[#F57F4D]/35 bg-[#FFF9F2] overflow-hidden shadow-xs">
+              <div className="px-3 py-1.5 leading-tight border-r border-[#F57F4D]/20">
+                <div className="text-[10px] font-medium text-[var(--text-muted)] whitespace-nowrap">
+                  Available Reward Points
+                </div>
+                <div className="text-[12px] font-bold text-[#D95B26] tabular-nums whitespace-nowrap">
+                  {formatPoints(availablePts)}
+                </div>
+              </div>
+              <Link
+                href="/employee/marketplace"
+                className="h-full px-3.5 py-2.5 [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white text-[12px] font-semibold flex items-center transition-all whitespace-nowrap"
               >
-                Redeem Rewards
-              </Button>
-            </Link>
+                Redeem
+              </Link>
+            </div>
           </div>
         }
       />
