@@ -141,22 +141,22 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               <button
                 type="button"
                 onClick={() => setPickerOpen(!pickerOpen)}
-                className="w-full h-11 px-3.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#F57F4D] flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+                className="w-full min-h-[44px] h-11 px-3 sm:px-3.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[#F57F4D] flex items-center justify-between gap-2 text-left cursor-pointer transition-colors overflow-hidden"
               >
                 {selectedColleague ? (
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <Avatar name={selectedColleague.name} initials={selectedColleague.avatarInitials} size="sm" />
                     <div className="min-w-0 truncate">
-                      <span className="text-[14px] font-medium text-[var(--text-primary)]">
+                      <span className="text-[13px] sm:text-[14px] font-medium text-[var(--text-primary)]">
                         {selectedColleague.name}
                       </span>
-                      <span className="text-[12px] text-[var(--text-muted)] ml-2">
+                      <span className="text-[12px] text-[var(--text-muted)] ml-1.5 hidden sm:inline">
                         {selectedColleague.designation || "Employee"} • {selectedColleague.department?.name || "Team"}
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <span className="text-[14px] text-[var(--text-muted)]">
+                  <span className="text-[13px] sm:text-[14px] text-[var(--text-muted)] min-w-0 flex-1 truncate">
                     Search &amp; select a colleague (self-recognition blocked)...
                   </span>
                 )}
