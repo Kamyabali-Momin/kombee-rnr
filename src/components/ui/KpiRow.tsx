@@ -37,7 +37,7 @@ export function SegmentedDots({
           key={idx}
           className={cn(
             "h-1.5 flex-1 rounded-full transition-colors",
-            idx >= filled && "bg-[var(--divider)]"
+            idx >= filled && "bg-[#E4E7EC]"
           )}
           style={
             idx < filled
