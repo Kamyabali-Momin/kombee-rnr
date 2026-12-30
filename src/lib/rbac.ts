@@ -117,7 +117,6 @@ export const ROLE_NAVIGATION: Record<RoleKey, NavGroup[]> = {
         { label: "Home", href: "/employee", icon: "Home" },
         { label: "Recognition Feed", href: "/employee/feed", icon: "MessageSquareHeart" },
         { label: "Give Recognition", href: "/employee/recognise", icon: "HeartHandshake" },
-        { label: "My Recognitions", href: "/employee/recognitions", icon: "MessageSquareHeart" },
       ],
     },
     {
