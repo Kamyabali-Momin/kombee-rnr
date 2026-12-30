@@ -607,7 +607,7 @@ export function RewardsMarketplace({
                     }}
                     className={`px-3.5 h-9 rounded-[10px] text-[13px] font-medium border cursor-pointer transition-colors ${
                       denomInr === d && !customAmtInput
-                        ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
+                        ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
                         : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]"
                     }`}
                   >

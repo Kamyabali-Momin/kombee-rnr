@@ -177,7 +177,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
             type="button"
             onClick={() => setValueFilter(valueFilter === v.id ? "" : v.id)}
             className={`px-2.5 h-8 rounded-full text-[12px] font-medium border cursor-pointer transition-colors whitespace-nowrap ${valueFilter === v.id
-                ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
+                ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
                 : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
               }`}
           >
@@ -234,7 +234,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                   key={v.id}
                   onClick={() => setValueFilter(valueFilter === v.id ? "" : v.id)}
                   className={`px-2.5 py-1 rounded-full text-[12px] font-medium border cursor-pointer transition-colors ${valueFilter === v.id
-                      ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
+                      ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
                       : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                     }`}
                 >

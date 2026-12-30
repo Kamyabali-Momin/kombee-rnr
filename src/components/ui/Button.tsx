@@ -23,7 +23,7 @@ export function Button({
 }: ButtonProps) {
   const variants = {
     primary:
-      "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold hover:[background:var(--brand-gradient-hover)] hover:shadow-sm hover:brightness-[1.03] active:scale-[0.99] border border-transparent shadow-xs disabled:opacity-60 disabled:text-[#0B1B3F]/80",
+      "[background:var(--brand-gradient)] text-white font-semibold hover:[background:var(--brand-gradient-hover)] hover:shadow-sm hover:brightness-[1.03] active:scale-[0.99] border border-transparent shadow-xs disabled:opacity-60",
     secondary:
       "[background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] hover:opacity-90 border border-[var(--border-subtle)]",
     outline:

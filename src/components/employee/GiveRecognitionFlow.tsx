@@ -286,7 +286,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                       }}
                       className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium border cursor-pointer transition-colors ${
                         valueId === v.id
-                          ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
+                          ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
                           : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                       }`}
                     >
