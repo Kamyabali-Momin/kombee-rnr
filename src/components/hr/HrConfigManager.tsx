@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Input, Select } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatCodeLabel, pluralize } from "@/lib/format";
 
 export function HrConfigManager({ section }: { section: string }) {
   const { toast } = useToast();
@@ -183,7 +183,7 @@ export function HrConfigManager({ section }: { section: string }) {
                     {cfg.locations.map((l) => (
                       <div key={l.id} className="flex justify-between text-[14px] p-2.5 rounded-[8px] bg-[var(--bg-surface-secondary)] text-[var(--text-primary)]">
                         <span className="font-medium">{l.name} ({l.city})</span>
-                        <span className="text-[var(--text-muted)]">{l._count.users} employees</span>
+                        <span className="text-[var(--text-muted)]">{pluralize(l._count.users, "employee")}</span>
                       </div>
                     ))}
                   </div>
@@ -207,10 +207,10 @@ export function HrConfigManager({ section }: { section: string }) {
 
       {section === "awards" && (
         <>
-          <div>
-            <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Awards, Values &amp; Badges</h1>
-            <p className="text-[14px] text-[var(--text-secondary)]">Configure monetary awards, zero-point badges, and core company values.</p>
-          </div>
+          <PageHeader
+            title="Awards, Values & Badges"
+            subtitle="Configure monetary awards, zero-point badges, and core company values."
+          />
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <Card className="lg:col-span-2">
               <h2 className="text-[16px] font-semibold mb-4">Awards Master</h2>
@@ -261,10 +261,10 @@ export function HrConfigManager({ section }: { section: string }) {
 
       {section === "policies" && (
         <>
-          <div>
-            <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Points Configuration &amp; Policies</h1>
-            <p className="text-[14px] text-[var(--text-secondary)]">Set INR conversion ratio, monthly giver limits, expiry, and leaver rules.</p>
-          </div>
+          <PageHeader
+            title="Points Configuration & Policies"
+            subtitle="Set INR conversion ratio, monthly giver limits, expiry, and leaver rules."
+          />
           <Card className="max-w-2xl">
             <form
               onSubmit={(e) => {
@@ -321,15 +321,15 @@ export function HrConfigManager({ section }: { section: string }) {
 
       {section === "celebrations" && (
         <>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Celebrations &amp; Daily Cron</h1>
-              <p className="text-[14px] text-[var(--text-secondary)]">Automated 9:00 AM IST birthday and work-anniversary wishes.</p>
-            </div>
-            <Button icon={<Play className="w-4 h-4" />} onClick={() => postConfig({ entity: "run_celebrations" }, "Celebration cron executed")} className="self-start sm:self-auto">
-              Trigger Run Now
-            </Button>
-          </div>
+          <PageHeader
+            title="Celebrations & Daily Schedule"
+            subtitle="Automated 9:00 AM IST birthday and work-anniversary wishes."
+            action={
+              <Button icon={<Play className="w-4 h-4" />} onClick={() => postConfig({ entity: "run_celebrations" }, "Celebration run executed")}>
+                Trigger Run Now
+              </Button>
+            }
+          />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <h2 className="text-[16px] font-semibold mb-4">Greeting Templates</h2>
@@ -366,10 +366,10 @@ export function HrConfigManager({ section }: { section: string }) {
 
       {section === "catalogue" && (
         <>
-          <div>
-            <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Tenant Catalogue Visibility</h1>
-            <p className="text-[14px] text-[var(--text-secondary)]">Control reward brands visible to employees. Supplier margins are hidden from tenant roles.</p>
-          </div>
+          <PageHeader
+            title="Tenant Catalogue Visibility"
+            subtitle="Control reward brands visible to employees. Supplier margins are hidden from tenant roles."
+          />
           <Card padding="none">
             <div className="md:hidden divide-y divide-[var(--divider)]">
               {rewards.map((r) => (
@@ -377,7 +377,7 @@ export function HrConfigManager({ section }: { section: string }) {
                   <div className="min-w-0">
                     <div className="font-semibold text-[14px] text-[var(--text-primary)] truncate">{r.brand}</div>
                     <div className="text-[13px] text-[var(--text-secondary)] truncate">{r.title}</div>
-                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{r.category}</div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{formatCodeLabel(r.category)}</div>
                   </div>
                   <Badge variant={r.inStock ? "success" : "error"}>{r.inStock ? "Enabled" : "Out of Stock"}</Badge>
                 </div>
@@ -398,7 +398,7 @@ export function HrConfigManager({ section }: { section: string }) {
                     <tr key={r.id}>
                       <td className="py-3 px-4 font-medium text-[var(--text-primary)]">{r.brand}</td>
                       <td className="py-3 px-4 text-[var(--text-primary)]">{r.title}</td>
-                      <td className="py-3 px-4 text-[var(--text-muted)]">{r.category}</td>
+                      <td className="py-3 px-4 text-[var(--text-muted)]">{formatCodeLabel(r.category)}</td>
                       <td className="py-3 px-4">
                         <Badge variant={r.inStock ? "success" : "error"}>{r.inStock ? "Enabled" : "Out of Stock"}</Badge>
                       </td>
@@ -413,15 +413,15 @@ export function HrConfigManager({ section }: { section: string }) {
 
       {section === "reports" && (
         <>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Reports &amp; Analytics</h1>
-              <p className="text-[14px] text-[var(--text-secondary)]">Participation, wallet balances, and CSV exports.</p>
-            </div>
-            <Button icon={<Download className="w-4 h-4" />} onClick={exportParticipationCsv} className="self-start sm:self-auto">
-              Export Participation CSV
-            </Button>
-          </div>
+          <PageHeader
+            title="Reports & Analytics"
+            subtitle="Participation, wallet balances, and CSV exports."
+            action={
+              <Button icon={<Download className="w-4 h-4" />} onClick={exportParticipationCsv}>
+                Export Participation CSV
+              </Button>
+            }
+          />
           <Card padding="none">
             <div className="md:hidden divide-y divide-[var(--divider)]">
               {(finData?.users || []).map((u) => (
@@ -471,10 +471,10 @@ export function HrConfigManager({ section }: { section: string }) {
 
       {section === "integrations" && (
         <>
-          <div>
-            <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Integrations Hub</h1>
-            <p className="text-[14px] text-[var(--text-secondary)]">Connect Slack, Microsoft Teams, HRMS (R2), and Payment Gateways (Sandbox mode).</p>
-          </div>
+          <PageHeader
+            title="Integrations Hub"
+            subtitle="Connect Slack, Microsoft Teams, HRMS, and Payment Gateways."
+          />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {cfg.integrations.map((intg) => (
               <Card key={intg.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
@@ -484,12 +484,18 @@ export function HrConfigManager({ section }: { section: string }) {
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-[15px]">{intg.provider.replace("_", " ")}</span>
+                      <span className="font-semibold text-[15px]">{formatCodeLabel(intg.provider)}</span>
                       <Badge variant={intg.status === "SANDBOX" ? "warning" : intg.status === "CONNECTED" ? "success" : "neutral"}>
-                        {intg.status === "SANDBOX" ? "Sandbox" : intg.status === "DISCONNECTED" ? "Disconnected" : intg.status}
+                        {intg.status === "SANDBOX" ? "Sandbox" : intg.status === "DISCONNECTED" ? "Disconnected" : formatCodeLabel(intg.status)}
                       </Badge>
                     </div>
-                    <div className="text-[12px] text-[var(--text-muted)]">{intg.category} • Configuration Required for Live</div>
+                    <div className="text-[12px] text-[var(--text-muted)]">
+                      {intg.status === "CONNECTED"
+                        ? "Active provider connection"
+                        : intg.status === "SANDBOX"
+                        ? "Sandbox mode • Live credentials required"
+                        : "Not connected • Configuration required"}
+                    </div>
                   </div>
                 </div>
                 <Button
@@ -510,10 +516,10 @@ export function HrConfigManager({ section }: { section: string }) {
 
       {section === "settings" && (
         <>
-          <div>
-            <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Organisation Profile &amp; Branding</h1>
-            <p className="text-[14px] text-[var(--text-secondary)]">Company legal details, GSTIN, and theme colour.</p>
-          </div>
+          <PageHeader
+            title="Organisation Profile & Branding"
+            subtitle="Company legal details, GSTIN, and theme colour."
+          />
           <Card className="max-w-2xl">
             <form
               onSubmit={(e) => {
@@ -537,22 +543,19 @@ export function HrConfigManager({ section }: { section: string }) {
 
       {section === "audit" && (
         <>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-[#F57F4D]" />
-            <div>
-              <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">HR Audit History</h1>
-              <p className="text-[14px] text-[var(--text-secondary)]">Immutable log of all administrative and financial changes.</p>
-            </div>
-          </div>
+          <PageHeader
+            title="HR Audit History"
+            subtitle="Immutable log of all administrative and financial changes."
+          />
           <Card padding="none">
             <div className="md:hidden divide-y divide-[var(--divider)]">
               {(finData?.auditLogs || []).map((l) => (
                 <div key={l.id} className="p-4 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-[13px] text-[var(--text-primary)]">{l.actor.name}</span>
-                    <Badge variant="neutral">{l.module}</Badge>
+                    <Badge variant="neutral">{formatCodeLabel(l.module)}</Badge>
                   </div>
-                  <div className="text-[12px] font-medium">{l.action} • {l.targetId || "—"}</div>
+                  <div className="text-[12px] font-medium">{formatCodeLabel(l.action)} • {l.targetId || "—"}</div>
                   <div className="text-[11px] text-[var(--text-muted)]">{formatDateTime(l.createdAt)}</div>
                 </div>
               ))}
@@ -578,8 +581,8 @@ export function HrConfigManager({ section }: { section: string }) {
                           <span>{l.actor.name}</span>
                         </div>
                       </td>
-                      <td className="py-3 px-4"><Badge variant="neutral">{l.module}</Badge></td>
-                      <td className="py-3 px-4">{l.action}</td>
+                      <td className="py-3 px-4"><Badge variant="neutral">{formatCodeLabel(l.module)}</Badge></td>
+                      <td className="py-3 px-4">{formatCodeLabel(l.action)}</td>
                       <td className="py-3 px-4 text-[var(--text-secondary)]">{l.targetId || "—"}</td>
                     </tr>
                   ))}

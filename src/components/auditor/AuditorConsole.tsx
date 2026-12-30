@@ -73,10 +73,20 @@ export function AuditorConsole({ section = "overview" }: { section?: string }) {
     URL.revokeObjectURL(url);
   }
 
+  const loadingTitleMap: Record<string, string> = {
+    logs: "Activity Logs",
+    recognitions: "Recognition Audit History",
+    approvals: "Approval Audit History",
+    budgets: "Budget Audit History",
+    ledger: "Transaction Ledger",
+    redemptions: "Redemption History",
+    config: "Configuration Changes",
+  };
+
   if (loading || !data) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Audit Overview" subtitle="Loading tamper-proof audit logs..." />
+        <PageHeader title={loadingTitleMap[section] || "Audit Overview"} subtitle="Loading tamper-proof audit logs..." />
         <div className="grid grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-4">
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="surface-card h-[144px] animate-pulse" />
@@ -250,19 +260,23 @@ export function AuditorConsole({ section = "overview" }: { section?: string }) {
             </h2>
             <div className="flex flex-wrap items-center gap-2.5">
               {!scopedModules && (
-                <Select
-                  value={moduleFilter}
-                  onChange={(e) => setModuleFilter(e.target.value)}
-                  className="h-9 text-[13px] w-40"
-                >
-                  <option value="ALL">All Modules</option>
-                  <option value="RECOGNITION">Recognition</option>
-                  <option value="APPROVALS">Approvals</option>
-                  <option value="BUDGETS">Budgets</option>
-                  <option value="REDEMPTION">Redemption</option>
-                  <option value="FINANCE">Finance</option>
-                  <option value="ORGANISATION_SETTINGS">Settings</option>
-                </Select>
+                <div className="w-44 shrink-0">
+                  <Select
+                    value={moduleFilter}
+                    onChange={(e) => setModuleFilter(e.target.value)}
+                    className="h-9 text-[13px]"
+                    aria-label="Filter by module"
+                  >
+                    <option value="ALL">All Modules</option>
+                    <option value="RECOGNITION">Recognition</option>
+                    <option value="NOMINATIONS">Nominations</option>
+                    <option value="APPROVALS">Approvals</option>
+                    <option value="BUDGETS">Budgets</option>
+                    <option value="REDEMPTION">Redemption</option>
+                    <option value="FINANCE">Finance</option>
+                    <option value="ORGANISATION_SETTINGS">Settings</option>
+                  </Select>
+                </div>
               )}
               <div className="relative w-full sm:w-64">
                 <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />

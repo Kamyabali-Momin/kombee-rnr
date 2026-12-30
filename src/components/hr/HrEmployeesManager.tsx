@@ -263,7 +263,7 @@ export function HrEmployeesManager() {
 
       {/* Roster Mobile Cards + Desktop Table */}
       <Card padding="none">
-        <div className="md:hidden divide-y divide-[var(--divider)]">
+        <div className="min-[1100px]:hidden divide-y divide-[var(--divider)]">
           {loading ? (
             <div className="p-6 text-center text-[14px] text-[var(--text-muted)]">Loading employees...</div>
           ) : filtered.length === 0 ? (
@@ -321,7 +321,7 @@ export function HrEmployeesManager() {
           )}
         </div>
 
-        <div className="hidden md:block overflow-x-auto">
+        <div className="hidden min-[1100px]:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[var(--divider)] bg-[var(--bg-table-alt)] text-[12px] font-medium text-[var(--text-muted)]">

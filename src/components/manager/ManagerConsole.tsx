@@ -44,7 +44,7 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [team, setTeam] = useState<{ id: string; name: string; designation: string | null; email: string }[]>([]);
-  const [allEmployees, setAllEmployees] = useState<{ id: string; name: string; designation: string | null }[]>([]);
+  const [allEmployees, setAllEmployees] = useState<{ id: string; name: string; designation: string | null; roles?: string; manager?: { id: string } | null }[]>([]);
   const [budgets, setBudgets] = useState<BudgetRow[]>([]);
   const [nominations, setNominations] = useState<NominationRow[]>([]);
   const [awards, setAwards] = useState<{ id: string; name: string; category: string; points: number; requiresApproval: boolean }[]>([]);
@@ -600,7 +600,17 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
             required
           >
             <option value="">Choose an employee...</option>
-            {allEmployees.map((emp) => (
+            {allEmployees
+              .filter((emp) => {
+                if (emp.id === user?.id) return false;
+                const roles = (emp.roles || "").split(",").map((r) => r.trim());
+                if (roles.includes("HR_ADMIN") || roles.includes("AUDITOR")) return false;
+                if (user?.activeRole === "MANAGER" && emp.manager?.id && emp.manager.id !== user.id) {
+                  return false;
+                }
+                return true;
+              })
+              .map((emp) => (
               <option key={emp.id} value={emp.id}>
                 {emp.name} — {emp.designation || "Team Member"}
               </option>

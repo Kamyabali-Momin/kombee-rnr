@@ -11,7 +11,15 @@ export async function POST(req: NextRequest) {
 
     let user = null;
 
+    const demoEnabled = process.env.ENABLE_DEMO_ROLE_SWITCH === "true";
+
     if (mode === "otp") {
+      if (!demoEnabled) {
+        return NextResponse.json(
+          { error: "Sandbox OTP login is disabled in this environment." },
+          { status: 403 }
+        );
+      }
       if (!phone || !otp || otp !== "123456") {
         return NextResponse.json(
           { error: "Invalid OTP. Use sandbox OTP 123456 for demo accounts." },
@@ -28,6 +36,12 @@ export async function POST(req: NextRequest) {
         );
       }
     } else if (mode === "sso") {
+      if (!demoEnabled) {
+        return NextResponse.json(
+          { error: "Sandbox SSO login is disabled in this environment." },
+          { status: 403 }
+        );
+      }
       // Development sandbox SSO handler
       const targetEmail = email || "employee@acmetech.in";
       user = await prisma.user.findUnique({ where: { email: targetEmail } });

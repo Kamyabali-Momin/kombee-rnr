@@ -65,6 +65,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid award or nominee." }, { status: 404 });
     }
 
+    const nomineeRoles = nominee.roles.split(",").map((r) => r.trim());
+    if (nomineeRoles.includes("HR_ADMIN") || nomineeRoles.includes("AUDITOR")) {
+      return NextResponse.json(
+        { error: "This employee is not eligible for nomination." },
+        { status: 400 }
+      );
+    }
+    if (user.activeRole === "MANAGER" && nominee.managerId && nominee.managerId !== user.id) {
+      return NextResponse.json(
+        { error: "Managers can only nominate eligible direct reports." },
+        { status: 403 }
+      );
+    }
+
     const points = award.category === "NON_MONETARY" ? 0 : award.points;
     const costInr = points * tenant.pointToInrRate;
 

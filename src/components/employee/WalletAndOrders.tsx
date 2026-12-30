@@ -35,7 +35,7 @@ import { GiftCardArtwork } from "@/components/graphics/GiftCardArtwork";
 import { RecognitionArtworkCard } from "@/components/graphics/RecognitionArtwork";
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
-import { formatDate, formatDateTime, formatInr, formatPoints } from "@/lib/format";
+import { formatDate, formatDateTime, formatInr, formatPoints, getMonthDayInTimeZone } from "@/lib/format";
 import { cachedFetch, getCached } from "@/lib/client-cache";
 
 export function WalletAndOrders({
@@ -598,23 +598,35 @@ export function WalletAndOrders({
               <Badge variant="neutral">Next 30 Days</Badge>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {[
-                { name: "Karthik Subramanian", type: "Birthday", date: "28 Dec", detail: "Platform Engineer • Engineering" },
-                { name: "Neha Verma", type: "1-Year Work Anniversary", date: "08 Jan", detail: "QA Automation Lead • Engineering" },
-                { name: "Kamyabali Momin", type: "Work Anniversary", date: "10 Jan", detail: "UI/UX Designer • Engineering" },
-              ].map((m) => (
-                <div
-                  key={`${m.name}-${m.type}`}
-                  className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)] flex items-center gap-3 min-w-0"
-                >
-                  <Avatar name={m.name} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate">{m.name}</div>
-                    <div className="text-[12px] text-[var(--text-secondary)] truncate">{m.type}</div>
-                    <div className="text-[11px] text-[var(--text-muted)] truncate">{m.date} • {m.detail}</div>
-                  </div>
-                </div>
-              ))}
+              {(() => {
+                const tz = (user.tenant as { timezone?: string } | null)?.timezone || "Asia/Kolkata";
+                const today = getMonthDayInTimeZone(new Date(), tz);
+                const todayScore = today.month * 100 + today.day;
+                const allUpcoming = [
+                  { name: "Karthik Subramanian", type: "Birthday", month: 12, day: 28, date: "28 Dec", detail: "Platform Engineer • Engineering" },
+                  { name: "Neha Verma", type: "1-Year Work Anniversary", month: 1, day: 8, date: "08 Jan", detail: "QA Automation Lead • Engineering" },
+                  { name: "Kamyabali Momin", type: "Work Anniversary", month: 1, day: 10, date: "10 Jan", detail: "UI/UX Designer • Engineering" },
+                ];
+                return allUpcoming
+                  .filter((m) => {
+                    const score = m.month * 100 + m.day;
+                    const diff = score >= todayScore ? score - todayScore : 1200 + score - todayScore;
+                    return diff > 0 && diff <= 130;
+                  })
+                  .map((m) => (
+                    <div
+                      key={`${m.name}-${m.type}`}
+                      className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)] flex items-center gap-3 min-w-0"
+                    >
+                      <Avatar name={m.name} size="sm" />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate">{m.name}</div>
+                        <div className="text-[12px] text-[var(--text-secondary)] truncate">{m.type}</div>
+                        <div className="text-[11px] text-[var(--text-muted)] truncate">{m.date} • {m.detail}</div>
+                      </div>
+                    </div>
+                  ));
+              })()}
             </div>
           </Card>
         </>
@@ -788,7 +800,7 @@ export function WalletAndOrders({
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                         {field.label}
                       </div>
-                      <div className="mt-1 text-[14px] font-medium text-[var(--text-primary)] truncate">
+                      <div className="mt-1 text-[14px] font-medium text-[var(--text-primary)] break-words">
                         {field.value}
                       </div>
                     </div>

@@ -15,17 +15,25 @@ const VALID_SECTIONS = new Set([
   "preferences",
 ]);
 
+const AUDITOR_ALLOWED_SECTIONS = new Set(["notifications", "profile", "preferences"]);
+
 export default async function EmployeeSectionPage({
   params,
 }: {
   params: Promise<{ section: string }>;
 }) {
-  const { user, unreadCount } = await requireSession(["EMPLOYEE", "MANAGER", "HR_ADMIN", "FINANCE"]);
   const { section } = await params;
 
   if (!VALID_SECTIONS.has(section)) {
     notFound();
   }
+
+  const allowedRoles: ("EMPLOYEE" | "MANAGER" | "HR_ADMIN" | "FINANCE" | "AUDITOR")[] =
+    AUDITOR_ALLOWED_SECTIONS.has(section)
+      ? ["EMPLOYEE", "MANAGER", "HR_ADMIN", "FINANCE", "AUDITOR"]
+      : ["EMPLOYEE", "MANAGER", "HR_ADMIN", "FINANCE"];
+
+  const { user, unreadCount } = await requireSession(allowedRoles);
 
   return (
     <AppShell user={user} unreadCount={unreadCount}>

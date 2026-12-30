@@ -138,7 +138,7 @@ const MOBILE_BOTTOM_NAV: Record<
 > = {
   PLATFORM_SUPER_ADMIN: [
     { label: "Home", href: "/platform", icon: "LayoutDashboard" },
-    { label: "Organisations", href: "/platform/organisations", icon: "Building2" },
+    { label: "Orgs", href: "/platform/organisations", icon: "Building2" },
     { label: "Billing", href: "/platform/billing", icon: "Receipt" },
     { label: "More", icon: "Menu", isMore: true },
   ],

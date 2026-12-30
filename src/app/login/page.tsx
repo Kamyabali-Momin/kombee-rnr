@@ -53,16 +53,18 @@ const FEATURES = [
   },
 ];
 
+const DEMO_ENABLED = process.env.NEXT_PUBLIC_ENABLE_DEMO_ROLE_SWITCH === "true";
+
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { theme } = useTheme();
   const [tab, setTab] = useState<"password" | "otp">("password");
-  const [email, setEmail] = useState("employee@acmetech.in");
-  const [password, setPassword] = useState("Password@123");
+  const [email, setEmail] = useState(DEMO_ENABLED ? "employee@acmetech.in" : "");
+  const [password, setPassword] = useState(DEMO_ENABLED ? "Password@123" : "");
   const [showPassword, setShowPassword] = useState(false);
-  const [phone, setPhone] = useState("+91 98450 20003");
-  const [otp, setOtp] = useState("123456");
+  const [phone, setPhone] = useState(DEMO_ENABLED ? "+91 98450 20003" : "");
+  const [otp, setOtp] = useState(DEMO_ENABLED ? "123456" : "");
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -362,7 +364,8 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Floating Demo Accounts Switcher (Bottom-Right) */}
+      {/* Floating Demo Accounts Switcher (Bottom-Right) — hidden unless demo flag is ON */}
+      {DEMO_ENABLED && (
       <div className="fixed bottom-5 right-5 z-40">
         {demoOpen && (
           <>
@@ -407,6 +410,7 @@ export default function LoginPage() {
           <span>Demo Accounts</span>
         </button>
       </div>
+      )}
     </div>
   );
 }

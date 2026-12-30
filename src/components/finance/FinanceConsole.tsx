@@ -112,10 +112,27 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
     toast("FY 2026-27 Payroll Perquisite CSV downloaded");
   }
 
+  const title =
+    section === "budgets"
+      ? "Budget Summary"
+      : section === "liability"
+      ? "Points Liability"
+      : section === "billing" || section === "invoices"
+      ? "Subscription Billing & GST Invoices"
+      : section === "payroll" || section === "reports"
+      ? "FY 2026–27 Perquisite & Financial Reports"
+      : section === "reconciliation" || section === "redemptions"
+      ? "Redemption Order Reconciliation"
+      : section === "topups"
+      ? "Prepaid Escrow Top-Ups"
+      : section === "ledger"
+      ? "Transaction Ledger"
+      : "Finance Overview";
+
   if (loading || !data) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Finance Overview" subtitle="Loading financial records..." />
+        <PageHeader title={title} subtitle="Loading financial records..." />
         <div className="grid grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-4">
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="surface-card h-[144px] animate-pulse" />
@@ -147,23 +164,6 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
       t.referenceId.toLowerCase().includes(search.toLowerCase()) ||
       t.reason.toLowerCase().includes(search.toLowerCase())
   );
-
-  const title =
-    section === "budgets"
-      ? "Budget Summary"
-      : section === "liability"
-      ? "Points Liability"
-      : section === "billing" || section === "invoices"
-      ? "Subscription Billing & GST Invoices"
-      : section === "payroll" || section === "reports"
-      ? "FY 2026–27 Perquisite & Financial Reports"
-      : section === "reconciliation" || section === "redemptions"
-      ? "Redemption Order Reconciliation"
-      : section === "topups"
-      ? "Prepaid Escrow Top-Ups"
-      : section === "ledger"
-      ? "Transaction Ledger"
-      : "Finance Overview";
 
   return (
     <div className="space-y-6">
@@ -255,7 +255,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                 );
               })}
             </div>
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden min-[1100px]:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
@@ -320,7 +320,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                 </div>
               ))}
             </div>
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden min-[1100px]:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
@@ -388,7 +388,8 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                 <div className="text-[12px] text-[var(--text-secondary)]">
                   {inv.period} • {inv.planName} ({inv.seats} seats)
                 </div>
-                <div className="flex justify-between text-[12px] tabular-nums pt-1 border-t border-[var(--divider)]">
+                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-[12px] tabular-nums pt-1 border-t border-[var(--divider)]">
+                  <span>Subtotal: {formatInr(inv.subtotalInr)}</span>
                   <span>GST: {formatInr(inv.gstAmountInr)}</span>
                   <span className="font-semibold">Total: {formatInr(inv.totalInr)}</span>
                 </div>
@@ -522,8 +523,8 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
             )}
           </div>
           <div className="surface-card overflow-hidden">
-            {/* Mobile Card View */}
-            <div className="md:hidden divide-y divide-[var(--divider)]">
+            {/* Mobile & Tablet Card View (prevents INR Value clipping at 768–1040px) */}
+            <div className="min-[1100px]:hidden divide-y divide-[var(--divider)]">
               {filteredTx.slice(0, section === "ledger" ? 50 : 10).map((t) => (
                 <div key={t.id} className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
@@ -550,7 +551,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                 </div>
               ))}
             </div>
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden min-[1100px]:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">

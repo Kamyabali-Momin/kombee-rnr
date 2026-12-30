@@ -2,6 +2,7 @@
 
 :root,
 [data-theme="light"] {
+  color-scheme: light;
   --bg-app: #FEF9F1;
   --bg-sidebar: #FEF9F1;
   --bg-content: #FDFDFE;
@@ -41,7 +42,7 @@
 
   --text-primary: #0B1B3F;
   --text-secondary: #475467;
-  --text-muted: #A7ADBA;
+  --text-muted: #5F6B7E;
 
   --border-subtle: rgba(174, 174, 174, 0.32);
   --border-panel: #AEAEAE;
@@ -75,6 +76,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-app: #060D1A;
   --bg-sidebar: #0A1528;
   --bg-content: #091326;

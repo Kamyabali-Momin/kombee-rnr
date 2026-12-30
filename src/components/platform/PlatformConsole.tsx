@@ -412,16 +412,19 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                     className="h-10 pl-9 pr-3 text-[13px] rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
                   />
                 </div>
-                <Select
-                  value={orgStatusFilter}
-                  onChange={(e) => setOrgStatusFilter(e.target.value)}
-                  className="h-10 text-[13px] w-36"
-                >
-                  <option value="ALL">All Statuses</option>
-                  <option value="ACTIVE">Active</option>
-                  <option value="TRIAL">Trial</option>
-                  <option value="SUSPENDED">Suspended</option>
-                </Select>
+                <div className="w-40 shrink-0">
+                  <Select
+                    value={orgStatusFilter}
+                    onChange={(e) => setOrgStatusFilter(e.target.value)}
+                    className="h-10 text-[13px]"
+                    aria-label="Filter organisations by status"
+                  >
+                    <option value="ALL">All Statuses</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="TRIAL">Trial</option>
+                    <option value="SUSPENDED">Suspended</option>
+                  </Select>
+                </div>
               </div>
             )}
           </div>

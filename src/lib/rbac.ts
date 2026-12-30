@@ -52,7 +52,6 @@ export const ROLE_NAVIGATION: Record<RoleKey, NavGroup[]> = {
       title: "Marketplace & Ops",
       items: [
         { label: "Reward Providers", href: "/platform/providers", icon: "Gift" },
-        { label: "Partner Management", href: "/platform/partners", icon: "Handshake" },
         { label: "Integration Management", href: "/platform/integrations", icon: "Plug" },
         { label: "Audit Logs", href: "/platform/audit", icon: "ShieldCheck" },
         { label: "Settings", href: "/platform/settings", icon: "Settings" },
@@ -156,7 +155,6 @@ export const ROLE_NAVIGATION: Record<RoleKey, NavGroup[]> = {
         { label: "Redemptions & Recon", href: "/finance/reconciliation", icon: "FileCheck2" },
         { label: "Top-ups", href: "/finance/topups", icon: "ArrowUpCircle" },
         { label: "Billing & GST Invoices", href: "/finance/billing", icon: "Receipt" },
-        { label: "Financial Reports", href: "/finance/reports", icon: "BarChart3" },
         { label: "Payroll Export (FY)", href: "/finance/payroll", icon: "FileSpreadsheet" },
       ],
     },
@@ -172,7 +170,6 @@ export const ROLE_NAVIGATION: Record<RoleKey, NavGroup[]> = {
         { label: "Budget History", href: "/auditor/budgets", icon: "Wallet" },
         { label: "Transaction Ledger", href: "/auditor/ledger", icon: "BookOpen" },
         { label: "Redemption History", href: "/auditor/redemptions", icon: "ShoppingBag" },
-        { label: "Permitted Reports", href: "/auditor/reports", icon: "BarChart3" },
       ],
     },
   ],
