@@ -75,7 +75,7 @@ export function KpiRow({
               className={cn(
                 "text-[12px] font-medium px-2.5 py-0.5 rounded-full",
                 primary.indicatorPositive !== false
-                  ? "[background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)]"
+                  ? "bg-[#D4764D]/12 text-[#B84A0F] dark:text-[#F4A685]"
                   : "bg-[var(--warning-bg)] text-[var(--warning-text)]"
               )}
             >

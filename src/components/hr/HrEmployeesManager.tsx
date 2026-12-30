@@ -555,7 +555,7 @@ export function HrEmployeesManager() {
                   key={lbl}
                   className={`px-2 py-1 rounded ${
                     step === idx + 1
-                      ? "[background:var(--brand-gradient)] text-white"
+                      ? "bg-[#D4764D] text-white"
                       : step > idx + 1
                       ? "bg-[#ECFDF3] text-[#067647]"
                       : "bg-[#F2F4F7]"

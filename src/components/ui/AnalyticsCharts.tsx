@@ -90,7 +90,7 @@ export function AnalyticsRow({
                   className={cn(
                     "text-[11px] sm:text-[12px] font-medium px-2.5 py-0.5 rounded-full whitespace-nowrap",
                     left.comparisonPositive !== false
-                      ? "[background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)]"
+                      ? "bg-[#D4764D]/12 text-[#B84A0F] dark:text-[#F4A685]"
                       : "bg-[var(--warning-bg)] text-[var(--warning-text)]"
                   )}
                 >
@@ -164,7 +164,7 @@ export function AnalyticsRow({
                               <div
                                 className="w-full h-full rounded-[10px]"
                                 style={{
-                                  background: "var(--brand-gradient-vertical)",
+                                  backgroundColor: "#D4764D",
                                 }}
                               />
                             ) : (
@@ -204,8 +204,8 @@ export function AnalyticsRow({
                             className={cn(
                               "absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full border-2 transition-all duration-200 z-10",
                               isActive
-                                ? "bg-[#FDB800] border-white scale-110 shadow-xs"
-                                : "bg-[#F57F4D]/80 border-[var(--bg-surface)]"
+                                ? "bg-[#D4764D] border-white scale-110 shadow-xs"
+                                : "bg-[#D4764D]/65 border-[var(--bg-surface)]"
                             )}
                           />
                         </div>
@@ -225,7 +225,7 @@ export function AnalyticsRow({
                       className={cn(
                         "flex-1 min-w-0 text-center text-[9px] sm:text-[11px] leading-[16px] select-none transition-colors duration-150 truncate",
                         isActive
-                          ? "font-semibold text-[var(--brand-primary-text)]"
+                          ? "font-semibold text-[#D4764D]"
                           : "font-normal text-[var(--text-secondary)]"
                       )}
                     >
@@ -288,7 +288,7 @@ export function AnalyticsRow({
               style={{ backgroundColor: "var(--accent-coral-soft)" }}
             >
               <div className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#F48050] shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D4764D] shrink-0" />
                 <span className="truncate">{right.metricB.label}</span>
               </div>
               <div className="mt-0.5 text-[16px] font-semibold text-[var(--text-primary)] tabular-nums truncate">

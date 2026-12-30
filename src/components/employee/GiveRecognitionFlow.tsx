@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Award, CheckCircle2, AlertCircle, Search, ImagePlus, X, ChevronDown } from "lucide-react";
+import { CheckCircle2, AlertCircle, Search, ImagePlus, X, ChevronDown } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -290,7 +290,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                       }}
                       className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium border cursor-pointer transition-colors ${
                         valueId === v.id
-                          ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
+                          ? "bg-[#D4764D] text-white font-semibold border-transparent"
                           : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                       }`}
                     >
@@ -331,28 +331,34 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
 
             {/* Optional Image or GIF Attachment */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[13px] font-medium text-[var(--text-secondary)]">
-                  Attach Image or GIF (Optional)
-                </label>
-                <span className="text-[11px] text-[var(--text-muted)]">PNG, JPG, WebP, GIF • Max 2 MB</span>
-              </div>
+              <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
+                Attach Image or GIF (Optional)
+              </label>
               {mediaUrl ? (
-                <div className="relative rounded-[12px] overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-app)]">
-                  <img src={mediaUrl} alt="Attached preview" className="w-full max-h-40 object-cover" />
+                <div className="relative rounded-[14px] overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-app)]">
+                  <img src={mediaUrl} alt="Attached preview" className="w-full max-h-56 object-cover" />
                   <button
                     type="button"
                     onClick={() => setMediaUrl(null)}
                     aria-label="Remove attachment"
-                    className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#041B3D]/80 text-white flex items-center justify-center hover:bg-[#041B3D] cursor-pointer"
+                    className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-[#041B3D]/80 text-white flex items-center justify-center hover:bg-[#041B3D] cursor-pointer transition-colors shadow-sm"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               ) : (
-                <label className="flex items-center justify-center gap-2 h-11 px-4 rounded-[10px] border border-dashed border-[var(--border-subtle)] hover:border-[#F57F4D] bg-[var(--bg-surface)] text-[13px] text-[var(--text-secondary)] cursor-pointer transition-colors">
-                  <ImagePlus className="w-4 h-4 text-[#F57F4D]" />
-                  <span>Upload celebration photo or GIF</span>
+                <label className="group flex flex-col items-center justify-center gap-2.5 min-h-[132px] px-5 py-6 rounded-[14px] border-[1.5px] border-dashed border-[var(--border-subtle)] hover:border-[#D4764D] bg-[var(--bg-app)]/50 hover:bg-[#D4764D]/[0.03] text-center cursor-pointer transition-all duration-150">
+                  <div className="w-11 h-11 rounded-[12px] bg-[#D4764D]/12 text-[#D4764D] flex items-center justify-center transition-transform duration-150 group-hover:scale-105">
+                    <ImagePlus className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-0.5">
+                    <div className="text-[13.5px] font-medium text-[var(--text-primary)]">
+                      <span className="text-[#D4764D] font-semibold">Click to upload</span> a celebration photo or GIF
+                    </div>
+                    <div className="text-[12px] text-[var(--text-muted)]">
+                      PNG, JPG, WebP or GIF • Max 2 MB
+                    </div>
+                  </div>
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp,image/gif"
@@ -391,7 +397,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               </div>
             </div>
 
-            <Button type="submit" size="lg" className="w-full" loading={submitting} icon={<Award className="w-4 h-4" />}>
+            <Button type="submit" size="lg" className="w-full" loading={submitting}>
               Publish Recognition
             </Button>
           </form>
@@ -404,7 +410,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Live Recognition Card Preview
               </span>
-              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full [background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] whitespace-nowrap shrink-0">
+              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#D4764D]/12 text-[#B84A0F] dark:text-[#F4A685] whitespace-nowrap shrink-0">
                 Public Feed
               </span>
             </div>
@@ -431,25 +437,6 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               points={points}
               dateLabel="Just now"
             />
-
-            <p className="text-[14px] leading-[22px] text-[var(--text-primary)] min-h-[72px] p-3.5 rounded-[12px] bg-[var(--bg-app)] border border-[var(--border-subtle)]">
-              {message || "Your appreciation message will appear here as you type..."}
-            </p>
-
-            {/* Simulated Feed Reactions & Comment Row */}
-            <div className="flex items-center justify-between gap-2 pt-1 text-[12px] text-[var(--text-muted)]">
-              <div className="flex items-center gap-1.5">
-                {["👏", "🎉", "❤️", "🚀"].map((emoji) => (
-                  <span
-                    key={emoji}
-                    className="w-7 h-7 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center text-[13px] select-none"
-                  >
-                    {emoji}
-                  </span>
-                ))}
-              </div>
-              <span>0 comments</span>
-            </div>
 
             {mediaUrl && (
               <div className="overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-app)]">
