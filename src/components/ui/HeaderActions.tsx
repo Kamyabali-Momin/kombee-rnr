@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Bell, Coins, HandHeart } from "@phosphor-icons/react";
+import { Bell, HandHeart } from "@phosphor-icons/react";
 import { useSessionUser } from "@/components/layout/SessionContext";
 import { formatPoints } from "@/lib/format";
 
@@ -66,12 +66,12 @@ export function HeaderActions({
       {showPointsControl && (
         <div className="inline-flex h-[44px] md:h-[42px] items-center gap-2.5 p-[4px] pl-2.5 rounded-[11px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_1px_2px_rgba(11,27,63,0.05)] shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <span
+            <img
+              src="/star-coin-3d.svg"
+              alt=""
               aria-hidden="true"
-              className="w-7 h-7 rounded-[7px] [background:var(--brand-gradient-tint)] flex items-center justify-center shrink-0"
-            >
-              <Coins size={16} weight="duotone" className="text-[#F5804A]" />
-            </span>
+              className="w-7 h-7 object-contain shrink-0 drop-shadow-[0_1px_2px_rgba(245,128,74,0.25)]"
+            />
             <div className="flex flex-col justify-center items-start leading-none">
               <span className="hidden min-[1100px]:block font-heading text-[10px] leading-[12px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] whitespace-nowrap">
                 Balance
