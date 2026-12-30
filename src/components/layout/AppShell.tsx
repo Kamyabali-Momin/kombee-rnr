@@ -9,7 +9,7 @@ import {
   X,
   Layers,
   ChevronDown,
-  ChevronLeft,
+  PanelLeft,
   User as UserIcon,
 } from "lucide-react";
 import {
@@ -308,20 +308,18 @@ export function AppShell({
             sidebarCollapsed ? "w-[78px]" : "w-[266px]"
           )}
         >
-          {/* Floating Smooth Collapse / Expand Toggle */}
+          {/* Visible Sidebar Collapse / Expand Toggle */}
           <button
             type="button"
             onClick={toggleSidebarCollapse}
             aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="absolute -right-3 top-[31px] z-40 w-6 h-6 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[#F5804A] hover:border-[#F5804A] shadow-xs flex items-center justify-center cursor-pointer transition-all duration-[200ms] ease"
+            className={cn(
+              "absolute z-40 w-8 h-8 rounded-[9px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:text-[#F5804A] hover:border-[#F5804A] hover:bg-[var(--bg-hover)] shadow-sm flex items-center justify-center cursor-pointer transition-all duration-[200ms] ease",
+              sidebarCollapsed ? "-right-4 top-[28px]" : "right-4 top-[28px]"
+            )}
           >
-            <ChevronLeft
-              className={cn(
-                "w-3.5 h-3.5 transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-                sidebarCollapsed && "rotate-180"
-              )}
-            />
+            <PanelLeft className="w-[18px] h-[18px]" strokeWidth={1.85} />
           </button>
 
           {/* 1. Logo Area: height 88px */}
