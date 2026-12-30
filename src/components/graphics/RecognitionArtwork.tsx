@@ -129,7 +129,7 @@ export function RecognitionArtworkCard({
           <span className="truncate">Kombee R&amp;R Verified Recognition</span>
           {points > 0 && (
             <span
-              className="px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-[12px] font-semibold tabular-nums text-white shadow-xs whitespace-nowrap"
+              className="px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-[12px] font-bold tabular-nums text-[#0B1B3F] shadow-xs whitespace-nowrap"
               style={{ background: "var(--brand-gradient)" }}
             >
               +{points} pts

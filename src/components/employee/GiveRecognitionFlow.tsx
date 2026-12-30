@@ -147,8 +147,8 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
         subtitle="Appreciate a colleague in under 60 seconds — send 0-pt kudos or attach points from your allowance"
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <Card className="lg:col-span-7 flex flex-col justify-between min-w-0">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <Card className="xl:col-span-7 flex flex-col justify-between min-w-0">
           {error && (
             <div className="mb-4 p-3 rounded-[10px] bg-[var(--negative-bg)] text-[13px] text-[var(--negative-text)] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -180,8 +180,8 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     </div>
                   </div>
                 ) : (
-                  <span className="text-[13px] sm:text-[14px] text-[var(--text-muted)] min-w-0 flex-1 truncate">
-                    Search &amp; select a colleague (self-recognition blocked)...
+                  <span className="text-[13px] sm:text-[14px] text-[var(--text-muted)] min-w-0 flex-1">
+                    Search &amp; select a colleague...
                   </span>
                 )}
                 <ChevronDown className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
@@ -248,13 +248,13 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
               <label className="block text-[13px] font-medium text-[var(--text-secondary)] mb-2">
                 2. Choose Artwork Card Template
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="flex flex-wrap gap-2">
                 {TEMPLATE_OPTIONS.map((t) => (
                   <button
                     key={t.key}
                     type="button"
                     onClick={() => setTemplateTheme(t.key)}
-                    className={`h-10 px-3 rounded-[10px] text-[12px] font-medium border cursor-pointer transition-colors truncate ${
+                    className={`min-h-[40px] px-3.5 py-2 rounded-[10px] text-[12px] font-medium border cursor-pointer transition-colors whitespace-nowrap ${
                       templateTheme === t.key
                         ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[#F57F4D]"
                         : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
@@ -281,7 +281,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     }}
                     className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium border cursor-pointer transition-colors ${
                       valueId === v.id
-                        ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
+                        ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
                         : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
@@ -388,13 +388,13 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
         </Card>
 
         {/* Live Custom Artwork Preview — Matched Height */}
-        <Card className="lg:col-span-5 h-full flex flex-col justify-between gap-5 min-w-0">
+        <Card className="xl:col-span-5 h-full flex flex-col justify-between gap-5 min-w-0">
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Live Recognition Card Preview
               </span>
-              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full [background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)]">
+              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full [background:var(--brand-gradient-tint)] text-[var(--brand-primary-text)] whitespace-nowrap shrink-0">
                 Public Feed
               </span>
             </div>
@@ -434,16 +434,16 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
           </div>
 
           <div className="space-y-3 pt-3 border-t border-[var(--divider)]">
-            <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
               <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)] min-w-0">
                 <div className="text-[11px] text-[var(--text-muted)]">Template</div>
-                <div className="text-[12px] font-semibold text-[var(--text-primary)] truncate mt-0.5">
+                <div className="text-[12px] font-semibold text-[var(--text-primary)] mt-0.5 break-words">
                   {TEMPLATE_OPTIONS.find((t) => t.key === templateTheme)?.label}
                 </div>
               </div>
               <div className="p-2.5 rounded-[10px] bg-[var(--bg-app)] min-w-0">
                 <div className="text-[11px] text-[var(--text-muted)]">Value</div>
-                <div className="text-[12px] font-semibold text-[var(--text-primary)] truncate mt-0.5">
+                <div className="text-[12px] font-semibold text-[var(--text-primary)] mt-0.5 break-words">
                   {selectedValue?.name || "—"}
                 </div>
               </div>

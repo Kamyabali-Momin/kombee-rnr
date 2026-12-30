@@ -73,35 +73,41 @@ export function DigitalWalletCard({
         backgroundPosition: "center",
       }}
     >
-      <div className="pointer-events-none absolute inset-0 bg-black/[0.06]" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(135deg, rgba(11, 27, 63, 0.72) 0%, rgba(11, 27, 63, 0.56) 60%, rgba(11, 27, 63, 0.48) 100%)",
+        }}
+      />
 
       <div className="relative z-10 flex flex-col justify-between gap-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/90">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
               <span>Kombee Digital Wallet</span>
             </div>
-            <div className="mt-2 font-points text-[36px] sm:text-[40px] leading-[1.1] font-extrabold tracking-[-0.03em] tabular-nums">
+            <div className="mt-2 font-points text-[36px] sm:text-[40px] leading-[1.1] font-extrabold tracking-[-0.03em] tabular-nums text-white">
               {formatPoints(points)}
             </div>
-            <div className="mt-1.5 text-[14px] text-white/90 tabular-nums">
+            <div className="mt-1.5 text-[14px] text-white/95 tabular-nums">
               Equivalent to <strong className="font-semibold text-white">{formatInr(inrValue)}</strong> (1 pt = ₹{rate})
             </div>
           </div>
-          <div className="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-xs border border-white/25 text-[11px] font-semibold text-white shrink-0">
+          <div className="px-3 py-1.5 rounded-full bg-[#0B1B3F]/75 backdrop-blur-xs border border-white/35 text-[11px] font-semibold text-white shrink-0">
             Active Wallet
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/25">
-          <div className="inline-flex items-center gap-2 text-[12px] text-white/90">
-            <span className="w-2 h-2 rounded-full bg-white" />
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/30">
+          <div className="inline-flex items-center gap-2 text-[12px] text-white/95">
+            <span className="w-2 h-2 rounded-full bg-[#FDB600] shrink-0" />
             <span>{expiringText || "No immediate expiries • Locked rate at checkout"}</span>
           </div>
           {showCta && (
             <Link
               href="/employee/marketplace"
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] bg-white text-[#D95B26] text-[13px] font-semibold hover:bg-white/95 transition-all shadow-sm hover:-translate-y-0.5"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] bg-white text-[#B84A0F] text-[13px] font-semibold hover:bg-white/95 transition-all shadow-sm hover:-translate-y-0.5"
             >
               <span>Redeem Rewards</span>
               <ArrowRight className="w-3.5 h-3.5" />

@@ -125,9 +125,18 @@ export function GiftCardArtwork({
         <circle cx="268" cy="154" r="3.5" fill={theme.accent} fillOpacity="0.85" />
       </svg>
 
+      {/* Bottom Readability Scrim so brand title, label & price always meet WCAG 4.5:1 */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(11, 27, 63, 0.22) 0%, rgba(11, 27, 63, 0.08) 42%, rgba(11, 27, 63, 0.68) 100%)",
+        }}
+      />
+
       {/* Top Row: Brand Pill & Icon */}
       <div className="relative z-10 flex items-center justify-between gap-2">
-        <span className="px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-xs text-[10px] font-medium tracking-wide">
+        <span className="px-2 py-0.5 rounded-full bg-[#0B1B3F]/65 backdrop-blur-xs text-[10px] font-semibold tracking-wide text-white">
           {theme.badge}
         </span>
         {!hideCornerIcon && (

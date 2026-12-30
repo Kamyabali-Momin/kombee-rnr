@@ -74,7 +74,7 @@ export function HeaderActions({
           </div>
           <Link
             href={redeemHref}
-            className="w-[92px] h-full header-action-redeem text-white font-heading text-[14.5px] font-semibold flex items-center justify-center whitespace-nowrap shrink-0"
+            className="w-[92px] h-full header-action-redeem text-[#0B1B3F] font-heading text-[14.5px] font-bold flex items-center justify-center whitespace-nowrap shrink-0"
           >
             Redeem
           </Link>

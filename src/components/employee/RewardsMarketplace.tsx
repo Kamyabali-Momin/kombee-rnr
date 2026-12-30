@@ -264,22 +264,28 @@ export function RewardsMarketplace({
             backgroundPosition: "center",
           }}
         >
-          <div className="pointer-events-none absolute inset-0 bg-black/[0.06]" />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(11, 27, 63, 0.72) 0%, rgba(11, 27, 63, 0.56) 60%, rgba(11, 27, 63, 0.48) 100%)",
+            }}
+          />
           <div className="relative z-10 space-y-1 min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/90">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white">
               Instant Digital Gift Cards
             </div>
-            <h2 className="font-heading text-[16px] sm:text-[18px] lg:text-[20px] leading-[1.3] font-semibold">
+            <h2 className="font-heading text-[16px] sm:text-[18px] lg:text-[20px] leading-[1.3] font-semibold text-white">
               {loading && items.length === 0
                 ? "Redeem points across curated Indian & global brands"
                 : `Redeem points across ${items.length} curated Indian & global brands`}
             </h2>
-            <p className="text-[12px] sm:text-[13px] text-white/90">
+            <p className="text-[12px] sm:text-[13px] text-white/95">
               Rate locked at checkout (1 pt = ₹{rate}) • Instant code &amp; PIN delivery under 60s
             </p>
           </div>
-          <div className="relative z-10 px-4 py-2 rounded-[12px] bg-white/20 border border-white/30 backdrop-blur-xs shrink-0 self-start sm:self-auto">
-            <div className="text-[11px] text-white/90">Spendable Balance</div>
+          <div className="relative z-10 px-4 py-2 rounded-[12px] bg-[#0B1B3F]/75 border border-white/35 backdrop-blur-xs shrink-0 self-start sm:self-auto">
+            <div className="text-[11px] text-white/95">Spendable Balance</div>
             <div className="font-points text-[18px] sm:text-[20px] font-extrabold text-white tabular-nums">{formatPoints(walletPts)}</div>
           </div>
         </div>
@@ -601,7 +607,7 @@ export function RewardsMarketplace({
                     }}
                     className={`px-3.5 h-9 rounded-[10px] text-[13px] font-medium border cursor-pointer transition-colors ${
                       denomInr === d && !customAmtInput
-                        ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
+                        ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
                         : "bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]"
                     }`}
                   >
@@ -760,7 +766,54 @@ export function RewardsMarketplace({
               />
               <span>In-Stock Only</span>
             </label>
+            <label className="flex items-center gap-2.5 text-[14px] text-[var(--text-primary)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={taxExemptOnly}
+                onChange={(e) => setTaxExemptOnly(e.target.checked)}
+                className="accent-[var(--brand-primary)] w-4 h-4"
+              />
+              <span>Tax-Exempt (80G)</span>
+            </label>
           </div>
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+              Delivery Format
+            </div>
+            <Select
+              value={deliveryFilter}
+              onChange={(e) => setDeliveryFilter(e.target.value)}
+              className="h-10 text-[13px]"
+              aria-label="Filter by delivery format"
+            >
+              <option value="">All Formats</option>
+              <option value="DIGITAL_GIFT_CARD">Digital Gift Card</option>
+              <option value="CHARITY_DONATION">Charity Donation</option>
+            </Select>
+          </div>
+          {allBrands.length > 0 && (
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                Brands
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1">
+                {allBrands.map((brand) => (
+                  <label
+                    key={brand}
+                    className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)] cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedBrands.includes(brand)}
+                      onChange={() => toggleBrandFilter(brand)}
+                      className="accent-[var(--brand-primary)] w-4 h-4"
+                    />
+                    <span className="truncate">{brand}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
               Category
@@ -804,6 +857,22 @@ export function RewardsMarketplace({
                   {p.label}
                 </button>
               ))}
+            </div>
+            <div className="mt-3 space-y-1.5">
+              <div className="flex items-center justify-between text-[12px] text-[var(--text-secondary)]">
+                <span>Max Points</span>
+                <span className="font-semibold tabular-nums">{formatPoints(maxPtsFilter)}</span>
+              </div>
+              <input
+                type="range"
+                min={250}
+                max={Math.max(2000, catalogMaxPts, 10000)}
+                step={250}
+                value={maxPtsFilter}
+                onChange={(e) => setMaxPtsFilter(Number(e.target.value))}
+                className="w-full accent-[var(--brand-primary)]"
+                aria-label="Maximum points filter"
+              />
             </div>
           </div>
           <div className="flex gap-2.5 pt-2">
