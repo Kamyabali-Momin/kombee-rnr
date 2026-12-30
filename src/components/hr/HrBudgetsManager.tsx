@@ -172,7 +172,7 @@ export function HrBudgetsManager() {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-[16px] font-semibold text-[#101828]">{b.name}</h2>
+                      <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">{b.name}</h2>
                       <Badge variant="primary">{b.level}</Badge>
                       <Badge variant="neutral">{b.fiscalYear}</Badge>
                       {b.isFrozen && (
@@ -191,7 +191,7 @@ export function HrBudgetsManager() {
                         </Badge>
                       )}
                     </div>
-                    <p className="text-[13px] text-[#667085] mt-1">
+                    <p className="text-[13px] text-[var(--text-muted)] mt-1">
                       {b.department ? `Dept: ${b.department.name}` : "Company-wide"}
                       {b.manager ? ` • Owner: ${b.manager.name}` : ""}
                       {b.location ? ` • ${b.location.name}` : ""}
@@ -219,35 +219,35 @@ export function HrBudgetsManager() {
                 </div>
 
                 {/* 4 Buckets */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5 pt-4 border-t border-[#E4E7EC]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5 pt-4 border-t border-[var(--divider)]">
                   <div>
-                    <div className="text-[12px] text-[#667085]">Allocated</div>
-                    <div className="text-[18px] font-semibold text-[#101828] tabular-nums">
+                    <div className="text-[12px] text-[var(--text-muted)]">Allocated</div>
+                    <div className="text-[18px] font-semibold text-[var(--text-primary)] tabular-nums">
                       {formatInr(b.allocatedInr)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[12px] text-[#667085]">Committed (Pending)</div>
-                    <div className="text-[18px] font-semibold text-[#B54708] tabular-nums">
+                    <div className="text-[12px] text-[var(--text-muted)]">Committed (Pending)</div>
+                    <div className="text-[18px] font-semibold text-[var(--warning-text)] tabular-nums">
                       {formatInr(b.committedInr)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[12px] text-[#667085]">Debited (Spent)</div>
-                    <div className="text-[18px] font-semibold text-[#175CD3] tabular-nums">
+                    <div className="text-[12px] text-[var(--text-muted)]">Debited (Spent)</div>
+                    <div className="text-[18px] font-semibold text-[var(--brand-primary-text)] tabular-nums">
                       {formatInr(b.debitedInr)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[12px] text-[#667085]">Remaining Available</div>
-                    <div className="text-[18px] font-semibold text-[#067647] tabular-nums">
+                    <div className="text-[12px] text-[var(--text-muted)]">Remaining Available</div>
+                    <div className="text-[18px] font-semibold text-[var(--positive-text)] tabular-nums">
                       {formatInr(remaining)}
                     </div>
                   </div>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="mt-3 h-2 w-full bg-[#F2F4F7] rounded-full overflow-hidden flex">
+                <div className="mt-3 h-2 w-full bg-[var(--bg-surface-secondary)] rounded-full overflow-hidden flex">
                   <div
                     className="bg-[#175CD3] h-full"
                     style={{

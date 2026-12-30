@@ -428,7 +428,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
 
           <div className="surface-card overflow-hidden">
             {/* Mobile Card View */}
-            <div className="md:hidden divide-y divide-[var(--divider)]">
+            <div className="min-[1100px]:hidden divide-y divide-[var(--divider)]">
               {filteredTenants.length === 0 ? (
                 <div className="p-6 text-center text-[var(--text-muted)]">
                   No organisations match the current filter.
@@ -485,7 +485,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden min-[1100px]:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] font-medium text-[var(--text-muted)]">
@@ -837,7 +837,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
               <Receipt className="w-4 h-4 text-[#F57F4D]" />
               <span className="text-[14px] font-semibold">Tenant Subscription &amp; GST Invoices</span>
             </div>
-            <div className="md:hidden divide-y divide-[var(--divider)]">
+            <div className="min-[1100px]:hidden divide-y divide-[var(--divider)]">
               {invoices.map((inv) => (
                 <div key={inv.id} className="p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2">
@@ -853,7 +853,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                 </div>
               ))}
             </div>
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden min-[1100px]:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">

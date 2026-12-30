@@ -149,12 +149,12 @@ export function HrConfigManager({ section }: { section: string }) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <h2 className="text-[16px] font-semibold mb-4">Departments</h2>
-              <div className="divide-y divide-[#E4E7EC] mb-4">
+              <div className="divide-y divide-[var(--divider)] mb-4">
                 {cfg.departments.map((d) => (
                   <div key={d.id} className="py-2.5 flex items-center justify-between text-[14px]">
                     <div>
-                      <span className="font-medium">{d.name}</span>{" "}
-                      <span className="text-[12px] text-[#667085]">({d.code})</span>
+                      <span className="font-medium text-[var(--text-primary)]">{d.name}</span>{" "}
+                      <span className="text-[12px] text-[var(--text-muted)]">({d.code})</span>
                     </div>
                     <Badge variant="neutral">{d._count.users} staff</Badge>
                   </div>
@@ -178,21 +178,21 @@ export function HrConfigManager({ section }: { section: string }) {
               <h2 className="text-[16px] font-semibold mb-4">Locations &amp; Grades</h2>
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-[13px] font-medium text-[#667085] mb-2">Office Locations</h3>
+                  <h3 className="text-[13px] font-medium text-[var(--text-muted)] mb-2">Office Locations</h3>
                   <div className="space-y-2">
                     {cfg.locations.map((l) => (
-                      <div key={l.id} className="flex justify-between text-[14px] p-2.5 rounded-[8px] bg-[#F7F8FA]">
+                      <div key={l.id} className="flex justify-between text-[14px] p-2.5 rounded-[8px] bg-[var(--bg-surface-secondary)] text-[var(--text-primary)]">
                         <span className="font-medium">{l.name} ({l.city})</span>
-                        <span className="text-[#667085]">{l._count.users} employees</span>
+                        <span className="text-[var(--text-muted)]">{l._count.users} employees</span>
                       </div>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-[13px] font-medium text-[#667085] mb-2">Grades &amp; Allowances</h3>
+                  <h3 className="text-[13px] font-medium text-[var(--text-muted)] mb-2">Grades &amp; Allowances</h3>
                   <div className="space-y-2">
                     {cfg.grades.map((g) => (
-                      <div key={g.id} className="flex justify-between text-[14px] p-2.5 rounded-[8px] bg-[#F7F8FA]">
+                      <div key={g.id} className="flex justify-between text-[14px] p-2.5 rounded-[8px] bg-[var(--bg-surface-secondary)] text-[var(--text-primary)]">
                         <span className="font-medium">{g.code} — {g.name}</span>
                         <span className="text-[var(--brand-primary-text)] font-medium">{g.monthlyAllowancePts} pts/mo</span>
                       </div>
@@ -208,18 +208,18 @@ export function HrConfigManager({ section }: { section: string }) {
       {section === "awards" && (
         <>
           <div>
-            <h1 className="text-[24px] font-semibold text-[#101828]">Awards, Values &amp; Badges</h1>
-            <p className="text-[14px] text-[#475467]">Configure monetary awards, zero-point badges, and core company values.</p>
+            <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Awards, Values &amp; Badges</h1>
+            <p className="text-[14px] text-[var(--text-secondary)]">Configure monetary awards, zero-point badges, and core company values.</p>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <Card className="lg:col-span-2">
               <h2 className="text-[16px] font-semibold mb-4">Awards Master</h2>
-              <div className="divide-y divide-[#E4E7EC] mb-5">
+              <div className="divide-y divide-[var(--divider)] mb-5">
                 {cfg.awards.map((a) => (
                   <div key={a.id} className="py-3 flex items-center justify-between gap-3">
                     <div>
-                      <div className="font-medium text-[14px]">{a.name} <span className="text-[12px] text-[#667085]">({a.code})</span></div>
-                      <div className="text-[12px] text-[#667085]">{a.frequency} • {a.requiresApproval ? "Approval Required" : "Auto-Approved"}</div>
+                      <div className="font-medium text-[14px] text-[var(--text-primary)]">{a.name} <span className="text-[12px] text-[var(--text-muted)]">({a.code})</span></div>
+                      <div className="text-[12px] text-[var(--text-muted)]">{a.frequency} • {a.requiresApproval ? "Approval Required" : "Auto-Approved"}</div>
                     </div>
                     <Badge variant={a.category === "MONETARY" ? "success" : "neutral"}>
                       {a.category === "MONETARY" ? `${a.points} pts` : "Non-Monetary (0 pts)"}
@@ -233,7 +233,7 @@ export function HrConfigManager({ section }: { section: string }) {
                   postConfig({ entity: "award", ...awardForm }, "Award created");
                   setAwardForm({ name: "", code: "", category: "MONETARY", points: "1000", frequency: "MONTHLY", requiresApproval: false });
                 }}
-                className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[#E4E7EC]"
+                className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[var(--divider)]"
               >
                 <Input placeholder="Award Name" value={awardForm.name} onChange={(e) => setAwardForm({ ...awardForm, name: e.target.value })} required />
                 <Input placeholder="Code (e.g. INNOV)" value={awardForm.code} onChange={(e) => setAwardForm({ ...awardForm, code: e.target.value })} required />
@@ -248,9 +248,9 @@ export function HrConfigManager({ section }: { section: string }) {
               <h2 className="text-[16px] font-semibold mb-4">Company Values</h2>
               <div className="space-y-2.5">
                 {cfg.values.map((v) => (
-                  <div key={v.id} className="p-3 rounded-[8px] border border-[#E4E7EC]">
+                  <div key={v.id} className="p-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)]">
                     <div className="font-medium text-[14px]" style={{ color: v.colorHex }}>{v.name}</div>
-                    <div className="text-[12px] text-[#667085] mt-0.5">{v.description}</div>
+                    <div className="text-[12px] text-[var(--text-muted)] mt-0.5">{v.description}</div>
                   </div>
                 ))}
               </div>
@@ -262,8 +262,8 @@ export function HrConfigManager({ section }: { section: string }) {
       {section === "policies" && (
         <>
           <div>
-            <h1 className="text-[24px] font-semibold text-[#101828]">Points Configuration &amp; Policies</h1>
-            <p className="text-[14px] text-[#475467]">Set INR conversion ratio, monthly giver limits, expiry, and leaver rules.</p>
+            <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Points Configuration &amp; Policies</h1>
+            <p className="text-[14px] text-[var(--text-secondary)]">Set INR conversion ratio, monthly giver limits, expiry, and leaver rules.</p>
           </div>
           <Card className="max-w-2xl">
             <form
@@ -323,8 +323,8 @@ export function HrConfigManager({ section }: { section: string }) {
         <>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-[24px] font-semibold text-[#101828]">Celebrations &amp; Daily Cron</h1>
-              <p className="text-[14px] text-[#475467]">Automated 9:00 AM IST birthday and work-anniversary wishes.</p>
+              <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Celebrations &amp; Daily Cron</h1>
+              <p className="text-[14px] text-[var(--text-secondary)]">Automated 9:00 AM IST birthday and work-anniversary wishes.</p>
             </div>
             <Button icon={<Play className="w-4 h-4" />} onClick={() => postConfig({ entity: "run_celebrations" }, "Celebration cron executed")} className="self-start sm:self-auto">
               Trigger Run Now
@@ -335,25 +335,25 @@ export function HrConfigManager({ section }: { section: string }) {
               <h2 className="text-[16px] font-semibold mb-4">Greeting Templates</h2>
               <div className="space-y-3">
                 {cfg.celebrationTemplates.map((t) => (
-                  <div key={t.id} className="p-4 rounded-[10px] border border-[#E4E7EC]">
+                  <div key={t.id} className="p-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)]">
                     <div className="flex items-center justify-between">
                       <Badge variant="primary">{t.type}</Badge>
-                      <span className="text-[13px] font-medium text-[#067647]">+{t.bonusPoints} pts</span>
+                      <span className="text-[13px] font-medium text-[var(--positive-text)]">+{t.bonusPoints} pts</span>
                     </div>
-                    <div className="font-medium text-[14px] mt-2">{t.title}</div>
-                    <p className="text-[13px] text-[#667085] mt-1">{t.messageTpl}</p>
+                    <div className="font-medium text-[14px] mt-2 text-[var(--text-primary)]">{t.title}</div>
+                    <p className="text-[13px] text-[var(--text-muted)] mt-1">{t.messageTpl}</p>
                   </div>
                 ))}
               </div>
             </Card>
             <Card>
               <h2 className="text-[16px] font-semibold mb-4">Cron Run History</h2>
-              <div className="divide-y divide-[#E4E7EC]">
+              <div className="divide-y divide-[var(--divider)]">
                 {cfg.celebrationRuns.map((r) => (
                   <div key={r.id} className="py-3 flex items-center justify-between text-[13px]">
                     <div>
-                      <div className="font-medium">{formatDateTime(r.runDate)}</div>
-                      <div className="text-[#667085]">Sent: {r.sentCount} • Failed: {r.failedCount}</div>
+                      <div className="font-medium text-[var(--text-primary)]">{formatDateTime(r.runDate)}</div>
+                      <div className="text-[var(--text-muted)]">Sent: {r.sentCount} • Failed: {r.failedCount}</div>
                     </div>
                     <Badge variant="success">{r.status}</Badge>
                   </div>
@@ -367,8 +367,8 @@ export function HrConfigManager({ section }: { section: string }) {
       {section === "catalogue" && (
         <>
           <div>
-            <h1 className="text-[24px] font-semibold text-[#101828]">Tenant Catalogue Visibility</h1>
-            <p className="text-[14px] text-[#475467]">Control reward brands visible to employees. Supplier margins are hidden from tenant roles.</p>
+            <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Tenant Catalogue Visibility</h1>
+            <p className="text-[14px] text-[var(--text-secondary)]">Control reward brands visible to employees. Supplier margins are hidden from tenant roles.</p>
           </div>
           <Card padding="none">
             <div className="md:hidden divide-y divide-[var(--divider)]">
@@ -386,19 +386,19 @@ export function HrConfigManager({ section }: { section: string }) {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
-                  <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB] text-[12px] text-[#475467]">
+                  <tr className="border-b border-[var(--divider)] bg-[var(--bg-table-alt)] text-[12px] text-[var(--text-muted)]">
                     <th className="py-3 px-4">Brand</th>
                     <th className="py-3 px-4">Reward Title</th>
                     <th className="py-3 px-4">Category</th>
                     <th className="py-3 px-4">Stock</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E4E7EC]">
+                <tbody className="divide-y divide-[var(--divider)]">
                   {rewards.map((r) => (
                     <tr key={r.id}>
-                      <td className="py-3 px-4 font-medium">{r.brand}</td>
-                      <td className="py-3 px-4">{r.title}</td>
-                      <td className="py-3 px-4 text-[#667085]">{r.category}</td>
+                      <td className="py-3 px-4 font-medium text-[var(--text-primary)]">{r.brand}</td>
+                      <td className="py-3 px-4 text-[var(--text-primary)]">{r.title}</td>
+                      <td className="py-3 px-4 text-[var(--text-muted)]">{r.category}</td>
                       <td className="py-3 px-4">
                         <Badge variant={r.inStock ? "success" : "error"}>{r.inStock ? "Enabled" : "Out of Stock"}</Badge>
                       </td>
@@ -415,8 +415,8 @@ export function HrConfigManager({ section }: { section: string }) {
         <>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-[24px] font-semibold text-[#101828]">Reports &amp; Analytics</h1>
-              <p className="text-[14px] text-[#475467]">Participation, wallet balances, and CSV exports.</p>
+              <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Reports &amp; Analytics</h1>
+              <p className="text-[14px] text-[var(--text-secondary)]">Participation, wallet balances, and CSV exports.</p>
             </div>
             <Button icon={<Download className="w-4 h-4" />} onClick={exportParticipationCsv} className="self-start sm:self-auto">
               Export Participation CSV
@@ -472,8 +472,8 @@ export function HrConfigManager({ section }: { section: string }) {
       {section === "integrations" && (
         <>
           <div>
-            <h1 className="text-[24px] font-semibold text-[#101828]">Integrations Hub</h1>
-            <p className="text-[14px] text-[#475467]">Connect Slack, Microsoft Teams, HRMS (R2), and Payment Gateways (Sandbox mode).</p>
+            <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Integrations Hub</h1>
+            <p className="text-[14px] text-[var(--text-secondary)]">Connect Slack, Microsoft Teams, HRMS (R2), and Payment Gateways (Sandbox mode).</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {cfg.integrations.map((intg) => (
@@ -511,8 +511,8 @@ export function HrConfigManager({ section }: { section: string }) {
       {section === "settings" && (
         <>
           <div>
-            <h1 className="text-[24px] font-semibold text-[#101828]">Organisation Profile &amp; Branding</h1>
-            <p className="text-[14px] text-[#475467]">Company legal details, GSTIN, and theme colour.</p>
+            <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">Organisation Profile &amp; Branding</h1>
+            <p className="text-[14px] text-[var(--text-secondary)]">Company legal details, GSTIN, and theme colour.</p>
           </div>
           <Card className="max-w-2xl">
             <form
@@ -540,8 +540,8 @@ export function HrConfigManager({ section }: { section: string }) {
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-[#F57F4D]" />
             <div>
-              <h1 className="text-[24px] font-semibold text-[#101828]">HR Audit History</h1>
-              <p className="text-[14px] text-[#475467]">Immutable log of all administrative and financial changes.</p>
+              <h1 className="text-[24px] font-semibold text-[var(--text-primary)]">HR Audit History</h1>
+              <p className="text-[14px] text-[var(--text-secondary)]">Immutable log of all administrative and financial changes.</p>
             </div>
           </div>
           <Card padding="none">

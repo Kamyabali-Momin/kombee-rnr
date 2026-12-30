@@ -33,8 +33,9 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Development-only demo role switcher across all 6 personas
-    if (process.env.NODE_ENV !== "production" || mode === "demo_account") {
+    // Demo role switcher across all 6 personas (OFF by default — requires explicit env flag)
+    const demoEnabled = process.env.ENABLE_DEMO_ROLE_SWITCH === "true";
+    if (demoEnabled && mode === "demo_account") {
       const demoEmail = DEMO_EMAIL_BY_ROLE[targetRole];
       const demoUser = await prisma.user.findUnique({ where: { email: demoEmail } });
       if (!demoUser) {
@@ -47,7 +48,10 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+    return NextResponse.json(
+      { error: "Role switching is disabled in this environment." },
+      { status: 403 }
+    );
   } catch (err) {
     console.error("Switch role error:", err);
     return NextResponse.json({ error: "Role switch failed." }, { status: 500 });

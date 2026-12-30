@@ -574,7 +574,8 @@ export function AppShell({
           })}
         </nav>
 
-        {/* Floating Dev Role Switcher (Bottom-Right) */}
+        {/* Floating Role Switcher (Bottom-Right) — demo list only when NEXT_PUBLIC_ENABLE_DEMO_ROLE_SWITCH="true" */}
+        {(process.env.NEXT_PUBLIC_ENABLE_DEMO_ROLE_SWITCH === "true" || user.roles.length > 1) && (
         <div className="fixed bottom-20 lg:bottom-5 right-4 lg:right-5 z-40">
           {roleSwitcherOpen && (
             <>
@@ -607,6 +608,7 @@ export function AppShell({
                     ))}
                   </div>
                 )}
+                {process.env.NEXT_PUBLIC_ENABLE_DEMO_ROLE_SWITCH === "true" && (
                 <div className="px-2.5 py-1">
                   <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1">
                     Dev Role Switcher
@@ -627,6 +629,7 @@ export function AppShell({
                     </button>
                   ))}
                 </div>
+                )}
               </div>
             </>
           )}
@@ -635,13 +638,14 @@ export function AppShell({
             disabled={switchingRole}
             onClick={() => setRoleSwitcherOpen(!roleSwitcherOpen)}
             className="h-10 sm:h-11 px-3 sm:px-4 rounded-full [background:var(--brand-gradient)] hover:[background:var(--brand-gradient-hover)] text-white shadow-lg flex items-center gap-1.5 sm:gap-2 text-[12px] sm:text-[13px] font-semibold cursor-pointer transition-all hover:scale-[1.03] active:scale-[0.98]"
-            title="Switch Role (Dev)"
+            title="Switch Role"
             aria-label="Switch Role"
           >
             <Layers className="w-4 h-4" />
             <span>{ROLE_LABELS[user.activeRole]}</span>
           </button>
         </div>
+        )}
       </div>
       <ConfirmDialog
         open={logoutConfirmOpen}
