@@ -9,6 +9,7 @@ import {
   X,
   Layers,
   ChevronDown,
+  ChevronLeft,
   User as UserIcon,
 } from "lucide-react";
 import {
@@ -198,6 +199,7 @@ export function AppShell({
   const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
   const [switchingRole, setSwitchingRole] = useState(false);
   const [sidebarProfileOpen, setSidebarProfileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const [indicator, setIndicator] = useState<{ top: number; height: number; ready: boolean }>({
     top: 0,
@@ -206,18 +208,44 @@ export function AppShell({
   });
 
   useEffect(() => {
-    const navEl = navRef.current;
-    if (!navEl) return;
-    const activeLink = navEl.querySelector<HTMLElement>('[data-active="true"]');
-    if (!activeLink) {
-      setIndicator((prev) => ({ ...prev, ready: false }));
-      return;
+    try {
+      const saved = localStorage.getItem("kombee_sidebar_collapsed");
+      if (saved === "true") setSidebarCollapsed(true);
+    } catch {
+      // ignore storage errors
     }
-    const navRect = navEl.getBoundingClientRect();
-    const linkRect = activeLink.getBoundingClientRect();
-    const top = linkRect.top - navRect.top + navEl.scrollTop;
-    setIndicator({ top, height: linkRect.height, ready: true });
-  }, [pathname, user.activeRole]);
+  }, []);
+
+  function toggleSidebarCollapse() {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("kombee_sidebar_collapsed", String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    const updateIndicator = () => {
+      const navEl = navRef.current;
+      if (!navEl) return;
+      const activeLink = navEl.querySelector<HTMLElement>('[data-active="true"]');
+      if (!activeLink) {
+        setIndicator((prev) => ({ ...prev, ready: false }));
+        return;
+      }
+      const navRect = navEl.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      const top = linkRect.top - navRect.top + navEl.scrollTop;
+      setIndicator({ top, height: linkRect.height, ready: true });
+    };
+    updateIndicator();
+    const timer = window.setTimeout(updateIndicator, 250);
+    return () => window.clearTimeout(timer);
+  }, [pathname, user.activeRole, sidebarCollapsed]);
 
   async function handleRoleSwitch(role: RoleKey, mode: "role_context" | "demo_account") {
     setSwitchingRole(true);
@@ -273,44 +301,90 @@ export function AppShell({
   return (
     <SessionProvider user={user}>
       <div className="min-h-[100dvh] w-full flex bg-[var(--bg-sidebar)] text-[var(--text-primary)]">
-        {/* Desktop Sidebar — Fixed 266px, full height, cream #FEF9F1, NO right border */}
-        <aside className="hidden lg:flex flex-col w-[266px] bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30">
-          {/* 1. Logo Area: height 88px, logo 150px wide */}
-          <div className="h-[88px] px-5 flex items-center shrink-0">
+        {/* Desktop Sidebar — Smoothly Collapsible (266px <-> 78px), cream #FEF9F1 */}
+        <aside
+          className={cn(
+            "hidden lg:flex flex-col bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30 transition-[width] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+            sidebarCollapsed ? "w-[78px]" : "w-[266px]"
+          )}
+        >
+          {/* Floating Smooth Collapse / Expand Toggle */}
+          <button
+            type="button"
+            onClick={toggleSidebarCollapse}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="absolute -right-3 top-[31px] z-40 w-6 h-6 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[#F5804A] hover:border-[#F5804A] shadow-xs flex items-center justify-center cursor-pointer transition-all duration-[200ms] ease"
+          >
+            <ChevronLeft
+              className={cn(
+                "w-3.5 h-3.5 transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+                sidebarCollapsed && "rotate-180"
+              )}
+            />
+          </button>
+
+          {/* 1. Logo Area: height 88px */}
+          <div
+            className={cn(
+              "h-[88px] flex items-center shrink-0 transition-all duration-[240ms] ease",
+              sidebarCollapsed ? "px-0 justify-center" : "px-5 justify-start"
+            )}
+          >
             <Link href="/" className="flex items-center min-w-0">
-              <img
-                src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full-light.svg"}
-                alt="Kombee R&R"
-                className="w-[150px] h-auto object-contain object-left shrink-0"
-              />
+              {sidebarCollapsed ? (
+                <img
+                  src="/logo-mark.svg"
+                  alt="Kombee R&R"
+                  className="w-9 h-9 object-contain shrink-0 transition-transform duration-[200ms]"
+                />
+              ) : (
+                <img
+                  src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full-light.svg"}
+                  alt="Kombee R&R"
+                  className="w-[150px] h-auto object-contain object-left shrink-0"
+                />
+              )}
             </Link>
           </div>
 
           {/* 2. Only the menu list scrolls (scrollbar hidden visually) */}
           <nav
             ref={navRef}
-            className="relative flex-1 overflow-y-auto no-scrollbar px-3.5 pb-4"
+            className={cn(
+              "relative flex-1 overflow-y-auto no-scrollbar pb-4 transition-all duration-[240ms]",
+              sidebarCollapsed ? "px-2.5" : "px-3.5"
+            )}
             aria-label="Main navigation"
           >
             {/* Smooth Sliding Active Tab Indicator with 3px orange left bar */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 right-3.5 rounded-[10px] [background:var(--bg-active-nav)] overflow-hidden"
+              className={cn(
+                "pointer-events-none absolute rounded-[10px] [background:var(--bg-active-nav)] overflow-hidden",
+                sidebarCollapsed ? "left-2.5 right-2.5" : "left-3.5 right-3.5"
+              )}
               style={{
                 top: 0,
                 height: `${indicator.height}px`,
                 transform: `translate3d(0, ${indicator.top}px, 0)`,
                 opacity: indicator.ready ? 1 : 0,
                 transition:
-                  "transform 180ms ease, height 180ms ease, opacity 180ms ease",
+                  "transform 200ms cubic-bezier(0.22,1,0.36,1), height 180ms ease, opacity 180ms ease, left 240ms ease, right 240ms ease",
               }}
             >
               <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#F5804A]" />
             </div>
             {navGroups.map((group, idx) => (
-              <div key={idx} className={cn("relative z-10", idx === 0 ? "mt-2" : "mt-[26px]")}>
-                {group.title && (
-                  <div className="px-3 mb-[10px] text-[11.5px] font-bold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+              <div
+                key={idx}
+                className={cn(
+                  "relative z-10",
+                  idx === 0 ? "mt-2" : sidebarCollapsed ? "mt-4 pt-3 border-t border-[var(--divider)]" : "mt-[26px]"
+                )}
+              >
+                {group.title && !sidebarCollapsed && (
+                  <div className="px-3 mb-[10px] text-[11.5px] font-bold uppercase tracking-[0.04em] text-[var(--text-muted)] whitespace-nowrap overflow-hidden transition-opacity duration-200">
                     {group.title}
                   </div>
                 )}
@@ -323,8 +397,11 @@ export function AppShell({
                         key={item.href}
                         href={item.href}
                         data-active={active ? "true" : undefined}
+                        title={sidebarCollapsed ? item.label : undefined}
+                        aria-label={item.label}
                         className={cn(
-                          "group font-heading flex items-center gap-[14px] h-[42px] px-3 rounded-[10px] text-[14.5px] leading-[20px] font-medium transition-colors duration-[180ms] ease",
+                          "group font-heading flex items-center h-[42px] rounded-[10px] text-[14.5px] leading-[20px] font-medium transition-all duration-[180ms] ease",
+                          sidebarCollapsed ? "justify-center px-0" : "gap-[14px] px-3",
                           active
                             ? "text-[var(--brand-primary-text)]"
                             : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
@@ -338,7 +415,7 @@ export function AppShell({
                             active ? "text-[var(--brand-primary-text)] icon-active-scale" : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
                           )}
                         />
-                        <span className="truncate">{item.label}</span>
+                        {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                       </Link>
                     );
                   })}
@@ -348,14 +425,24 @@ export function AppShell({
           </nav>
 
           {/* 3. User Profile fixed at bottom, 64px, top divider */}
-          <div className="relative h-[64px] px-4 border-t border-[var(--divider)] flex items-center shrink-0">
+          <div
+            className={cn(
+              "relative h-[64px] border-t border-[var(--divider)] flex items-center shrink-0 transition-all duration-[240ms]",
+              sidebarCollapsed ? "px-2 justify-center" : "px-4"
+            )}
+          >
             {sidebarProfileOpen && (
               <>
                 <div
                   className="fixed inset-0 z-40"
                   onClick={() => setSidebarProfileOpen(false)}
                 />
-                <div className="absolute bottom-[68px] left-3 right-3 bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-[12px] shadow-xl p-1.5 z-50 animate-pop-in">
+                <div
+                  className={cn(
+                    "absolute bottom-[68px] bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-[12px] shadow-xl p-1.5 z-50 animate-pop-in",
+                    sidebarCollapsed ? "left-2 w-56" : "left-3 right-3"
+                  )}
+                >
                   <Link
                     href={user.tenantId ? "/employee/profile" : "/platform"}
                     onClick={() => setSidebarProfileOpen(false)}
@@ -389,24 +476,30 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setSidebarProfileOpen((v) => !v)}
-              className="w-full px-2 py-2 rounded-[10px] hover:bg-[var(--bg-hover)] flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer"
+              title={sidebarCollapsed ? `${user.name} — Profile` : undefined}
+              className={cn(
+                "rounded-[10px] hover:bg-[var(--bg-hover)] flex items-center text-left transition-colors cursor-pointer",
+                sidebarCollapsed ? "p-1.5 justify-center" : "w-full px-2 py-2 justify-between gap-2.5"
+              )}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className={cn("flex items-center min-w-0", !sidebarCollapsed && "gap-2.5")}>
                 <img
                   src="/default-avatar.jpg"
                   alt={user.name}
                   className="w-8 h-8 rounded-full object-cover border border-[#F57F4D]/30 shrink-0 bg-[var(--bg-surface-secondary)]"
                 />
-                <div className="min-w-0">
-                  <div className="text-[13px] leading-tight font-semibold text-[var(--text-primary)] truncate">
-                    {user.name}
+                {!sidebarCollapsed && (
+                  <div className="min-w-0">
+                    <div className="text-[13px] leading-tight font-semibold text-[var(--text-primary)] truncate">
+                      {user.name}
+                    </div>
+                    <div className="text-[11px] leading-tight text-[var(--text-muted)] truncate">
+                      {user.designation || ROLE_LABELS[user.activeRole]}
+                    </div>
                   </div>
-                  <div className="text-[11px] leading-tight text-[var(--text-muted)] truncate">
-                    {user.designation || ROLE_LABELS[user.activeRole]}
-                  </div>
-                </div>
+                )}
               </div>
-              <ChevronDown className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+              {!sidebarCollapsed && <ChevronDown className="w-4 h-4 text-[var(--text-muted)] shrink-0" />}
             </button>
           </div>
         </aside>
