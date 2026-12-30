@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
@@ -282,6 +283,14 @@ export default function LoginPage() {
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
+                  </div>
+                  <div className="flex justify-end -mt-2">
+                    <Link
+                      href="/forgot-password"
+                      className="text-[12px] font-medium text-[var(--brand-primary-text)] hover:underline"
+                    >
+                      Forgot password?
+                    </Link>
                   </div>
                 </>
               ) : (
