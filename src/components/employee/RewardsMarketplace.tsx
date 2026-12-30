@@ -264,29 +264,23 @@ export function RewardsMarketplace({
             backgroundPosition: "center",
           }}
         >
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(135deg, rgba(11, 27, 63, 0.72) 0%, rgba(11, 27, 63, 0.56) 60%, rgba(11, 27, 63, 0.48) 100%)",
-            }}
-          />
+          <div className="pointer-events-none absolute inset-0 bg-black/[0.04]" />
           <div className="relative z-10 space-y-1 min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]">
               Instant Digital Gift Cards
             </div>
-            <h2 className="font-heading text-[16px] sm:text-[18px] lg:text-[20px] leading-[1.3] font-semibold text-white">
+            <h2 className="font-heading text-[16px] sm:text-[18px] lg:text-[20px] leading-[1.3] font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]">
               {loading && items.length === 0
                 ? "Redeem points across curated Indian & global brands"
                 : `Redeem points across ${items.length} curated Indian & global brands`}
             </h2>
-            <p className="text-[12px] sm:text-[13px] text-white/95">
+            <p className="text-[12px] sm:text-[13px] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.16)]">
               Rate locked at checkout (1 pt = ₹{rate}) • Instant code &amp; PIN delivery under 60s
             </p>
           </div>
-          <div className="relative z-10 px-4 py-2 rounded-[12px] bg-[#0B1B3F]/75 border border-white/35 backdrop-blur-xs shrink-0 self-start sm:self-auto">
-            <div className="text-[11px] text-white/95">Spendable Balance</div>
-            <div className="font-points text-[18px] sm:text-[20px] font-extrabold text-white tabular-nums">{formatPoints(walletPts)}</div>
+          <div className="relative z-10 px-4 py-2 rounded-[12px] bg-white/25 border border-white/40 backdrop-blur-xs shrink-0 self-start sm:self-auto shadow-xs">
+            <div className="text-[11px] font-medium text-white/95">Spendable Balance</div>
+            <div className="font-points text-[18px] sm:text-[20px] font-extrabold text-white tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]">{formatPoints(walletPts)}</div>
           </div>
         </div>
       )}

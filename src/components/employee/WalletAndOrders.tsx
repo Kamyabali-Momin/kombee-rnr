@@ -415,10 +415,11 @@ export function WalletAndOrders({
                     <Card key={o.id}>
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
-                          <div className="w-full max-w-[260px] sm:w-44 shrink-0">
+                          <div className="w-full max-w-[280px] sm:w-[230px] shrink-0">
                             <GiftCardArtwork
                               brand={o.rewardItem.brand}
                               minDenomInr={o.denominationInr}
+                              compact
                             />
                           </div>
                           <div className="min-w-0">

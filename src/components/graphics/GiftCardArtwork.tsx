@@ -86,11 +86,83 @@ export function getBrandTextColor(brand: string): string {
   return BRAND_TEXT_COLORS[brand] || "var(--brand-primary-text)";
 }
 
+function BrandLogoMark({ brand }: { brand: string }) {
+  switch (brand) {
+    case "Amazon Pay":
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-white/95 text-[#0F172A] flex items-center justify-center shrink-0 shadow-xs font-heading font-extrabold text-[16px]">
+          a
+        </span>
+      );
+    case "Swiggy":
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-white/95 text-[#E85D04] flex items-center justify-center shrink-0 shadow-xs font-heading font-extrabold text-[16px]">
+          S
+        </span>
+      );
+    case "Flipkart":
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-[#FFE500] text-[#1D4ED8] flex items-center justify-center shrink-0 shadow-xs font-heading font-extrabold italic text-[16px]">
+          F
+        </span>
+      );
+    case "Zomato":
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-white/95 text-[#E23744] flex items-center justify-center shrink-0 shadow-xs font-heading font-extrabold italic text-[15px]">
+          z
+        </span>
+      );
+    case "MakeMyTrip":
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-white/95 text-[#E11D48] flex items-center justify-center shrink-0 shadow-xs font-heading font-extrabold text-[11px] tracking-tight">
+          mmt
+        </span>
+      );
+    case "BookMyShow":
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-white/95 text-[#BE123C] flex items-center justify-center shrink-0 shadow-xs font-heading font-extrabold text-[11px] tracking-tight">
+          bms
+        </span>
+      );
+    case "Zepto":
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-white/95 text-[#7E00E2] flex items-center justify-center shrink-0 shadow-xs font-heading font-extrabold text-[16px]">
+          Z
+        </span>
+      );
+    case "Croma":
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-white/95 text-[#0F766E] flex items-center justify-center shrink-0 shadow-xs font-heading font-extrabold text-[16px]">
+          C
+        </span>
+      );
+    case "Cult.fit":
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-white/95 text-[#0F172A] flex items-center justify-center shrink-0 shadow-xs font-heading font-extrabold text-[12px]">
+          cf
+        </span>
+      );
+    case "GiveIndia":
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-white/95 text-[#15803D] flex items-center justify-center shrink-0 shadow-xs">
+          <HeartHandshake className="w-4 h-4" />
+        </span>
+      );
+    default:
+      return (
+        <span className="w-8 h-8 rounded-[9px] bg-white/95 text-[#F57F4D] flex items-center justify-center shrink-0 shadow-xs font-heading font-extrabold text-[14px]">
+          {brand.slice(0, 1).toUpperCase()}
+        </span>
+      );
+  }
+}
+
 export function GiftCardArtwork({
   brand,
   minDenomInr,
   isCharity = false,
   large = false,
+  compact = false,
   hideCornerIcon = false,
   amountLabel = "From",
 }: {
@@ -98,6 +170,7 @@ export function GiftCardArtwork({
   minDenomInr: number;
   isCharity?: boolean;
   large?: boolean;
+  compact?: boolean;
   hideCornerIcon?: boolean;
   amountLabel?: string;
 }) {
@@ -110,7 +183,9 @@ export function GiftCardArtwork({
 
   return (
     <div
-      className="relative w-full aspect-[1.6/1] rounded-[14px] overflow-hidden p-4 flex flex-col justify-between text-white shadow-sm select-none"
+      className={`relative w-full aspect-[1.6/1] rounded-[14px] overflow-hidden flex flex-col justify-between text-white shadow-sm select-none ${
+        compact ? "p-3.5" : "p-4"
+      }`}
       style={{ background: theme.bg }}
     >
       {/* Subtle Brand Lighting & Geometric Mesh */}
@@ -125,22 +200,13 @@ export function GiftCardArtwork({
         <circle cx="268" cy="154" r="3.5" fill={theme.accent} fillOpacity="0.85" />
       </svg>
 
-      {/* Bottom Readability Scrim so brand title, label & price always meet WCAG 4.5:1 */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(11, 27, 63, 0.22) 0%, rgba(11, 27, 63, 0.08) 42%, rgba(11, 27, 63, 0.68) 100%)",
-        }}
-      />
-
       {/* Top Row: Brand Pill & Icon */}
-      <div className="relative z-10 flex items-center justify-between gap-2">
-        <span className="px-2 py-0.5 rounded-full bg-[#0B1B3F]/65 backdrop-blur-xs text-[10px] font-semibold tracking-wide text-white">
+      <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
+        <span className="px-2.5 py-0.5 rounded-full bg-white/18 backdrop-blur-xs text-[10px] font-medium tracking-wide text-white whitespace-nowrap truncate">
           {theme.badge}
         </span>
         {!hideCornerIcon && (
-          <span className="w-7 h-7 rounded-[8px] bg-white/15 flex items-center justify-center">
+          <span className="w-7 h-7 rounded-[8px] bg-white/18 flex items-center justify-center shrink-0">
             {isCharity ? (
               <HeartHandshake className="w-4 h-4 text-white" />
             ) : (
@@ -150,21 +216,27 @@ export function GiftCardArtwork({
         )}
       </div>
 
-      {/* Center / Bottom Row: Brand Wordmark & Denomination */}
-      <div className="relative z-10 flex items-end justify-between gap-2">
-        <div className="min-w-0">
-          <div
-            className={`font-bold tracking-[-0.02em] truncate ${
-              large ? "text-[24px]" : "text-[18px]"
-            }`}
-          >
-            {brand}
+      {/* Center / Bottom Row: Brand Logo Mark, Wordmark & Denomination */}
+      <div className="relative z-10 flex items-end justify-between gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          {!compact && <BrandLogoMark brand={brand} />}
+          <div className="min-w-0">
+            <div
+              className={`font-bold tracking-[-0.02em] leading-tight whitespace-nowrap ${
+                large ? "text-[24px]" : compact ? "text-[16px]" : "text-[17px]"
+              }`}
+            >
+              {brand}
+            </div>
+            <div className="text-[11px] text-white/85 whitespace-nowrap">Digital Gift Card</div>
           </div>
-          <div className="text-[11px] text-white/80">Digital Gift Card</div>
         </div>
         <div className="text-right shrink-0">
-          <div className="text-[10px] uppercase tracking-wider text-white/75">{amountLabel}</div>
-          <div className="text-[14px] font-semibold tabular-nums" style={{ color: theme.accent }}>
+          <div className="text-[9.5px] uppercase tracking-wider text-white/80">{amountLabel}</div>
+          <div
+            className={`font-bold tabular-nums whitespace-nowrap ${compact ? "text-[13px]" : "text-[14px]"}`}
+            style={{ color: theme.accent }}
+          >
             ₹{minDenomInr}
           </div>
         </div>

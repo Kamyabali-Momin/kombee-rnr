@@ -73,35 +73,29 @@ export function DigitalWalletCard({
         backgroundPosition: "center",
       }}
     >
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(11, 27, 63, 0.72) 0%, rgba(11, 27, 63, 0.56) 60%, rgba(11, 27, 63, 0.48) 100%)",
-        }}
-      />
+      <div className="pointer-events-none absolute inset-0 bg-black/[0.04]" />
 
       <div className="relative z-10 flex flex-col justify-between gap-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]">
               <span>Kombee Digital Wallet</span>
             </div>
-            <div className="mt-2 font-points text-[36px] sm:text-[40px] leading-[1.1] font-extrabold tracking-[-0.03em] tabular-nums text-white">
+            <div className="mt-2 font-points text-[36px] sm:text-[40px] leading-[1.1] font-extrabold tracking-[-0.03em] tabular-nums text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.18)]">
               {formatPoints(points)}
             </div>
-            <div className="mt-1.5 text-[14px] text-white/95 tabular-nums">
+            <div className="mt-1.5 text-[14px] text-white/95 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]">
               Equivalent to <strong className="font-semibold text-white">{formatInr(inrValue)}</strong> (1 pt = ₹{rate})
             </div>
           </div>
-          <div className="px-3 py-1.5 rounded-full bg-[#0B1B3F]/75 backdrop-blur-xs border border-white/35 text-[11px] font-semibold text-white shrink-0">
+          <div className="px-3 py-1.5 rounded-full bg-white/25 backdrop-blur-xs border border-white/40 text-[11px] font-semibold text-white shrink-0">
             Active Wallet
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/30">
-          <div className="inline-flex items-center gap-2 text-[12px] text-white/95">
-            <span className="w-2 h-2 rounded-full bg-[#FDB600] shrink-0" />
+          <div className="inline-flex items-center gap-2 text-[12px] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]">
+            <span className="w-2 h-2 rounded-full bg-white shrink-0" />
             <span>{expiringText || "No immediate expiries • Locked rate at checkout"}</span>
           </div>
           {showCta && (
