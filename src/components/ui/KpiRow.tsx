@@ -62,10 +62,10 @@ export function KpiRow({
   return (
     <section
       aria-label="Key Performance Indicators"
-      className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 min-[1440px]:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] gap-[13px]"
+      className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-[1.45fr_1fr_1fr_1fr_1fr] gap-[13px]"
     >
       {/* Card 01 — Primary Metric */}
-      <div className="col-span-1 min-[480px]:col-span-2 xl:col-span-4 min-[1440px]:col-span-1 surface-card-primary p-5 min-h-[150px] flex flex-col justify-between min-w-0">
+      <div className="col-span-1 min-[480px]:col-span-2 xl:col-span-1 surface-card-primary p-4 min-[1440px]:p-5 min-h-[150px] flex flex-col justify-between min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="font-heading text-[14.5px] leading-[20px] font-medium text-[var(--text-secondary)]">
             {primary.label}
@@ -85,7 +85,7 @@ export function KpiRow({
         </div>
 
         <div className="mt-3">
-          <div className="font-points text-[24px] sm:text-[26px] min-[1440px]:text-[28px] 2xl:text-[32px] leading-[1.15] font-bold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums whitespace-nowrap">
+          <div className="font-points text-[24px] xl:text-[22px] min-[1440px]:text-[28px] 2xl:text-[32px] leading-[1.15] font-bold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums whitespace-nowrap">
             {primary.value}
           </div>
           {primary.subtext && (
@@ -109,7 +109,7 @@ export function KpiRow({
         return (
         <div
           key={idx}
-          className="surface-card p-5 min-h-[150px] flex flex-col justify-between min-w-0"
+          className="surface-card p-4 min-[1440px]:p-5 min-h-[150px] flex flex-col justify-between min-w-0"
         >
           <div className="flex items-start justify-between gap-2">
             <span className="font-heading inline-flex items-center gap-2 text-[14px] leading-[19px] font-medium text-[var(--text-secondary)] min-w-0">
@@ -125,7 +125,7 @@ export function KpiRow({
           </div>
 
           <div className="mt-4">
-            <div className="font-points text-[20px] sm:text-[22px] min-[1440px]:text-[24px] 2xl:text-[30px] leading-[1.15] font-bold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums whitespace-nowrap">
+            <div className="font-points text-[20px] xl:text-[19px] min-[1440px]:text-[24px] 2xl:text-[30px] leading-[1.15] font-bold tracking-[-0.025em] text-[var(--text-primary)] tabular-nums whitespace-nowrap">
               {item.value}
             </div>
             <div className="mt-1.5 flex items-center gap-1.5 text-[12px] leading-[18px] text-[var(--text-secondary)]">
