@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
 
   if (scope === "received") where.recipientId = user.id;
   if (scope === "sent") where.senderId = user.id;
+  if (scope === "mine") where.OR = [{ recipientId: user.id }, { senderId: user.id }];
   if (valueId) where.valueId = valueId;
 
   const recognitions = await prisma.recognition.findMany({

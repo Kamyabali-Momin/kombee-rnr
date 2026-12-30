@@ -50,11 +50,11 @@ interface FeedItem {
 
 const EMOJIS = ["👏", "🎉", "❤️", "🚀"];
 
-export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all" | "received" | "sent" }) {
+export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all" | "mine" | "received" | "sent" }) {
   const { toast } = useToast();
-  const [scope, setScope] = useState<"all" | "received" | "sent">(initialScope);
+  const [scope, setScope] = useState<"all" | "mine" | "received" | "sent">(initialScope);
   const [valueFilter, setValueFilter] = useState<string>("");
-  const getFeedUrl = (s: "all" | "received" | "sent", vId: string) => {
+  const getFeedUrl = (s: "all" | "mine" | "received" | "sent", vId: string) => {
     if (s === "all" && !vId) return "/api/recognitions";
     const qs = new URLSearchParams({ scope: s });
     if (vId) qs.set("valueId", vId);
@@ -155,13 +155,14 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
       <div className="xl:hidden flex flex-wrap items-center gap-2">
         {[
           { key: "all", label: "All Kudos" },
+          { key: "mine", label: "My Recognitions" },
           { key: "received", label: "Received" },
           { key: "sent", label: "Sent by Me" },
         ].map((t) => (
           <button
             key={t.key}
             type="button"
-            onClick={() => setScope(t.key as "all" | "received" | "sent")}
+            onClick={() => setScope(t.key as "all" | "mine" | "received" | "sent")}
             className={`px-3 h-9 rounded-full text-[12px] font-semibold border cursor-pointer transition-colors whitespace-nowrap ${scope === t.key
                 ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[#F57F4D]"
                 : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
@@ -197,12 +198,13 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
             <div className="flex flex-col gap-1">
               {[
                 { key: "all", label: "All Company Kudos" },
+                { key: "mine", label: "My Recognitions" },
                 { key: "received", label: "Recognitions Received" },
                 { key: "sent", label: "Sent by Me" },
               ].map((t) => (
                 <button
                   key={t.key}
-                  onClick={() => setScope(t.key as "all" | "received" | "sent")}
+                  onClick={() => setScope(t.key as "all" | "mine" | "received" | "sent")}
                   className={`w-full text-left px-3 h-9 rounded-[8px] text-[13px] font-medium cursor-pointer transition-colors ${scope === t.key
                       ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)]"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"

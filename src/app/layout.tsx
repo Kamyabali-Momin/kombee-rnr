@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, Libre_Baskerville } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -18,6 +18,13 @@ const inter = Inter({
   display: "swap",
 });
 
+const libreBaskerville = Libre_Baskerville({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-libre-baskerville",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Kombee R&R — Employee Rewards & Recognition Platform",
   description:
@@ -33,7 +40,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="light"
-      className={`${plusJakartaSans.variable} ${inter.variable}`}
+      className={`${plusJakartaSans.variable} ${inter.variable} ${libreBaskerville.variable}`}
       suppressHydrationWarning
     >
       <body
