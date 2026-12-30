@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Bell, HandHeart } from "@phosphor-icons/react";
+import { Bell, Coins, HandHeart } from "@phosphor-icons/react";
 import { useSessionUser } from "@/components/layout/SessionContext";
 import { formatPoints } from "@/lib/format";
 
@@ -62,20 +62,28 @@ export function HeaderActions({
         </Link>
       )}
 
-      {/* 3. Points + Redeem Split Control (~232px total on >= 1100px) */}
+      {/* 3. Refined Points + Nested Redeem Pill */}
       {showPointsControl && (
-        <div className="inline-flex h-[44px] md:h-[42px] items-stretch rounded-[10px] header-action-split overflow-hidden shrink-0">
-          <div className="px-[14px] min-[1100px]:pl-[14px] min-[1100px]:pr-[36px] flex flex-col justify-center items-start leading-none">
-            <span className="hidden min-[1100px]:block font-heading text-[11px] leading-[13px] font-normal text-[var(--text-primary)] whitespace-nowrap">
-              Available Reward Points
+        <div className="inline-flex h-[44px] md:h-[42px] items-center gap-2.5 p-[4px] pl-2.5 rounded-[11px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_1px_2px_rgba(11,27,63,0.05)] shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              aria-hidden="true"
+              className="w-7 h-7 rounded-[7px] [background:var(--brand-gradient-tint)] flex items-center justify-center shrink-0"
+            >
+              <Coins size={16} weight="duotone" className="text-[#F5804A]" />
             </span>
-            <span className="font-heading text-[15px] leading-[18px] font-bold text-[var(--brand-primary-text)] tabular-nums whitespace-nowrap min-[1100px]:mt-[1px]">
-              {formatPoints(points)}
-            </span>
+            <div className="flex flex-col justify-center items-start leading-none">
+              <span className="hidden min-[1100px]:block font-heading text-[10px] leading-[12px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] whitespace-nowrap">
+                Balance
+              </span>
+              <span className="font-heading text-[14px] leading-[17px] font-bold text-[var(--text-primary)] tabular-nums whitespace-nowrap">
+                {formatPoints(points)}
+              </span>
+            </div>
           </div>
           <Link
             href={redeemHref}
-            className="w-[92px] h-full header-action-redeem text-white font-heading text-[14.5px] font-semibold flex items-center justify-center whitespace-nowrap shrink-0"
+            className="h-full px-4 rounded-[8px] header-action-redeem text-white font-heading text-[13.5px] font-semibold inline-flex items-center justify-center whitespace-nowrap shrink-0"
           >
             Redeem
           </Link>
