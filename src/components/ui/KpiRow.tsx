@@ -42,7 +42,7 @@ export function SegmentedDots({
           style={
             idx < filled
               ? {
-                  background: "var(--brand-gradient)",
+                  backgroundColor: "#D4764D",
                 }
               : undefined
           }
