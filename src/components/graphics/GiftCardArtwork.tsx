@@ -165,6 +165,8 @@ export function GiftCardArtwork({
   compact = false,
   hideCornerIcon = false,
   hideMeta = false,
+  hideAmount = false,
+  hideLogoMark = false,
   amountLabel = "From",
 }: {
   brand: string;
@@ -174,6 +176,8 @@ export function GiftCardArtwork({
   compact?: boolean;
   hideCornerIcon?: boolean;
   hideMeta?: boolean;
+  hideAmount?: boolean;
+  hideLogoMark?: boolean;
   amountLabel?: string;
 }) {
   const theme = BRAND_THEMES[brand] || {
@@ -185,12 +189,12 @@ export function GiftCardArtwork({
 
   return (
     <div
-      className={`relative w-full rounded-[14px] overflow-hidden flex flex-col justify-between text-white shadow-sm select-none ${
+      className={`relative w-full rounded-[13px] overflow-hidden flex flex-col justify-between text-white shadow-sm ring-1 ring-inset ring-white/15 select-none ${
         large
           ? "aspect-[1.85/1] p-5"
           : compact
           ? "aspect-[1.75/1] p-3.5"
-          : "h-[124px] sm:h-[132px] p-3.5"
+          : "aspect-[1.58/1] p-3.5"
       }`}
       style={{ background: theme.bg }}
     >
@@ -205,10 +209,18 @@ export function GiftCardArtwork({
         <circle cx="35" cy="180" r="65" stroke={theme.accent} strokeWidth="1.5" strokeDasharray="4 4" />
         <circle cx="268" cy="154" r="3.5" fill={theme.accent} fillOpacity="0.85" />
       </svg>
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.14) 100%)",
+        }}
+        aria-hidden="true"
+      />
 
       {/* Top Row: Brand Pill & Icon */}
       <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
-        <span className="px-2.5 py-0.5 rounded-full bg-white/18 backdrop-blur-xs text-[10px] font-medium tracking-wide text-white whitespace-nowrap truncate">
+        <span className="px-2.5 py-0.5 rounded-full bg-white/18 backdrop-blur-xs border border-white/15 text-[10px] font-medium tracking-wide text-white whitespace-nowrap truncate">
           {theme.badge}
         </span>
         {!hideCornerIcon && (
@@ -225,21 +237,23 @@ export function GiftCardArtwork({
       {/* Bottom Row: Brand Logo Mark, Wordmark & Optional Denomination */}
       <div className="relative z-10 flex items-end justify-between gap-2 min-w-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          {!compact && <BrandLogoMark brand={brand} />}
+          {!compact && !hideLogoMark && <BrandLogoMark brand={brand} />}
           <div className="min-w-0">
             <div
-              className={`font-bold tracking-[-0.02em] leading-tight whitespace-nowrap ${
-                large ? "text-[22px]" : compact ? "text-[16px]" : "text-[17px]"
+              className={`font-bold tracking-[-0.02em] leading-tight truncate ${
+                large ? "text-[22px]" : compact ? "text-[16px]" : "text-[18px]"
               }`}
             >
               {brand}
             </div>
             {!hideMeta && (
-              <div className="text-[11px] text-white/85 whitespace-nowrap">Digital Gift Card</div>
+              <div className="text-[11px] text-white/85 whitespace-nowrap">
+                {isCharity ? "Charity Donation" : "Digital Gift Card"}
+              </div>
             )}
           </div>
         </div>
-        {!hideMeta && (
+        {!hideMeta && !hideAmount && (
           <div className="text-right shrink-0">
             <div className="text-[9.5px] uppercase tracking-wider text-white/80">{amountLabel}</div>
             <div

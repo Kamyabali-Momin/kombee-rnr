@@ -31,6 +31,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Select } from "@/components/ui/Input";
 import { DigitalWalletCard } from "@/components/graphics/BrandVisuals";
+import { AppearancePreferences } from "@/components/employee/AppearancePreferences";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { EMPTY_STATES } from "@/lib/empty-states";
 import { GiftCardArtwork } from "@/components/graphics/GiftCardArtwork";
@@ -981,114 +982,10 @@ export function WalletAndOrders({
       {section === "preferences" && (
         <>
           <PageHeader
-            title="Notification & Language Preferences"
-            subtitle={`${user.name} (${user.employeeCode}) • ${user.email}`}
+            title="Appearance"
+            subtitle="Theme and display preferences for this device."
           />
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <Card className="lg:col-span-7">
-            <form onSubmit={savePrefs} className="space-y-4">
-              <div className="space-y-2.5">
-                <label className="flex items-center gap-2.5 text-[14px]">
-                  <input type="checkbox" checked={prefs.prefEmail} onChange={(e) => setPrefs({ ...prefs, prefEmail: e.target.checked })} className="accent-[var(--brand-primary)]" />
-                  Email notifications
-                </label>
-                <label className="flex items-center gap-2.5 text-[14px]">
-                  <input type="checkbox" checked={prefs.prefSms} onChange={(e) => setPrefs({ ...prefs, prefSms: e.target.checked })} className="accent-[var(--brand-primary)]" />
-                  SMS voucher delivery alerts
-                </label>
-                <label className="flex items-center gap-2.5 text-[14px]">
-                  <input type="checkbox" checked={prefs.prefInApp} onChange={(e) => setPrefs({ ...prefs, prefInApp: e.target.checked })} className="accent-[var(--brand-primary)]" />
-                  In-app inbox alerts
-                </label>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[13px] font-medium mb-1">Quiet Hours Start</label>
-                  <input type="time" value={prefs.quietHoursStart} onChange={(e) => setPrefs({ ...prefs, quietHoursStart: e.target.value })} className="w-full h-11 px-3 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px]" />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-medium mb-1">Quiet Hours End</label>
-                  <input type="time" value={prefs.quietHoursEnd} onChange={(e) => setPrefs({ ...prefs, quietHoursEnd: e.target.value })} className="w-full h-11 px-3 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[10px]" />
-                </div>
-              </div>
-              <Select
-                label="Preferred Language"
-                value={prefs.preferredLanguage}
-                onChange={(e) => setPrefs({ ...prefs, preferredLanguage: e.target.value })}
-              >
-                <option value="en">English (India)</option>
-                <option value="hi">हिन्दी (Hindi — Coming Soon)</option>
-              </Select>
-              <div className="pt-3 border-t border-[var(--divider)]">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <label className="block text-[13px] font-medium text-[var(--text-secondary)]">
-                    Appearance (Theme)
-                  </label>
-                  <span className="text-[11px] text-[var(--text-muted)]">Applies immediately</span>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => theme === "dark" && toggleTheme()}
-                    className={`h-11 px-3 rounded-[10px] border text-[13px] font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors ${
-                      theme === "light"
-                        ? "border-[#B84A0F] bg-[#F57F4D]/12 text-[var(--brand-primary-text)] font-semibold"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
-                    }`}
-                  >
-                    <Sun className="w-4 h-4" />
-                    <span>Light Mode</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => theme === "light" && toggleTheme()}
-                    className={`h-11 px-3 rounded-[10px] border text-[13px] font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors ${
-                      theme === "dark"
-                        ? "border-[#F57F4D] bg-[#F57F4D]/15 text-[#FF9A6E]"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
-                    }`}
-                  >
-                    <Moon className="w-4 h-4" />
-                    <span>Dark Mode</span>
-                  </button>
-                </div>
-              </div>
-              <Button type="submit">Save Preferences</Button>
-            </form>
-          </Card>
-          <Card className="lg:col-span-5 space-y-4">
-            <h2 className="font-heading text-[16px] font-semibold text-[var(--text-primary)]">
-              Account &amp; Delivery Summary
-            </h2>
-            <div className="space-y-2.5 text-[13px] text-[var(--text-secondary)]">
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--divider)]">
-                <span className="text-[var(--text-muted)]">Active Theme</span>
-                <span className="font-semibold text-[var(--text-primary)] capitalize">{theme} Mode</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--divider)]">
-                <span className="text-[var(--text-muted)]">Quiet Hours</span>
-                <span className="font-semibold text-[var(--text-primary)] tabular-nums">
-                  {prefs.quietHoursStart} – {prefs.quietHoursEnd}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--divider)]">
-                <span className="text-[var(--text-muted)]">Language</span>
-                <span className="font-semibold text-[var(--text-primary)]">
-                  {prefs.preferredLanguage === "hi" ? "हिन्दी (Hindi)" : "English (India)"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--text-muted)]">Active Channels</span>
-                <span className="font-semibold text-[var(--text-primary)]">
-                  {[prefs.prefEmail && "Email", prefs.prefSms && "SMS", prefs.prefInApp && "In-App"].filter(Boolean).join(", ") || "None"}
-                </span>
-              </div>
-            </div>
-            <p className="text-[12px] text-[var(--text-muted)] leading-[18px]">
-              Theme changes apply immediately across this browser. Click <strong>Save Preferences</strong> to persist channel, quiet-hour, and language settings.
-            </p>
-          </Card>
-          </div>
+          <AppearancePreferences prefs={prefs} setPrefs={setPrefs} savePrefs={savePrefs} />
         </>
       )}
     </div>

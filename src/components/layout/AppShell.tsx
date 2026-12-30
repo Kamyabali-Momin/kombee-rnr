@@ -180,6 +180,44 @@ const MOBILE_BOTTOM_NAV: Record<
   ],
 };
 
+function getShortNavLabel(label: string): string {
+  const map: Record<string, string> = {
+    "Recognition Feed": "Feed",
+    "Give Recognition": "Give",
+    "My Recognitions": "Kudos",
+    "My Wallet": "Wallet",
+    "Rewards Marketplace": "Rewards",
+    "My Orders": "Orders",
+    Achievements: "Badges",
+    Celebrations: "Events",
+    Notifications: "Alerts",
+    Preferences: "Settings",
+    "Team Overview": "Team",
+    "Approvals Inbox": "Approvals",
+    "Pending Approvals": "Approvals",
+    "Award Nominations": "Nominate",
+    "Budget Summary": "Budget",
+    "Employee Master": "Staff",
+    "Company Values": "Values",
+    "Awards & Rules": "Awards",
+    "Reward Catalogue": "Rewards",
+    "Financial Reports": "Reports",
+    "Points Ledger": "Ledger",
+    "GST Invoices": "Invoices",
+    "Redemptions & Recon": "Orders",
+    "Payroll Export": "Payroll",
+    "Audit Logs": "Logs",
+    "Activity Logs": "Logs",
+    "Organisations": "Orgs",
+    "Subscription Plans": "Plans",
+    "Trial Management": "Trials",
+    Integrations: "Connect",
+  };
+  if (map[label]) return map[label];
+  const first = label.split(/\s+/)[0];
+  return first.length > 9 ? `${first.slice(0, 8)}…` : first;
+}
+
 export function AppShell({
   user,
   unreadCount = 0,
@@ -200,12 +238,46 @@ export function AppShell({
   const [switchingRole, setSwitchingRole] = useState(false);
   const [sidebarProfileOpen, setSidebarProfileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [showCollapsedLabels, setShowCollapsedLabels] = useState(true);
+  const [lockCollapsedSidebar, setLockCollapsedSidebar] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const [indicator, setIndicator] = useState<{ top: number; height: number; ready: boolean }>({
     top: 0,
     height: 42,
     ready: false,
   });
+
+  useEffect(() => {
+    const syncDisplayPrefs = () => {
+      try {
+        const raw = localStorage.getItem("kombee-display-prefs");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          setShowCollapsedLabels(parsed.showCollapsedLabels !== false);
+          const locked = Boolean(parsed.lockCollapsedSidebar);
+          setLockCollapsedSidebar(locked);
+          if (locked) setSidebarCollapsed(true);
+          document.documentElement.setAttribute(
+            "data-density",
+            parsed.density === "compact" ? "compact" : "comfortable"
+          );
+          document.documentElement.setAttribute(
+            "data-reduce-motion",
+            parsed.reduceMotion ? "true" : "false"
+          );
+        }
+      } catch {
+        // ignore storage errors
+      }
+    };
+    syncDisplayPrefs();
+    window.addEventListener("kombee-display-prefs-change", syncDisplayPrefs);
+    window.addEventListener("storage", syncDisplayPrefs);
+    return () => {
+      window.removeEventListener("kombee-display-prefs-change", syncDisplayPrefs);
+      window.removeEventListener("storage", syncDisplayPrefs);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -245,7 +317,7 @@ export function AppShell({
     updateIndicator();
     const timer = window.setTimeout(updateIndicator, 250);
     return () => window.clearTimeout(timer);
-  }, [pathname, user.activeRole, sidebarCollapsed]);
+  }, [pathname, user.activeRole, sidebarCollapsed, showCollapsedLabels]);
 
   async function handleRoleSwitch(role: RoleKey, mode: "role_context" | "demo_account") {
     setSwitchingRole(true);
@@ -301,26 +373,28 @@ export function AppShell({
   return (
     <SessionProvider user={user}>
       <div className="min-h-[100dvh] w-full flex bg-[var(--bg-sidebar)] text-[var(--text-primary)]">
-        {/* Desktop Sidebar — Smoothly Collapsible (266px <-> 78px), cream #FEF9F1 */}
+        {/* Desktop Sidebar — Smoothly Collapsible (266px <-> 88px/78px), cream #FEF9F1 */}
         <aside
           className={cn(
             "hidden lg:flex flex-col bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30 transition-[width] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-            sidebarCollapsed ? "w-[78px]" : "w-[266px]"
+            sidebarCollapsed ? (showCollapsedLabels ? "w-[88px]" : "w-[78px]") : "w-[266px]"
           )}
         >
           {/* Visible Sidebar Collapse / Expand Toggle */}
-          <button
-            type="button"
-            onClick={toggleSidebarCollapse}
-            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className={cn(
-              "absolute z-40 w-8 h-8 rounded-[9px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:text-[#F5804A] hover:border-[#F5804A] hover:bg-[var(--bg-hover)] shadow-sm flex items-center justify-center cursor-pointer transition-all duration-[200ms] ease",
-              sidebarCollapsed ? "-right-4 top-[28px]" : "right-4 top-[28px]"
-            )}
-          >
-            <PanelLeft className="w-[18px] h-[18px]" strokeWidth={1.85} />
-          </button>
+          {!lockCollapsedSidebar && (
+            <button
+              type="button"
+              onClick={toggleSidebarCollapse}
+              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className={cn(
+                "absolute z-40 w-8 h-8 rounded-[9px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:text-[#F5804A] hover:border-[#F5804A] hover:bg-[var(--bg-hover)] shadow-sm flex items-center justify-center cursor-pointer transition-all duration-[200ms] ease",
+                sidebarCollapsed ? "-right-4 top-[28px]" : "right-4 top-[28px]"
+              )}
+            >
+              <PanelLeft className="w-[18px] h-[18px]" strokeWidth={1.85} />
+            </button>
+          )}
 
           {/* 1. Logo Area: height 88px */}
           <div
@@ -398,22 +472,34 @@ export function AppShell({
                         title={sidebarCollapsed ? item.label : undefined}
                         aria-label={item.label}
                         className={cn(
-                          "group font-heading flex items-center h-[42px] rounded-[10px] text-[14.5px] leading-[20px] font-medium transition-all duration-[180ms] ease",
-                          sidebarCollapsed ? "justify-center px-0" : "gap-[14px] px-3",
+                          "group font-heading flex items-center rounded-[10px] transition-all duration-[180ms] ease",
+                          sidebarCollapsed
+                            ? showCollapsedLabels
+                              ? "flex-col justify-center gap-1 py-2 px-1 min-h-[54px] text-[10.5px] leading-[12px] font-medium"
+                              : "justify-center h-[42px] px-0 text-[14.5px] font-medium"
+                            : "h-[42px] gap-[14px] px-3 text-[14.5px] leading-[20px] font-medium",
                           active
                             ? "text-[var(--brand-primary-text)]"
                             : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                         )}
                       >
                         <Icon
-                          size={21}
+                          size={sidebarCollapsed && showCollapsedLabels ? 20 : 21}
                           weight={active ? "fill" : "regular"}
                           className={cn(
                             "shrink-0 transition-colors duration-[180ms] ease",
                             active ? "text-[var(--brand-primary-text)] icon-active-scale" : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
                           )}
                         />
-                        {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                        {sidebarCollapsed ? (
+                          showCollapsedLabels ? (
+                            <span className="truncate max-w-full text-center leading-[12px]">
+                              {getShortNavLabel(item.label)}
+                            </span>
+                          ) : null
+                        ) : (
+                          <span className="truncate">{item.label}</span>
+                        )}
                       </Link>
                     );
                   })}

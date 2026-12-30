@@ -478,9 +478,6 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
               <Link href="/employee/wallet" className="text-[var(--text-secondary)] hover:text-[var(--brand-primary-text)]">
                 → View My Points Wallet
               </Link>
-              <Link href="/employee/marketplace" className="text-[var(--text-secondary)] hover:text-[var(--brand-primary-text)]">
-                → Browse Gift Card Marketplace
-              </Link>
               <Link href="/employee/achievements" className="text-[var(--text-secondary)] hover:text-[var(--brand-primary-text)]">
                 → Badges &amp; Challenges
               </Link>

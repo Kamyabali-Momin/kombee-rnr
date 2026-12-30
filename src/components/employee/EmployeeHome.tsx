@@ -210,12 +210,6 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 shrink-0">
             <Link
-              href="/employee/marketplace"
-              className="text-[12px] sm:text-[13px] font-medium text-[var(--text-secondary)] hover:text-[#F5804A] transition-colors whitespace-nowrap"
-            >
-              Rewards Marketplace →
-            </Link>
-            <Link
               href="/employee/feed"
               className="text-[12px] sm:text-[13px] font-semibold text-[#F5804A] hover:opacity-80 transition-opacity whitespace-nowrap"
             >

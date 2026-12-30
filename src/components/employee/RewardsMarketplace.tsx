@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Drawer } from "@/components/ui/Drawer";
 import { Select } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { GiftCardArtwork, getBrandTextColor } from "@/components/graphics/GiftCardArtwork";
+import { GiftCardArtwork } from "@/components/graphics/GiftCardArtwork";
 import { SuccessCelebrationGraphic } from "@/components/graphics/BrandVisuals";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { EMPTY_STATES } from "@/lib/empty-states";
@@ -331,7 +331,7 @@ export function RewardsMarketplace({
       <div className="flex flex-col lg:flex-row gap-5 items-start">
         {/* Left-Rail Faceted Filters (Desktop) */}
         {!wishlistOnly && (
-          <Card padding="none" className="hidden lg:block w-[228px] xl:w-[244px] shrink-0 p-4 space-y-4">
+          <Card padding="none" className="hidden lg:block w-[216px] xl:w-[224px] shrink-0 p-4 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[var(--divider)]">
               <h2 className="text-[13px] font-semibold text-[var(--text-primary)]">Filters</h2>
               <button
@@ -477,12 +477,12 @@ export function RewardsMarketplace({
           </Card>
         )}
 
-        {/* Gift Card Grid (4 cols >=1440px, 3 cols 1280-1439px, 2 cols 480-1279px when filter rail is open) */}
+        {/* Responsive Gift Card Grid (4 cols on desktop, scales down cleanly by device) */}
         <div className="w-full flex-1 min-w-0">
           {loading ? (
-            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 min-[1440px]:grid-cols-4 gap-4 sm:gap-5">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="surface-card h-64 animate-pulse" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                <div key={i} className="surface-card rounded-[16px] h-[272px] animate-pulse" />
               ))}
             </div>
           ) : filtered.length === 0 ? (
@@ -508,31 +508,36 @@ export function RewardsMarketplace({
               />
             )
           ) : (
-            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 min-[1440px]:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {filtered.map((item) => {
                 const minPts = Math.ceil((item.denominations[0] || 250) / rate);
                 const canAfford = walletPts >= minPts;
-                const brandColor = getBrandTextColor(item.brand);
                 const animState = wishlistAnim[item.id];
+                const denomSummary = item.denominations
+                  .map((d) => `₹${d.toLocaleString("en-IN")}`)
+                  .join(" • ");
                 return (
                   <Card
                     key={item.id}
-                    padding="sm"
-                    className="flex flex-col justify-between gap-2.5 sm:gap-3 p-3 sm:p-4 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 min-w-0"
+                    padding="none"
+                    className="group flex flex-col justify-between h-full rounded-[16px] p-3 border border-[var(--border-subtle)] hover:border-[#F57F4D]/40 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(11,27,63,0.08)] transition-all duration-200 min-w-0"
                   >
-                    <div className="space-y-2.5 sm:space-y-3 min-w-0">
-                      <div className="relative">
-                        <GiftCardArtwork
-                          brand={item.brand}
-                          minDenomInr={item.denominations[0] || 250}
-                          isCharity={item.deliveryFormat === "CHARITY_DONATION"}
-                          hideCornerIcon
-                          hideMeta
-                        />
+                    <div className="space-y-3 min-w-0">
+                      <div className="relative rounded-[13px] overflow-hidden">
+                        <div className="transition-transform duration-300 ease-out group-hover:scale-[1.02]">
+                          <GiftCardArtwork
+                            brand={item.brand}
+                            minDenomInr={item.denominations[0] || 250}
+                            isCharity={item.deliveryFormat === "CHARITY_DONATION"}
+                            hideCornerIcon
+                            hideAmount
+                            hideLogoMark
+                          />
+                        </div>
                         <button
                           onClick={() => toggleWishlist(item.id)}
                           aria-label="Toggle wishlist"
-                          className={`absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/95 text-[#111723] flex items-center justify-center shadow-xs hover:scale-110 transition-transform cursor-pointer z-20 ${
+                          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 border border-black/5 text-[#111723] flex items-center justify-center shadow-sm hover:scale-110 transition-transform cursor-pointer z-20 ${
                             animState === "add"
                               ? "animate-heart-add"
                               : animState === "remove"
@@ -548,31 +553,37 @@ export function RewardsMarketplace({
                         </button>
                       </div>
 
-                      <div className="min-w-0">
-                        <div className="text-[13px] sm:text-[14px] font-semibold text-[var(--text-primary)] line-clamp-2 leading-[1.35]">
+                      <div className="px-0.5 space-y-1 min-w-0">
+                        <h3
+                          title={item.title}
+                          className="text-[14px] font-semibold text-[var(--text-primary)] truncate leading-[1.35]"
+                        >
                           {item.title}
-                        </div>
-                        <div className="text-[11px] sm:text-[12px] text-[var(--text-muted)] mt-0.5 break-words">
-                          {item.denominations.map((d) => `₹${d}`).join(" • ")}
-                        </div>
+                        </h3>
+                        <p
+                          title={denomSummary}
+                          className="text-[11.5px] text-[var(--text-muted)] truncate tabular-nums"
+                        >
+                          {denomSummary}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-[var(--divider)] flex items-center justify-between gap-2">
+                    <div className="mt-3 pt-2.5 px-0.5 border-t border-[var(--divider)] flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <div
-                          className="text-[13px] sm:text-[14px] font-bold tabular-nums whitespace-nowrap"
-                          style={{ color: brandColor }}
+                          className="text-[14px] font-bold tabular-nums whitespace-nowrap"
+                          style={{ color: "#D4764D" }}
                         >
                           {formatPoints(minPts)}
                         </div>
-                        <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)]">
-                          {canAfford ? "Eligible" : "Low balance"}
+                        <div className="text-[11px] text-[var(--text-muted)] truncate">
+                          {!item.inStock ? "Out of stock" : canAfford ? "Eligible" : "Low balance"}
                         </div>
                       </div>
                       <Button
                         size="sm"
-                        className="h-8 px-2.5 sm:px-3 text-[12px] shrink-0"
+                        className="h-[34px] px-3 2xl:px-4 rounded-[9px] text-[12px] font-semibold shrink-0"
                         disabled={!item.inStock}
                         onClick={() => openCheckout(item)}
                       >
