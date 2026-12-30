@@ -147,10 +147,47 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
         }
       />
 
+      {/* Compact Horizontal Filter Bar below xl (keeps first post visible at 768x992 & 1040x800) */}
+      <div className="xl:hidden flex flex-wrap items-center gap-2">
+        {[
+          { key: "all", label: "All Kudos" },
+          { key: "received", label: "Received" },
+          { key: "sent", label: "Sent by Me" },
+        ].map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setScope(t.key as "all" | "received" | "sent")}
+            className={`px-3 h-9 rounded-full text-[12px] font-semibold border cursor-pointer transition-colors whitespace-nowrap ${
+              scope === t.key
+                ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[#F57F4D]"
+                : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+        <span className="h-5 w-px bg-[var(--divider)] mx-0.5 hidden sm:inline-block" aria-hidden="true" />
+        {values.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            onClick={() => setValueFilter(valueFilter === v.id ? "" : v.id)}
+            className={`px-2.5 h-8 rounded-full text-[12px] font-medium border cursor-pointer transition-colors whitespace-nowrap ${
+              valueFilter === v.id
+                ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
+                : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
+            }`}
+          >
+            {v.name}
+          </button>
+        ))}
+      </div>
+
       {/* Balanced 3-Column Social Workspace — 3-col on xl+ so 1040px stays spacious */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* Left Rail: Pinned Feed Scope & Company Values Filter */}
-        <aside className="xl:col-span-3 space-y-4 xl:sticky xl:top-[132px] xl:self-start xl:max-h-[calc(100dvh-148px)] xl:overflow-y-auto no-scrollbar min-w-0">
+        {/* Left Rail: Pinned Feed Scope & Company Values Filter (Desktop xl+) */}
+        <aside className="hidden xl:block xl:col-span-3 space-y-4 xl:sticky xl:top-[132px] xl:self-start xl:max-h-[calc(100dvh-148px)] xl:overflow-y-auto no-scrollbar min-w-0">
           <Card padding="sm" className="space-y-3">
             <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Feed View
@@ -197,7 +234,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                   onClick={() => setValueFilter(valueFilter === v.id ? "" : v.id)}
                   className={`px-2.5 py-1 rounded-full text-[12px] font-medium border cursor-pointer transition-colors ${
                     valueFilter === v.id
-                      ? "[background:var(--brand-gradient)] text-white font-semibold border-transparent"
+                      ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
                       : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
                   }`}
                 >

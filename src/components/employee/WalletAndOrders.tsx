@@ -293,8 +293,8 @@ export function WalletAndOrders({
               <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">Transaction History</h2>
             </div>
 
-            {/* Mobile Card View */}
-            <div className="md:hidden divide-y divide-[var(--divider)]">
+            {/* Mobile & Tablet Card View (prevents cramped wrapping at 1040px) */}
+            <div className="min-[1100px]:hidden divide-y divide-[var(--divider)]">
               {transactions.map((t) => {
                 const label =
                   {
@@ -336,21 +336,21 @@ export function WalletAndOrders({
             </div>
 
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden min-[1100px]:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
                 <thead>
                   <tr className="h-12 border-b border-[var(--divider)] text-[12px] text-[var(--text-muted)]">
-                    <th className="px-5">Date</th>
+                    <th className="px-5 whitespace-nowrap">Date</th>
                     <th className="px-5">Reference &amp; Reason</th>
-                    <th className="px-5">Type</th>
-                    <th className="px-5 text-right">Points</th>
-                    <th className="px-5 text-right">Balance After</th>
+                    <th className="px-5 whitespace-nowrap">Type</th>
+                    <th className="px-5 text-right whitespace-nowrap">Points</th>
+                    <th className="px-5 text-right whitespace-nowrap">Balance After</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--divider)]">
                   {transactions.map((t) => (
                     <tr key={t.id} className="min-h-[60px] hover:bg-[var(--bg-hover)]">
-                      <td className="px-5 py-3 text-[var(--text-muted)]">{formatDateTime(t.createdAt)}</td>
+                      <td className="px-5 py-3 text-[var(--text-muted)] whitespace-nowrap">{formatDateTime(t.createdAt)}</td>
                       <td className="px-5 py-3">
                         <div className="font-medium text-[var(--text-primary)]">{formatReasonText(t.reason)}</div>
                         <div className="text-[12px] text-[var(--text-muted)]">Ref: {t.referenceId.length > 16 ? t.referenceId.slice(0, 8).toUpperCase() : t.referenceId}</div>
@@ -376,7 +376,7 @@ export function WalletAndOrders({
                       >
                         {t.pointsSigned >= 0 ? `+${t.pointsSigned}` : t.pointsSigned}
                       </td>
-                      <td className="px-5 py-3 text-right tabular-nums font-medium">{t.balanceAfter} pts</td>
+                      <td className="px-5 py-3 text-right tabular-nums font-medium whitespace-nowrap">{t.balanceAfter} pts</td>
                     </tr>
                   ))}
                 </tbody>
@@ -650,6 +650,7 @@ export function WalletAndOrders({
           <PageHeader
             title="Notifications Inbox"
             subtitle="Stay updated on kudos received, approvals, and voucher deliveries"
+            showUtilities={false}
             action={
               <Button variant="outline" size="sm" icon={<CheckCheck className="w-4 h-4" />} onClick={markAllRead}>
                 Mark all read
@@ -670,7 +671,7 @@ export function WalletAndOrders({
                       <span className="font-medium text-[14px] text-[var(--text-primary)]">{n.title}</span>
                       <span className="text-[12px] text-[var(--text-muted)]">{formatDateTime(n.createdAt)}</span>
                     </div>
-                    <p className="text-[13px] text-[var(--text-secondary)] mt-1">{n.body}</p>
+                    <p className="text-[13px] text-[var(--text-secondary)] mt-1">{formatReasonText(n.body)}</p>
                   </div>
                 ))}
               </div>
@@ -966,7 +967,7 @@ export function WalletAndOrders({
                     onClick={() => theme === "dark" && toggleTheme()}
                     className={`h-11 px-3 rounded-[10px] border text-[13px] font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors ${
                       theme === "light"
-                        ? "border-[#F57F4D] bg-[#F57F4D]/10 text-[#F57F4D]"
+                        ? "border-[#B84A0F] bg-[#F57F4D]/12 text-[var(--brand-primary-text)] font-semibold"
                         : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >

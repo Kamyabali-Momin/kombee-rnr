@@ -19,7 +19,7 @@
   --brand-deep: #0B1B3F;
 
   --brand-primary: #F5804A;
-  --brand-primary-text: #F5804A;
+  --brand-primary-text: #B84A0F;
   --brand-primary-hover: #E86F3D;
   --brand-secondary: #FDB600;
   --brand-gradient: linear-gradient(90deg, #F5804A 0%, #FDB600 100%);
@@ -42,7 +42,7 @@
 
   --text-primary: #0B1B3F;
   --text-secondary: #475467;
-  --text-muted: #5F6B7E;
+  --text-muted: #5F6673;
 
   --border-subtle: rgba(174, 174, 174, 0.32);
   --border-panel: #AEAEAE;
@@ -53,12 +53,12 @@
   --btn-primary-text: #FFFFFF;
 
   --positive-accent: #3ED6FF;
-  --positive-text: #16A34A;
-  --positive-bg: rgba(22, 163, 74, 0.10);
-  --negative-text: #DC2626;
-  --negative-bg: rgba(220, 38, 38, 0.08);
-  --warning-text: #D97706;
-  --warning-bg: rgba(217, 119, 6, 0.10);
+  --positive-text: #0F7A3D;
+  --positive-bg: rgba(15, 122, 61, 0.10);
+  --negative-text: #B91C1C;
+  --negative-bg: rgba(185, 28, 28, 0.08);
+  --warning-text: #A14A05;
+  --warning-bg: rgba(161, 74, 5, 0.10);
 
   --hatch-stroke: rgba(62, 214, 255, 0.28);
   --chart-grid: rgba(4, 27, 61, 0.07);
@@ -151,6 +151,12 @@
 
 * {
   box-sizing: border-box;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 html,

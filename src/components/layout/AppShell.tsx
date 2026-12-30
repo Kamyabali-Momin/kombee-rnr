@@ -326,7 +326,7 @@ export function AppShell({
                         className={cn(
                           "group font-heading flex items-center gap-[14px] h-[42px] px-3 rounded-[10px] text-[14.5px] leading-[20px] font-medium transition-colors duration-[180ms] ease",
                           active
-                            ? "text-[#F0713A]"
+                            ? "text-[var(--brand-primary-text)]"
                             : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                         )}
                       >
@@ -335,7 +335,7 @@ export function AppShell({
                           weight={active ? "fill" : "regular"}
                           className={cn(
                             "shrink-0 transition-colors duration-[180ms] ease",
-                            active ? "text-[#F0713A] icon-active-scale" : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
+                            active ? "text-[var(--brand-primary-text)] icon-active-scale" : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
                           )}
                         />
                         <span className="truncate">{item.label}</span>
@@ -576,7 +576,7 @@ export function AppShell({
 
         {/* Floating Role Switcher (Bottom-Right) — demo list only when NEXT_PUBLIC_ENABLE_DEMO_ROLE_SWITCH="true" */}
         {(process.env.NEXT_PUBLIC_ENABLE_DEMO_ROLE_SWITCH === "true" || user.roles.length > 1) && (
-        <div className="fixed bottom-20 lg:bottom-5 right-4 lg:right-5 z-40">
+        <div className="fixed bottom-[76px] lg:bottom-5 right-4 lg:right-5 z-40">
           {roleSwitcherOpen && (
             <>
               <div
