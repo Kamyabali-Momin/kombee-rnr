@@ -456,6 +456,44 @@ body {
   }
 }
 
+.drawer-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-body > form,
+.drawer-body > div {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.drawer-body > form > :last-child:has(button),
+.drawer-body > div > :last-child:has(button) {
+  margin-top: auto;
+  position: sticky;
+  bottom: -20px;
+  margin-left: -20px;
+  margin-right: -20px;
+  margin-bottom: -20px;
+  padding: 16px 20px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--divider);
+  z-index: 10;
+}
+
+@media (min-width: 640px) {
+  .drawer-body > form > :last-child:has(button),
+  .drawer-body > div > :last-child:has(button) {
+    bottom: -24px;
+    margin-left: -24px;
+    margin-right: -24px;
+    margin-bottom: -24px;
+    padding: 16px 24px 20px;
+  }
+}
+
 .animate-backdrop-fade {
   animation: backdropFade 220ms ease-out both;
 }
