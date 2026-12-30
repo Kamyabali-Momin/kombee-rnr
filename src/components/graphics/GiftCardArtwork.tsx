@@ -164,6 +164,7 @@ export function GiftCardArtwork({
   large = false,
   compact = false,
   hideCornerIcon = false,
+  hideMeta = false,
   amountLabel = "From",
 }: {
   brand: string;
@@ -172,6 +173,7 @@ export function GiftCardArtwork({
   large?: boolean;
   compact?: boolean;
   hideCornerIcon?: boolean;
+  hideMeta?: boolean;
   amountLabel?: string;
 }) {
   const theme = BRAND_THEMES[brand] || {
@@ -183,8 +185,12 @@ export function GiftCardArtwork({
 
   return (
     <div
-      className={`relative w-full aspect-[1.6/1] rounded-[14px] overflow-hidden flex flex-col justify-between text-white shadow-sm select-none ${
-        compact ? "p-3.5" : "p-4"
+      className={`relative w-full rounded-[14px] overflow-hidden flex flex-col justify-between text-white shadow-sm select-none ${
+        large
+          ? "aspect-[1.85/1] p-5"
+          : compact
+          ? "aspect-[1.75/1] p-3.5"
+          : "h-[124px] sm:h-[132px] p-3.5"
       }`}
       style={{ background: theme.bg }}
     >
@@ -216,30 +222,34 @@ export function GiftCardArtwork({
         )}
       </div>
 
-      {/* Center / Bottom Row: Brand Logo Mark, Wordmark & Denomination */}
+      {/* Bottom Row: Brand Logo Mark, Wordmark & Optional Denomination */}
       <div className="relative z-10 flex items-end justify-between gap-2 min-w-0">
         <div className="flex items-center gap-2.5 min-w-0">
           {!compact && <BrandLogoMark brand={brand} />}
           <div className="min-w-0">
             <div
               className={`font-bold tracking-[-0.02em] leading-tight whitespace-nowrap ${
-                large ? "text-[24px]" : compact ? "text-[16px]" : "text-[17px]"
+                large ? "text-[22px]" : compact ? "text-[16px]" : "text-[17px]"
               }`}
             >
               {brand}
             </div>
-            <div className="text-[11px] text-white/85 whitespace-nowrap">Digital Gift Card</div>
+            {!hideMeta && (
+              <div className="text-[11px] text-white/85 whitespace-nowrap">Digital Gift Card</div>
+            )}
           </div>
         </div>
-        <div className="text-right shrink-0">
-          <div className="text-[9.5px] uppercase tracking-wider text-white/80">{amountLabel}</div>
-          <div
-            className={`font-bold tabular-nums whitespace-nowrap ${compact ? "text-[13px]" : "text-[14px]"}`}
-            style={{ color: theme.accent }}
-          >
-            ₹{minDenomInr}
+        {!hideMeta && (
+          <div className="text-right shrink-0">
+            <div className="text-[9.5px] uppercase tracking-wider text-white/80">{amountLabel}</div>
+            <div
+              className={`font-bold tabular-nums whitespace-nowrap ${compact ? "text-[13px]" : "text-[14px]"}`}
+              style={{ color: theme.accent }}
+            >
+              ₹{minDenomInr}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

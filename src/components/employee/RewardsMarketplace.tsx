@@ -508,6 +508,7 @@ export function RewardsMarketplace({
                           minDenomInr={item.denominations[0] || 250}
                           isCharity={item.deliveryFormat === "CHARITY_DONATION"}
                           hideCornerIcon
+                          hideMeta
                         />
                         <button
                           onClick={() => toggleWishlist(item.id)}
