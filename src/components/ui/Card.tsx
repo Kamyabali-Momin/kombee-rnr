@@ -50,9 +50,9 @@ export function KpiCard({
       className="flex flex-col justify-between min-h-[124px] p-5 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 text-[13px] leading-[18px] font-medium text-[var(--text-secondary)] truncate">
-          <span className="w-2 h-2 rounded-full bg-[#F57F4D] shrink-0" />
-          <span className="truncate">{label}</span>
+        <span className="inline-flex items-start gap-2 text-[13px] leading-[18px] font-medium text-[var(--text-secondary)] min-w-0">
+          <span className="w-2 h-2 rounded-full bg-[#F57F4D] shrink-0 mt-1.5" />
+          <span className="break-words">{label}</span>
         </span>
         {icon && (
           <div className="w-8 h-8 rounded-[9px] [background:var(--brand-gradient-tint)] text-[#F57F4D] flex items-center justify-center shrink-0">
@@ -76,7 +76,7 @@ export function KpiCard({
                 {trend.text}
               </span>
             )}
-            {subtext && <span className="truncate">{subtext}</span>}
+            {subtext && <span className="break-words leading-tight">{subtext}</span>}
           </div>
         )}
       </div>

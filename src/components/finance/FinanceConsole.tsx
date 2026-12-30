@@ -12,7 +12,7 @@ import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { computeTenantBudgetSummary } from "@/lib/budget-summary";
 import { useToast } from "@/components/ui/Toast";
-import { formatDate, formatInr, formatPoints } from "@/lib/format";
+import { formatDate, formatInr, formatPoints, formatReasonText } from "@/lib/format";
 
 const TX_TYPE_LABELS: Record<string, string> = {
   CREDIT_KUDOS: "Recognition Received",
@@ -543,7 +543,7 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                       {t.pointsSigned >= 0 ? `+${t.pointsSigned}` : t.pointsSigned} pts
                     </span>
                   </div>
-                  <div className="text-[12px] text-[var(--text-secondary)]">{t.reason}</div>
+                  <div className="text-[12px] text-[var(--text-secondary)]">{formatReasonText(t.reason)}</div>
                   <div className="flex items-center justify-between text-[12px]">
                     <Badge variant="neutral">{TX_TYPE_LABELS[t.type] || t.type}</Badge>
                     <span className="font-medium tabular-nums">{formatInr(t.inrValue)}</span>

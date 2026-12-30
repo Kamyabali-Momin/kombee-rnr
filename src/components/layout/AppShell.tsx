@@ -310,7 +310,7 @@ export function AppShell({
             {navGroups.map((group, idx) => (
               <div key={idx} className={cn("relative z-10", idx === 0 ? "mt-2" : "mt-[26px]")}>
                 {group.title && (
-                  <div className="px-3 mb-[10px] text-[11.5px] font-bold uppercase tracking-[0.04em] text-[#A7ADBA]">
+                  <div className="px-3 mb-[10px] text-[11.5px] font-bold uppercase tracking-[0.04em] text-[var(--text-muted)]">
                     {group.title}
                   </div>
                 )}

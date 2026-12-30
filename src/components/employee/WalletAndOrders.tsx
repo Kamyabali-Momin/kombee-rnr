@@ -35,7 +35,7 @@ import { GiftCardArtwork } from "@/components/graphics/GiftCardArtwork";
 import { RecognitionArtworkCard } from "@/components/graphics/RecognitionArtwork";
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
-import { formatDate, formatDateTime, formatInr, formatPoints, getMonthDayInTimeZone } from "@/lib/format";
+import { formatDate, formatDateTime, formatInr, formatPoints, formatReasonText, getMonthDayInTimeZone } from "@/lib/format";
 import { cachedFetch, getCached } from "@/lib/client-cache";
 
 export function WalletAndOrders({
@@ -261,7 +261,7 @@ export function WalletAndOrders({
             }
           />
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4">
             <KpiCard
               label="Total Lifetime Earned"
               value={formatPoints(lifetimeEarnedPts)}
@@ -311,7 +311,7 @@ export function WalletAndOrders({
                   <div key={t.id} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="font-semibold text-[14px] text-[var(--text-primary)]">{t.reason}</div>
+                        <div className="font-semibold text-[14px] text-[var(--text-primary)]">{formatReasonText(t.reason)}</div>
                         <div className="text-[12px] text-[var(--text-muted)] mt-0.5">
                           {formatDateTime(t.createdAt)} • Ref: {t.referenceId.length > 16 ? t.referenceId.slice(0, 8).toUpperCase() : t.referenceId}
                         </div>
@@ -352,7 +352,7 @@ export function WalletAndOrders({
                     <tr key={t.id} className="min-h-[60px] hover:bg-[var(--bg-hover)]">
                       <td className="px-5 py-3 text-[var(--text-muted)]">{formatDateTime(t.createdAt)}</td>
                       <td className="px-5 py-3">
-                        <div className="font-medium text-[var(--text-primary)]">{t.reason}</div>
+                        <div className="font-medium text-[var(--text-primary)]">{formatReasonText(t.reason)}</div>
                         <div className="text-[12px] text-[var(--text-muted)]">Ref: {t.referenceId.length > 16 ? t.referenceId.slice(0, 8).toUpperCase() : t.referenceId}</div>
                       </td>
                       <td className="px-5 py-3">
@@ -575,20 +575,33 @@ export function WalletAndOrders({
               <h2 className="text-[16px] font-semibold">Today&apos;s Milestones</h2>
             </div>
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              <RecognitionArtworkCard
-                theme="BIRTHDAY"
-                recipientName="Ananya Sharma"
-                awardTitle="Happy Birthday!"
-                points={500}
-                dateLabel="Today"
-              />
-              <RecognitionArtworkCard
-                theme="ANNIVERSARY"
-                recipientName="Rohan Kulkarni"
-                awardTitle="5-Year Work Anniversary"
-                points={1000}
-                dateLabel="Today"
-              />
+              {(() => {
+                const tz = (user.tenant as { timezone?: string } | null)?.timezone || "Asia/Kolkata";
+                const todayLabel = `Today • ${new Intl.DateTimeFormat("en-IN", {
+                  timeZone: tz,
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                }).format(new Date())}`;
+                return (
+                  <>
+                    <RecognitionArtworkCard
+                      theme="BIRTHDAY"
+                      recipientName="Ananya Sharma"
+                      awardTitle="Happy Birthday!"
+                      points={500}
+                      dateLabel={todayLabel}
+                    />
+                    <RecognitionArtworkCard
+                      theme="ANNIVERSARY"
+                      recipientName="Rohan Kulkarni"
+                      awardTitle="5-Year Work Anniversary"
+                      points={1000}
+                      dateLabel={todayLabel}
+                    />
+                  </>
+                );
+              })()}
             </div>
           </Card>
 
@@ -597,7 +610,7 @@ export function WalletAndOrders({
               <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">Upcoming Milestones</h2>
               <Badge variant="neutral">Next 30 Days</Badge>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
               {(() => {
                 const tz = (user.tenant as { timezone?: string } | null)?.timezone || "Asia/Kolkata";
                 const today = getMonthDayInTimeZone(new Date(), tz);
@@ -616,13 +629,13 @@ export function WalletAndOrders({
                   .map((m) => (
                     <div
                       key={`${m.name}-${m.type}`}
-                      className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)] flex items-center gap-3 min-w-0"
+                      className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)] flex items-start gap-3 min-w-0"
                     >
-                      <Avatar name={m.name} size="sm" />
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate">{m.name}</div>
-                        <div className="text-[12px] text-[var(--text-secondary)] truncate">{m.type}</div>
-                        <div className="text-[11px] text-[var(--text-muted)] truncate">{m.date} • {m.detail}</div>
+                      <Avatar name={m.name} size="sm" className="shrink-0 mt-0.5" />
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="text-[13px] font-semibold text-[var(--text-primary)]">{m.name}</div>
+                        <div className="text-[12px] text-[var(--text-secondary)]">{m.type}</div>
+                        <div className="text-[11px] text-[var(--text-muted)]">{m.date} • {m.detail}</div>
                       </div>
                     </div>
                   ));
@@ -752,7 +765,7 @@ export function WalletAndOrders({
           </div>
 
           {/* 4-Column Profile Stats */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4">
             <KpiCard
               label="Available Points"
               value={formatPoints(walletSummary?.availableBalance ?? user.walletAvailablePts)}
@@ -785,8 +798,8 @@ export function WalletAndOrders({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {[
                     { label: "Full Name", value: user.name },
-                    { label: "Work Email", value: user.email, icon: Mail },
                     { label: "Employee Code", value: user.employeeCode },
+                    { label: "Work Email", value: user.email, icon: Mail, span: true },
                     { label: "Designation", value: user.designation || "Employee" },
                     { label: "Organisation", value: user.tenant?.name || "Kombee Platform" },
                     { label: "Active Role", value: ROLE_LABELS[user.activeRole] },
@@ -795,12 +808,14 @@ export function WalletAndOrders({
                   ].map((field) => (
                     <div
                       key={field.label}
-                      className="p-3.5 rounded-[12px] bg-[var(--bg-surface-secondary)]/60 border border-[var(--border-subtle)]"
+                      className={`p-3.5 rounded-[12px] bg-[var(--bg-surface-secondary)]/60 border border-[var(--border-subtle)] ${
+                        field.span ? "sm:col-span-2" : ""
+                      }`}
                     >
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                         {field.label}
                       </div>
-                      <div className="mt-1 text-[14px] font-medium text-[var(--text-primary)] break-words">
+                      <div className="mt-1 text-[14px] font-medium text-[var(--text-primary)] break-normal">
                         {field.value}
                       </div>
                     </div>

@@ -110,6 +110,16 @@ export function pluralize(count: number, singular: string, plural?: string): str
   return `${count} ${count === 1 ? singular : plural || `${singular}s`}`;
 }
 
+export function formatReasonText(reason: string | null | undefined): string {
+  if (!reason) return "—";
+  return reason
+    .replace(/\bIN_APP_EMAIL\b/g, "In-App & Email")
+    .replace(/\bMS_TEAMS\b/g, "Microsoft Teams")
+    .replace(/\bE_COMMERCE\b/g, "E-Commerce")
+    .replace(/\bFOOD_DINING\b/g, "Food & Dining")
+    .replace(/\bBOTH\b/g, "Email & SMS");
+}
+
 export function getMonthDayInTimeZone(date: Date, timeZone = "Asia/Kolkata"): { month: number; day: number } {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
