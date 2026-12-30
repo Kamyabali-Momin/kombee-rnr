@@ -10,7 +10,9 @@ import { Drawer } from "@/components/ui/Drawer";
 import { Select } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GiftCardArtwork, getBrandTextColor } from "@/components/graphics/GiftCardArtwork";
-import { EmptyStateGraphic, SuccessCelebrationGraphic } from "@/components/graphics/BrandVisuals";
+import { SuccessCelebrationGraphic } from "@/components/graphics/BrandVisuals";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
 import { formatInr, formatPoints } from "@/lib/format";
@@ -484,10 +486,27 @@ export function RewardsMarketplace({
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <EmptyStateGraphic
-              title="No matching rewards"
-              description="Try clearing your filters or searching for another gift card brand."
-            />
+            wishlistOnly ? (
+              <EmptyState
+                {...EMPTY_STATES.wishlistEmpty}
+                action={
+                  <Button onClick={() => router.push("/employee/marketplace")}>
+                    Browse Rewards
+                  </Button>
+                }
+              />
+            ) : items.length === 0 ? (
+              <EmptyState {...EMPTY_STATES.marketplaceEmpty} />
+            ) : (
+              <EmptyState
+                {...EMPTY_STATES.marketplaceFiltered}
+                action={
+                  <Button variant="outline" onClick={resetAllFilters}>
+                    Clear filters
+                  </Button>
+                }
+              />
+            )
           ) : (
             <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 min-[1440px]:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
               {filtered.map((item) => {

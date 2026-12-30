@@ -130,7 +130,7 @@ export function RecognitionArtworkCard({
           {points > 0 && (
             <span
               className="px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-[12px] font-semibold tabular-nums text-white shadow-xs whitespace-nowrap"
-              style={{ background: "var(--brand-gradient)" }}
+              style={{ backgroundColor: "#D4764D" }}
             >
               +{points} pts
             </span>

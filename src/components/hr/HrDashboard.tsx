@@ -9,6 +9,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { computeTenantBudgetSummary } from "@/lib/budget-summary";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
 
@@ -205,7 +207,10 @@ export function HrDashboard() {
         <div className="surface-card overflow-hidden">
           {/* Mobile Card View */}
           <div className="md:hidden divide-y divide-[var(--divider)]">
-            {data.recognitions.slice(0, 6).map((r) => (
+            {data.recognitions.length === 0 ? (
+              <EmptyState {...EMPTY_STATES.hrRecognitionsEmpty} bordered={false} />
+            ) : (
+              data.recognitions.slice(0, 6).map((r) => (
               <div key={r.id} className="p-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -228,7 +233,8 @@ export function HrDashboard() {
                   <Badge variant="neutral">{r.value ? r.value.name : r.type}</Badge>
                 </div>
               </div>
-            ))}
+            ))
+            )}
           </div>
 
           {/* Desktop Table View */}
@@ -244,7 +250,14 @@ export function HrDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--divider)] text-[14px]">
-                {data.recognitions.slice(0, 6).map((r, idx) => (
+                {data.recognitions.length === 0 ? (
+                  <tr>
+                    <td colSpan={5}>
+                      <EmptyState {...EMPTY_STATES.hrRecognitionsEmpty} bordered={false} />
+                    </td>
+                  </tr>
+                ) : (
+                  data.recognitions.slice(0, 6).map((r, idx) => (
                   <tr
                     key={r.id}
                     className={`min-h-[64px] hover:bg-[var(--bg-hover)] transition-colors ${
@@ -281,7 +294,8 @@ export function HrDashboard() {
                       )}
                     </td>
                   </tr>
-                ))}
+                ))
+                )}
               </tbody>
             </table>
           </div>

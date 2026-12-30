@@ -7,6 +7,8 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import {
   ArtworkTheme,
   RecognitionArtworkCard,
@@ -204,9 +206,11 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                     </div>
                     <div className="max-h-56 overflow-y-auto divide-y divide-[var(--divider)]">
                       {filteredColleagues.length === 0 ? (
-                        <div className="py-4 text-center text-[12px] text-[var(--text-muted)]">
-                          No matching colleagues found
-                        </div>
+                        <EmptyState
+                          {...EMPTY_STATES.colleagueSearch}
+                          size="compact"
+                          bordered={false}
+                        />
                       ) : (
                         filteredColleagues.map((c) => (
                       <button

@@ -30,7 +30,9 @@ import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Select } from "@/components/ui/Input";
-import { DigitalWalletCard, EmptyStateGraphic } from "@/components/graphics/BrandVisuals";
+import { DigitalWalletCard } from "@/components/graphics/BrandVisuals";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { GiftCardArtwork } from "@/components/graphics/GiftCardArtwork";
 import { RecognitionArtworkCard } from "@/components/graphics/RecognitionArtwork";
 import { useToast } from "@/components/ui/Toast";
@@ -295,7 +297,18 @@ export function WalletAndOrders({
 
             {/* Mobile & Tablet Card View (prevents cramped wrapping at 1040px) */}
             <div className="min-[1100px]:hidden divide-y divide-[var(--divider)]">
-              {transactions.map((t) => {
+              {transactions.length === 0 ? (
+                <EmptyState
+                  {...EMPTY_STATES.walletTransactions}
+                  bordered={false}
+                  action={
+                    <Link href="/employee/recognise">
+                      <Button size="sm">Give Recognition</Button>
+                    </Link>
+                  }
+                />
+              ) : (
+                transactions.map((t) => {
                 const label =
                   {
                     CREDIT_KUDOS: "Recognition Received",
@@ -332,7 +345,8 @@ export function WalletAndOrders({
                     </div>
                   </div>
                 );
-              })}
+              })
+              )}
             </div>
 
             {/* Desktop Table View */}
@@ -348,7 +362,22 @@ export function WalletAndOrders({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--divider)]">
-                  {transactions.map((t) => (
+                  {transactions.length === 0 ? (
+                    <tr>
+                      <td colSpan={5}>
+                        <EmptyState
+                          {...EMPTY_STATES.walletTransactions}
+                          bordered={false}
+                          action={
+                            <Link href="/employee/recognise">
+                              <Button size="sm">Give Recognition</Button>
+                            </Link>
+                          }
+                        />
+                      </td>
+                    </tr>
+                  ) : (
+                    transactions.map((t) => (
                     <tr key={t.id} className="min-h-[60px] hover:bg-[var(--bg-hover)]">
                       <td className="px-5 py-3 text-[var(--text-muted)] whitespace-nowrap">{formatDateTime(t.createdAt)}</td>
                       <td className="px-5 py-3">
@@ -378,7 +407,8 @@ export function WalletAndOrders({
                       </td>
                       <td className="px-5 py-3 text-right tabular-nums font-medium whitespace-nowrap">{t.balanceAfter} pts</td>
                     </tr>
-                  ))}
+                  ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -399,9 +429,8 @@ export function WalletAndOrders({
           />
           <div className="space-y-4">
             {orders.length === 0 ? (
-              <EmptyStateGraphic
-                title="No voucher orders yet"
-                description="Redeem your reward points for instant gift vouchers across India's top brands."
+              <EmptyState
+                {...EMPTY_STATES.ordersEmpty}
                 action={
                   <Link href="/employee/marketplace">
                     <Button>Browse Marketplace</Button>
@@ -498,7 +527,19 @@ export function WalletAndOrders({
             <Card>
               <h2 className="text-[16px] font-semibold mb-4">Earned Badges</h2>
               <div className="space-y-3">
-                {badges.map((b, idx) => {
+                {badges.length === 0 ? (
+                  <EmptyState
+                    {...EMPTY_STATES.badgesEmpty}
+                    size="compact"
+                    bordered={false}
+                    action={
+                      <Link href="/employee/recognise">
+                        <Button size="sm">Give Recognition</Button>
+                      </Link>
+                    }
+                  />
+                ) : (
+                  badges.map((b, idx) => {
                   const badgePalettes = [
                     { bg: "var(--accent-gold-soft)", color: "#D97706" },
                     { bg: "var(--accent-sky-soft)", color: "#0284C7" },
@@ -522,12 +563,20 @@ export function WalletAndOrders({
                     </div>
                   </div>
                   );
-                })}
+                })
+                )}
               </div>
             </Card>
             <Card>
               <h2 className="text-[16px] font-semibold mb-4">Active Challenges &amp; Anonymous eNPS</h2>
               <div className="space-y-4">
+                {challenges.length === 0 && surveys.length === 0 ? (
+                  <EmptyState
+                    {...EMPTY_STATES.challengesEmpty}
+                    size="compact"
+                    bordered={false}
+                  />
+                ) : null}
                 {challenges.map((c) => (
                   <div key={c.id} className="p-3.5 rounded-[12px] border border-[var(--border-subtle)]">
                     <div className="flex justify-between">
@@ -621,13 +670,23 @@ export function WalletAndOrders({
                   { name: "Neha Verma", type: "1-Year Work Anniversary", month: 1, day: 8, date: "08 Jan", detail: "QA Automation Lead • Engineering" },
                   { name: "Kamyabali Momin", type: "Work Anniversary", month: 1, day: 10, date: "10 Jan", detail: "UI/UX Designer • Engineering" },
                 ];
-                return allUpcoming
-                  .filter((m) => {
-                    const score = m.month * 100 + m.day;
-                    const diff = score >= todayScore ? score - todayScore : 1200 + score - todayScore;
-                    return diff > 0 && diff <= 130;
-                  })
-                  .map((m) => (
+                const upcoming = allUpcoming.filter((m) => {
+                  const score = m.month * 100 + m.day;
+                  const diff = score >= todayScore ? score - todayScore : 1200 + score - todayScore;
+                  return diff > 0 && diff <= 130;
+                });
+                if (upcoming.length === 0) {
+                  return (
+                    <div className="col-span-full">
+                      <EmptyState
+                        {...EMPTY_STATES.celebrationsUpcoming}
+                        size="compact"
+                        bordered={false}
+                      />
+                    </div>
+                  );
+                }
+                return upcoming.map((m) => (
                     <div
                       key={`${m.name}-${m.type}`}
                       className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)] flex items-start gap-3 min-w-0"
@@ -659,10 +718,7 @@ export function WalletAndOrders({
             }
           />
           {notifications.length === 0 ? (
-            <EmptyStateGraphic
-              title="All caught up!"
-              description="You have no unread notifications right now."
-            />
+            <EmptyState {...EMPTY_STATES.notificationsEmpty} />
           ) : (
             <div className="surface-card overflow-hidden">
               <div className="divide-y divide-[var(--divider)]">
@@ -860,9 +916,16 @@ export function WalletAndOrders({
                   </Link>
                 </div>
                 {badges.length === 0 ? (
-                  <p className="text-[13px] text-[var(--text-muted)] py-4 text-center">
-                    No badges earned yet. Give or receive recognition to unlock achievements!
-                  </p>
+                  <EmptyState
+                    {...EMPTY_STATES.badgesEmpty}
+                    size="compact"
+                    bordered={false}
+                    action={
+                      <Link href="/employee/achievements">
+                        <Button size="sm" variant="outline">View Achievements</Button>
+                      </Link>
+                    }
+                  />
                 ) : (
                   <div className="space-y-2.5">
                     {badges.slice(0, 4).map((ub) => (

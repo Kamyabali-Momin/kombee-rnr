@@ -12,6 +12,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { useSessionUser } from "@/components/layout/SessionContext";
 import { useToast } from "@/components/ui/Toast";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
@@ -302,11 +304,10 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
               {loading ? (
                 <div className="p-6 text-center text-[var(--text-muted)]">Loading...</div>
               ) : displayedNominations.length === 0 ? (
-                <div className="p-6 text-center text-[var(--text-muted)]">
-                  {section === "approvals"
-                    ? "No pending nominations requiring your approval."
-                    : "No nominations found."}
-                </div>
+                <EmptyState
+                  {...(section === "approvals" ? EMPTY_STATES.approvalsEmpty : EMPTY_STATES.nominationsEmpty)}
+                  bordered={false}
+                />
               ) : (
                 displayedNominations.map((n) => {
                   const isSelf = n.nominator.id === user?.id || n.nominee.id === user?.id;
@@ -378,10 +379,11 @@ export function ManagerConsole({ section = "overview" }: { section?: string }) {
                     </tr>
                   ) : displayedNominations.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-10 text-center text-[var(--text-muted)]">
-                        {section === "approvals"
-                          ? "No pending nominations requiring your approval."
-                          : "No nominations found."}
+                      <td colSpan={5}>
+                        <EmptyState
+                          {...(section === "approvals" ? EMPTY_STATES.approvalsEmpty : EMPTY_STATES.nominationsEmpty)}
+                          bordered={false}
+                        />
                       </td>
                     </tr>
                   ) : (

@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Drawer } from "@/components/ui/Drawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input, Select } from "@/components/ui/Input";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { useToast } from "@/components/ui/Toast";
 import { formatInr } from "@/lib/format";
 
@@ -157,6 +159,15 @@ export function HrBudgetsManager() {
               <div key={i} className="surface-card h-[160px] animate-pulse" />
             ))}
           </div>
+        ) : budgets.length === 0 ? (
+          <EmptyState
+            {...EMPTY_STATES.budgetsEmpty}
+            action={
+              <Button icon={<Plus className="w-4 h-4" />} onClick={() => setCreateOpen(true)}>
+                Allocate Budget
+              </Button>
+            }
+          />
         ) : (
           budgets.map((b) => {
             const remaining = b.allocatedInr - b.committedInr - b.debitedInr;

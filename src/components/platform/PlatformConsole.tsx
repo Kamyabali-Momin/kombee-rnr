@@ -23,6 +23,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Card, KpiCard } from "@/components/ui/Card";
 import { Drawer } from "@/components/ui/Drawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { Input, Select } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
@@ -433,9 +435,24 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
             {/* Mobile Card View */}
             <div className="min-[1100px]:hidden divide-y divide-[var(--divider)]">
               {filteredTenants.length === 0 ? (
-                <div className="p-6 text-center text-[var(--text-muted)]">
-                  No organisations match the current filter.
-                </div>
+                <EmptyState
+                  {...(tenants.length === 0 ? EMPTY_STATES.orgsEmpty : EMPTY_STATES.orgsFiltered)}
+                  bordered={false}
+                  action={
+                    tenants.length > 0 ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setOrgSearch("");
+                          setOrgStatusFilter("ALL");
+                        }}
+                      >
+                        Clear filters
+                      </Button>
+                    ) : undefined
+                  }
+                />
               ) : (
                 filteredTenants.map((t) => (
                   <div key={t.id} className="p-4 space-y-3">
@@ -503,8 +520,25 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
                 <tbody className="divide-y divide-[var(--divider)] text-[14px]">
                   {filteredTenants.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-5 py-8 text-center text-[var(--text-muted)]">
-                        No organisations match the current filter.
+                      <td colSpan={6}>
+                        <EmptyState
+                          {...(tenants.length === 0 ? EMPTY_STATES.orgsEmpty : EMPTY_STATES.orgsFiltered)}
+                          bordered={false}
+                          action={
+                            tenants.length > 0 ? (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setOrgSearch("");
+                                  setOrgStatusFilter("ALL");
+                                }}
+                              >
+                                Clear filters
+                              </Button>
+                            ) : undefined
+                          }
+                        />
                       </td>
                     </tr>
                   ) : (
@@ -718,7 +752,7 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
           </div>
           <div className="md:hidden divide-y divide-[var(--divider)]">
             {tenants.filter((t) => t.status === "TRIAL").length === 0 ? (
-              <div className="p-6 text-center text-[var(--text-muted)]">No organisations currently in trial.</div>
+              <EmptyState {...EMPTY_STATES.trialsEmpty} bordered={false} />
             ) : (
               tenants
                 .filter((t) => t.status === "TRIAL")
@@ -764,8 +798,8 @@ export function PlatformConsole({ activeSection = "overview" }: { activeSection?
               <tbody className="divide-y divide-[var(--divider)]">
                 {tenants.filter((t) => t.status === "TRIAL").length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-8 text-center text-[var(--text-muted)]">
-                      No organisations currently in trial.
+                    <td colSpan={6}>
+                      <EmptyState {...EMPTY_STATES.trialsEmpty} bordered={false} />
                     </td>
                   </tr>
                 ) : (

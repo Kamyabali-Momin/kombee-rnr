@@ -10,6 +10,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { SessionUser } from "@/lib/auth";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
 import { cachedFetch, getCached } from "@/lib/client-cache";
@@ -222,6 +224,16 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
           </div>
         </div>
 
+        {feed.length === 0 ? (
+          <EmptyState
+            {...EMPTY_STATES.homeFeed}
+            action={
+              <Link href="/employee/recognise">
+                <Button>Give Recognition</Button>
+              </Link>
+            }
+          />
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 min-[1360px]:grid-cols-3 gap-[13px]">
           {feed.slice(0, 6).map((r) => (
             <Link
@@ -245,7 +257,7 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
                   {r.points > 0 ? (
                     <span
                       className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-white tabular-nums shrink-0"
-                      style={{ background: "var(--brand-gradient)" }}
+                      style={{ backgroundColor: "#D4764D" }}
                     >
                       +{formatPoints(r.points)}
                     </span>
@@ -275,6 +287,7 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
             </Link>
           ))}
         </div>
+        )}
       </section>
     </div>
   );

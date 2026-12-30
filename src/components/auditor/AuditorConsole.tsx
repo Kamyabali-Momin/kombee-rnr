@@ -9,6 +9,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { formatDateTime, formatInr } from "@/lib/format";
 
 function formatAuditSnapshot(raw: string | null): string {
@@ -294,7 +296,24 @@ export function AuditorConsole({ section = "overview" }: { section?: string }) {
             {/* Mobile Card View */}
             <div className="md:hidden divide-y divide-[var(--divider)]">
               {logs.length === 0 ? (
-                <div className="p-6 text-center text-[var(--text-muted)]">No audit events match the current filter.</div>
+                <EmptyState
+                  {...(search.trim() || moduleFilter !== "ALL" ? EMPTY_STATES.auditFiltered : EMPTY_STATES.auditEmpty)}
+                  bordered={false}
+                  action={
+                    search.trim() || moduleFilter !== "ALL" ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSearch("");
+                          setModuleFilter("ALL");
+                        }}
+                      >
+                        Clear filters
+                      </Button>
+                    ) : undefined
+                  }
+                />
               ) : (
                 logs.map((l) => (
                   <div key={l.id} className="p-4 space-y-2">
@@ -335,8 +354,25 @@ export function AuditorConsole({ section = "overview" }: { section?: string }) {
                 <tbody className="divide-y divide-[var(--divider)]">
                   {logs.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-5 py-8 text-center text-[var(--text-muted)]">
-                        No audit events match the current filter.
+                      <td colSpan={5}>
+                        <EmptyState
+                          {...(search.trim() || moduleFilter !== "ALL" ? EMPTY_STATES.auditFiltered : EMPTY_STATES.auditEmpty)}
+                          bordered={false}
+                          action={
+                            search.trim() || moduleFilter !== "ALL" ? (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setSearch("");
+                                  setModuleFilter("ALL");
+                                }}
+                              >
+                                Clear filters
+                              </Button>
+                            ) : undefined
+                          }
+                        />
                       </td>
                     </tr>
                   ) : (

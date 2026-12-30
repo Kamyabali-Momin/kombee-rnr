@@ -13,7 +13,8 @@ import {
   RecognitionArtworkCard,
   resolveArtworkTheme,
 } from "@/components/graphics/RecognitionArtwork";
-import { EmptyStateGraphic } from "@/components/graphics/BrandVisuals";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { useToast } from "@/components/ui/Toast";
 import { formatDate, formatPoints } from "@/lib/format";
 import { cachedFetch, getCached } from "@/lib/client-cache";
@@ -256,15 +257,32 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
               ))}
             </div>
           ) : items.length === 0 ? (
-            <EmptyStateGraphic
-              title="No recognitions found"
-              description="Be the first to celebrate a colleague's impact with a thoughtful note or company value."
-              action={
-                <Link href="/employee/recognise">
-                  <Button icon={<Award className="w-4 h-4" />}>Give Recognition</Button>
-                </Link>
-              }
-            />
+            scope !== "all" || valueFilter ? (
+              <EmptyState
+                {...EMPTY_STATES.feedFiltered}
+                action={
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setScope("all");
+                      setValueFilter("");
+                      loadFeed("all", "");
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                {...EMPTY_STATES.feedEmpty}
+                action={
+                  <Link href="/employee/recognise">
+                    <Button icon={<Award className="w-4 h-4" />}>Give Recognition</Button>
+                  </Link>
+                }
+              />
+            )
           ) : (
             items.map((item) => {
               const artworkTheme = resolveArtworkTheme(item.type, item.value?.name);

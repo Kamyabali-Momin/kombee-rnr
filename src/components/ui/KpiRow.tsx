@@ -103,21 +103,14 @@ export function KpiRow({
       </div>
 
       {/* Cards 02–05 — Secondary Metrics */}
-      {secondary.map((item, idx) => {
-        const accentDots = ["#F57F4D", "#FDB800", "#E26A38", "#D97706"];
-        const dotColor = accentDots[idx % accentDots.length];
-        return (
+      {secondary.map((item, idx) => (
         <div
           key={idx}
           className="surface-card p-4 min-[1440px]:p-5 min-h-[118px] xl:min-h-[150px] flex flex-col justify-between min-w-0"
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="font-heading inline-flex items-center gap-2 text-[14px] leading-[19px] font-medium text-[var(--text-secondary)] min-w-0">
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: dotColor }}
-              />
-              <span className="break-words">{item.label}</span>
+            <span className="font-heading text-[14px] leading-[19px] font-medium text-[var(--text-secondary)] min-w-0 break-words">
+              {item.label}
             </span>
             <span title={item.tooltip || item.label} className="text-[var(--text-muted)] shrink-0">
               <Info className="w-3.5 h-3.5" />
@@ -145,8 +138,7 @@ export function KpiRow({
             </div>
           </div>
         </div>
-        );
-      })}
+      ))}
     </section>
   );
 }

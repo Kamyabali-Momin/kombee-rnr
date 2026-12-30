@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Inbox } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { formatInr, formatPoints } from "@/lib/format";
 
 export function LoginHeroIllustration() {
@@ -113,33 +113,32 @@ export function DigitalWalletCard({
   );
 }
 
+import { EmptyState, type EmptyStateIcon } from "@/components/ui/EmptyState";
+
 export function EmptyStateGraphic({
   title,
   description,
   action,
+  icon = "folder",
+  size = "page",
+  bordered = true,
 }: {
   title: string;
   description: string;
   action?: React.ReactNode;
+  icon?: EmptyStateIcon;
+  size?: "page" | "compact";
+  bordered?: boolean;
 }) {
   return (
-    <div className="surface-card p-10 text-center flex flex-col items-center justify-center">
-      <div className="relative mb-4">
-        <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-[#FDB800]" />
-        <span className="absolute -bottom-1 -left-1 w-2.5 h-2.5 rounded-full bg-[#F57F4D]" />
-        <div
-          className="w-14 h-14 rounded-[16px] flex items-center justify-center text-[var(--brand-primary-text)] border border-[var(--border-subtle)]"
-          style={{
-            background: "var(--brand-gradient-tint)",
-          }}
-        >
-          <Inbox className="w-7 h-7" />
-        </div>
-      </div>
-      <h3 className="text-[16px] font-semibold text-[var(--text-primary)]">{title}</h3>
-      <p className="mt-1 text-[13px] text-[var(--text-secondary)] max-w-sm">{description}</p>
-      {action && <div className="mt-4">{action}</div>}
-    </div>
+    <EmptyState
+      icon={icon}
+      title={title}
+      description={description}
+      action={action}
+      size={size}
+      bordered={bordered}
+    />
   );
 }
 

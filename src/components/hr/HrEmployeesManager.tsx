@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Input, Select } from "@/components/ui/Input";
 import { Drawer } from "@/components/ui/Drawer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { useToast } from "@/components/ui/Toast";
 import { formatPoints } from "@/lib/format";
 
@@ -267,7 +269,28 @@ export function HrEmployeesManager() {
           {loading ? (
             <div className="p-6 text-center text-[14px] text-[var(--text-muted)]">Loading employees...</div>
           ) : filtered.length === 0 ? (
-            <div className="p-6 text-center text-[14px] text-[var(--text-muted)]">No employees match your filter.</div>
+            <EmptyState
+              {...(employees.length === 0 ? EMPTY_STATES.employeesEmpty : EMPTY_STATES.employeesFiltered)}
+              bordered={false}
+              action={
+                employees.length > 0 ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setSearch("");
+                      setStatusFilter("ALL");
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                ) : (
+                  <Button size="sm" onClick={() => setAddOpen(true)}>
+                    Add Employee
+                  </Button>
+                )
+              }
+            />
           ) : (
             filtered.map((emp) => (
               <div key={emp.id} className="p-4 space-y-3">
@@ -343,8 +366,29 @@ export function HrEmployeesManager() {
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-[var(--text-muted)]">
-                    No employees match your filter.
+                  <td colSpan={7}>
+                    <EmptyState
+                      {...(employees.length === 0 ? EMPTY_STATES.employeesEmpty : EMPTY_STATES.employeesFiltered)}
+                      bordered={false}
+                      action={
+                        employees.length > 0 ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSearch("");
+                              setStatusFilter("ALL");
+                            }}
+                          >
+                            Clear filters
+                          </Button>
+                        ) : (
+                          <Button size="sm" onClick={() => setAddOpen(true)}>
+                            Add Employee
+                          </Button>
+                        )
+                      }
+                    />
                   </td>
                 </tr>
               ) : (

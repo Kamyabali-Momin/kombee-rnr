@@ -9,6 +9,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { EMPTY_STATES } from "@/lib/empty-states";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { computeTenantBudgetSummary } from "@/lib/budget-summary";
 import { useToast } from "@/components/ui/Toast";
@@ -525,7 +527,20 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
           <div className="surface-card overflow-hidden">
             {/* Mobile & Tablet Card View (prevents INR Value clipping at 768–1040px) */}
             <div className="min-[1100px]:hidden divide-y divide-[var(--divider)]">
-              {filteredTx.slice(0, section === "ledger" ? 50 : 10).map((t) => (
+              {filteredTx.length === 0 ? (
+                <EmptyState
+                  {...(search.trim() ? EMPTY_STATES.financeLedgerFiltered : EMPTY_STATES.financeLedgerEmpty)}
+                  bordered={false}
+                  action={
+                    search.trim() ? (
+                      <Button size="sm" variant="outline" onClick={() => setSearch("")}>
+                        Clear filters
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              ) : (
+                filteredTx.slice(0, section === "ledger" ? 50 : 10).map((t) => (
                 <div key={t.id} className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -549,7 +564,8 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                     <span className="font-medium tabular-nums">{formatInr(t.inrValue)}</span>
                   </div>
                 </div>
-              ))}
+              ))
+              )}
             </div>
             <div className="hidden min-[1100px]:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[14px]">
@@ -564,7 +580,24 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--divider)]">
-                  {filteredTx.slice(0, section === "ledger" ? 50 : 10).map((t, idx) => (
+                  {filteredTx.length === 0 ? (
+                    <tr>
+                      <td colSpan={6}>
+                        <EmptyState
+                          {...(search.trim() ? EMPTY_STATES.financeLedgerFiltered : EMPTY_STATES.financeLedgerEmpty)}
+                          bordered={false}
+                          action={
+                            search.trim() ? (
+                              <Button size="sm" variant="outline" onClick={() => setSearch("")}>
+                                Clear filters
+                              </Button>
+                            ) : undefined
+                          }
+                        />
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredTx.slice(0, section === "ledger" ? 50 : 10).map((t, idx) => (
                     <tr
                       key={t.id}
                       className={`min-h-[64px] hover:bg-[var(--bg-hover)] ${
@@ -594,7 +627,8 @@ export function FinanceConsole({ section = "overview" }: { section?: string }) {
                       </td>
                       <td className="px-5 py-3 text-right tabular-nums">{formatInr(t.inrValue)}</td>
                     </tr>
-                  ))}
+                  ))
+                  )}
                 </tbody>
               </table>
             </div>
