@@ -147,7 +147,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
         subtitle="Appreciate a colleague in under 60 seconds — send 0-pt kudos or attach points from your allowance"
       />
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <Card className="xl:col-span-7 flex flex-col justify-between min-w-0">
           {error && (
             <div className="mb-4 p-3 rounded-[10px] bg-[var(--negative-bg)] text-[13px] text-[var(--negative-text)] flex items-center gap-2">
@@ -393,8 +393,8 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
           </form>
         </Card>
 
-        {/* Live Custom Artwork Preview — Matched Height */}
-        <Card className="xl:col-span-5 h-full flex flex-col justify-between gap-5 min-w-0">
+        {/* Live Custom Artwork Preview — Sticky & Compact (No Empty Whitespace) */}
+        <Card className="xl:col-span-5 xl:sticky xl:top-[132px] flex flex-col gap-5 min-w-0">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -431,6 +431,21 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
             <p className="text-[14px] leading-[22px] text-[var(--text-primary)] min-h-[72px] p-3.5 rounded-[12px] bg-[var(--bg-app)] border border-[var(--border-subtle)]">
               {message || "Your appreciation message will appear here as you type..."}
             </p>
+
+            {/* Simulated Feed Reactions & Comment Row */}
+            <div className="flex items-center justify-between gap-2 pt-1 text-[12px] text-[var(--text-muted)]">
+              <div className="flex items-center gap-1.5">
+                {["👏", "🎉", "❤️", "🚀"].map((emoji) => (
+                  <span
+                    key={emoji}
+                    className="w-7 h-7 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center text-[13px] select-none"
+                  >
+                    {emoji}
+                  </span>
+                ))}
+              </div>
+              <span>0 comments</span>
+            </div>
 
             {mediaUrl && (
               <div className="overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-app)]">
