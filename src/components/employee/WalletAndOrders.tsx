@@ -415,7 +415,7 @@ export function WalletAndOrders({
                     <Card key={o.id}>
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
-                          <div className="w-full sm:w-48 shrink-0">
+                          <div className="w-full max-w-[260px] sm:w-44 shrink-0">
                             <GiftCardArtwork
                               brand={o.rewardItem.brand}
                               minDenomInr={o.denominationInr}
@@ -423,7 +423,7 @@ export function WalletAndOrders({
                           </div>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-[16px] font-semibold text-[var(--text-primary)]">
+                              <span className="text-[16px] font-semibold text-[var(--text-primary)] break-words">
                                 {o.rewardItem.brand} — ₹{o.denominationInr}
                               </span>
                               <Badge variant={o.status === "DELIVERED" ? "success" : "error"}>{o.status}</Badge>
@@ -566,7 +566,7 @@ export function WalletAndOrders({
       {section === "celebrations" && (
         <>
           <PageHeader
-            title="Upcoming Birthdays & Work Anniversaries"
+            title="Birthdays & Work Anniversaries"
             subtitle="Automated daily milestone celebrations across Acme Tech India"
           />
           <Card>
@@ -920,7 +920,8 @@ export function WalletAndOrders({
             title="Notification & Language Preferences"
             subtitle={`${user.name} (${user.employeeCode}) • ${user.email}`}
           />
-          <Card className="max-w-xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <Card className="lg:col-span-7">
             <form onSubmit={savePrefs} className="space-y-4">
               <div className="space-y-2.5">
                 <label className="flex items-center gap-2.5 text-[14px]">
@@ -991,6 +992,39 @@ export function WalletAndOrders({
               <Button type="submit">Save Preferences</Button>
             </form>
           </Card>
+          <Card className="lg:col-span-5 space-y-4">
+            <h2 className="font-heading text-[16px] font-semibold text-[var(--text-primary)]">
+              Account &amp; Delivery Summary
+            </h2>
+            <div className="space-y-2.5 text-[13px] text-[var(--text-secondary)]">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--divider)]">
+                <span className="text-[var(--text-muted)]">Active Theme</span>
+                <span className="font-semibold text-[var(--text-primary)] capitalize">{theme} Mode</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--divider)]">
+                <span className="text-[var(--text-muted)]">Quiet Hours</span>
+                <span className="font-semibold text-[var(--text-primary)] tabular-nums">
+                  {prefs.quietHoursStart} – {prefs.quietHoursEnd}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--divider)]">
+                <span className="text-[var(--text-muted)]">Language</span>
+                <span className="font-semibold text-[var(--text-primary)]">
+                  {prefs.preferredLanguage === "hi" ? "हिन्दी (Hindi)" : "English (India)"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[var(--text-muted)]">Active Channels</span>
+                <span className="font-semibold text-[var(--text-primary)]">
+                  {[prefs.prefEmail && "Email", prefs.prefSms && "SMS", prefs.prefInApp && "In-App"].filter(Boolean).join(", ") || "None"}
+                </span>
+              </div>
+            </div>
+            <p className="text-[12px] text-[var(--text-muted)] leading-[18px]">
+              Theme changes apply immediately across this browser. Click <strong>Save Preferences</strong> to persist channel, quiet-hour, and language settings.
+            </p>
+          </Card>
+          </div>
         </>
       )}
     </div>

@@ -535,10 +535,10 @@ export function RewardsMarketplace({
                       </div>
 
                       <div className="min-w-0">
-                        <div className="text-[13px] sm:text-[14px] font-semibold text-[var(--text-primary)] truncate">
+                        <div className="text-[13px] sm:text-[14px] font-semibold text-[var(--text-primary)] line-clamp-2 leading-[1.35]">
                           {item.title}
                         </div>
-                        <div className="text-[11px] sm:text-[12px] text-[var(--text-muted)] mt-0.5 truncate">
+                        <div className="text-[11px] sm:text-[12px] text-[var(--text-muted)] mt-0.5 break-words">
                           {item.denominations.map((d) => `₹${d}`).join(" • ")}
                         </div>
                       </div>
@@ -547,12 +547,12 @@ export function RewardsMarketplace({
                     <div className="pt-2 border-t border-[var(--divider)] flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <div
-                          className="text-[13px] sm:text-[14px] font-bold tabular-nums truncate"
+                          className="text-[13px] sm:text-[14px] font-bold tabular-nums whitespace-nowrap"
                           style={{ color: brandColor }}
                         >
                           {formatPoints(minPts)}
                         </div>
-                        <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)] truncate">
+                        <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)]">
                           {canAfford ? "Eligible" : "Low balance"}
                         </div>
                       </div>

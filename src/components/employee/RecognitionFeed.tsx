@@ -93,7 +93,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
       .then((cfgRes) => {
         if (cfgRes?.values) setValues(cfgRes.values);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -129,7 +129,11 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
     <div className="space-y-6">
       <PageHeader
         title={scope === "all" ? "Social Recognition Feed" : "My Recognitions"}
-        subtitle="Celebrate colleagues, react to milestones, and share appreciation across teams"
+        subtitle={
+          scope === "all"
+            ? "Celebrate colleagues, react to milestones, and share appreciation across teams"
+            : "View recognitions you have received and sent across your organisation"
+        }
         showUtilities={false}
         action={
           <div className="flex items-center gap-[10px]">
@@ -158,11 +162,10 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
             key={t.key}
             type="button"
             onClick={() => setScope(t.key as "all" | "received" | "sent")}
-            className={`px-3 h-9 rounded-full text-[12px] font-semibold border cursor-pointer transition-colors whitespace-nowrap ${
-              scope === t.key
+            className={`px-3 h-9 rounded-full text-[12px] font-semibold border cursor-pointer transition-colors whitespace-nowrap ${scope === t.key
                 ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)] border-[#F57F4D]"
                 : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
-            }`}
+              }`}
           >
             {t.label}
           </button>
@@ -173,11 +176,10 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
             key={v.id}
             type="button"
             onClick={() => setValueFilter(valueFilter === v.id ? "" : v.id)}
-            className={`px-2.5 h-8 rounded-full text-[12px] font-medium border cursor-pointer transition-colors whitespace-nowrap ${
-              valueFilter === v.id
+            className={`px-2.5 h-8 rounded-full text-[12px] font-medium border cursor-pointer transition-colors whitespace-nowrap ${valueFilter === v.id
                 ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
                 : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
-            }`}
+              }`}
           >
             {v.name}
           </button>
@@ -201,11 +203,10 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                 <button
                   key={t.key}
                   onClick={() => setScope(t.key as "all" | "received" | "sent")}
-                  className={`w-full text-left px-3 h-9 rounded-[8px] text-[13px] font-medium cursor-pointer transition-colors ${
-                    scope === t.key
+                  className={`w-full text-left px-3 h-9 rounded-[8px] text-[13px] font-medium cursor-pointer transition-colors ${scope === t.key
                       ? "[background:var(--bg-active-nav)] text-[var(--brand-primary-text)]"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
-                  }`}
+                    }`}
                 >
                   {t.label}
                 </button>
@@ -232,11 +233,10 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
                 <button
                   key={v.id}
                   onClick={() => setValueFilter(valueFilter === v.id ? "" : v.id)}
-                  className={`px-2.5 py-1 rounded-full text-[12px] font-medium border cursor-pointer transition-colors ${
-                    valueFilter === v.id
+                  className={`px-2.5 py-1 rounded-full text-[12px] font-medium border cursor-pointer transition-colors ${valueFilter === v.id
                       ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
                       : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
-                  }`}
+                    }`}
                 >
                   {v.name}
                 </button>

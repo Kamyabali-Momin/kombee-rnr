@@ -26,6 +26,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
   const { toast } = useToast();
   const [colleagues, setColleagues] = useState<{ id: string; name: string; designation: string | null; avatarInitials?: string | null; department?: { name: string } | null }[]>([]);
   const [values, setValues] = useState<{ id: string; name: string; description: string; colorHex: string }[]>([]);
+  const [valuesLoading, setValuesLoading] = useState(true);
   const [recipientId, setRecipientId] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [colleagueSearch, setColleagueSearch] = useState("");
@@ -60,8 +61,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
       const others = (emp.employees || []).filter((e: { id: string }) => e.id !== user.id);
       setColleagues(others);
       setValues(cfg.values || []);
-      if (cfg.values?.length) setValueId(cfg.values[0].id);
-    });
+    }).finally(() => setValuesLoading(false));
   }, [user.id]);
 
   const remainingCap = Math.max(
@@ -271,23 +271,29 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
                 3. Tag a Company Value <span className="text-[var(--negative-text)]">*</span>
               </label>
               <div className="flex flex-wrap gap-2">
-                {values.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => {
-                      setValueId(v.id);
-                      setFieldErrors((prev) => ({ ...prev, valueId: undefined }));
-                    }}
-                    className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium border cursor-pointer transition-colors ${
-                      valueId === v.id
-                        ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
-                        : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
-                    }`}
-                  >
-                    {v.name}
-                  </button>
-                ))}
+                {valuesLoading ? (
+                  [1, 2, 3, 4].map((i) => (
+                    <div key={i} className="h-8 w-28 rounded-full skeleton-shimmer" />
+                  ))
+                ) : (
+                  values.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => {
+                        setValueId(v.id);
+                        setFieldErrors((prev) => ({ ...prev, valueId: undefined }));
+                      }}
+                      className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium border cursor-pointer transition-colors ${
+                        valueId === v.id
+                          ? "[background:var(--brand-gradient)] text-[#0B1B3F] font-bold border-transparent"
+                          : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]"
+                      }`}
+                    >
+                      {v.name}
+                    </button>
+                  ))
+                )}
               </div>
               {fieldErrors.valueId && (
                 <p className="mt-1.5 text-[12px] font-medium text-[var(--negative-text)]">
