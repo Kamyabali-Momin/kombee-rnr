@@ -7,6 +7,7 @@ import { ChevronDown, LogOut, Settings, User } from "lucide-react";
 import { Bell } from "@phosphor-icons/react";
 import { useSessionUser } from "@/components/layout/SessionContext";
 import { ROLE_LABELS } from "@/lib/rbac";
+import { formatPoints } from "@/lib/format";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export function PageHeader({
@@ -81,7 +82,7 @@ export function PageHeader({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-[12px] shrink-0">
+      <div className="flex flex-wrap items-center gap-[10px] shrink-0">
         {showUtilities && (
           <Link
             href="/employee/notifications"
@@ -93,6 +94,33 @@ export function PageHeader({
               <span className="absolute top-[9px] right-[10px] w-[7px] h-[7px] rounded-full bg-[#F5804A]" />
             )}
           </Link>
+        )}
+
+        {showUtilities && (
+          <div className="inline-flex h-[44px] md:h-[42px] items-center gap-2.5 p-[4px] pl-2.5 rounded-[11px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[0_1px_2px_rgba(11,27,63,0.05)] shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <img
+                src="/star-coin-3d.svg"
+                alt=""
+                aria-hidden="true"
+                className="w-7 h-7 object-contain shrink-0 drop-shadow-[0_1px_2px_rgba(245,128,74,0.25)]"
+              />
+              <div className="flex flex-col justify-center items-start leading-none">
+                <span className="hidden min-[1100px]:block font-heading text-[10px] leading-[12px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)] whitespace-nowrap">
+                  Balance
+                </span>
+                <span className="font-heading text-[14px] leading-[17px] font-bold text-[var(--text-primary)] tabular-nums whitespace-nowrap">
+                  {formatPoints(user?.walletAvailablePts ?? 0)}
+                </span>
+              </div>
+            </div>
+            <Link
+              href="/employee/marketplace"
+              className="h-full px-4 rounded-[8px] header-action-redeem text-white font-heading text-[13.5px] font-semibold inline-flex items-center justify-center whitespace-nowrap shrink-0"
+            >
+              Redeem
+            </Link>
+          </div>
         )}
 
         {action}

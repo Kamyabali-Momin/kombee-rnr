@@ -151,7 +151,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        <Card className="xl:col-span-7 flex flex-col justify-between min-w-0">
+        <Card className="xl:col-span-7 flex flex-col justify-between min-w-0 m-0">
           {error && (
             <div className="mb-4 p-3 rounded-[10px] bg-[var(--negative-bg)] text-[13px] text-[var(--negative-text)] flex items-center gap-2">
               <StateIllustration name="alert-error" size="xs" />
@@ -404,8 +404,8 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
           </form>
         </Card>
 
-        {/* Live Custom Artwork Preview — Sticky & Compact (No Empty Whitespace) */}
-        <Card className="xl:col-span-5 xl:sticky xl:top-[132px] flex flex-col gap-5 min-w-0">
+        {/* Live Custom Artwork Preview — Sticky & Top-Aligned */}
+        <Card className="xl:col-span-5 xl:sticky xl:top-[112px] self-start flex flex-col gap-5 min-w-0 m-0">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
