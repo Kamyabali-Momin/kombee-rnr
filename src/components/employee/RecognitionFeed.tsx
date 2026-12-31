@@ -191,7 +191,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
       {/* Balanced 3-Column Social Workspace — 3-col on xl+ so 1040px stays spacious */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left Rail: Pinned Feed Scope & Company Values Filter (Desktop xl+) */}
-        <aside className="hidden xl:block xl:col-span-3 space-y-4 xl:sticky xl:top-[132px] xl:self-start xl:max-h-[calc(100dvh-148px)] xl:overflow-y-auto no-scrollbar min-w-0">
+        <aside className="hidden xl:block xl:col-span-3 space-y-4 xl:sticky xl:top-[112px] xl:self-start xl:max-h-[calc(100dvh-128px)] xl:overflow-y-auto no-scrollbar min-w-0 m-0">
           <Card padding="sm" className="space-y-3">
             <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               Feed View
@@ -409,7 +409,7 @@ export function RecognitionFeed({ initialScope = "all" }: { initialScope?: "all"
         </div>
 
         {/* Right Rail: Pinned Celebrations & Rewards Shortcuts */}
-        <aside className="xl:col-span-3 space-y-4 xl:sticky xl:top-[132px] xl:self-start xl:max-h-[calc(100dvh-148px)] xl:overflow-y-auto no-scrollbar min-w-0">
+        <aside className="xl:col-span-3 space-y-4 xl:sticky xl:top-[112px] xl:self-start xl:max-h-[calc(100dvh-128px)] xl:overflow-y-auto no-scrollbar min-w-0 m-0">
           <Card padding="sm" className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
