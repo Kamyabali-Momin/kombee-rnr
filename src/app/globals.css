@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@media (min-width: 1024px) {
+  [data-sidebar-collapsed="true"] .page-header-bar {
+    padding-left: 44px;
+  }
+}
+
 :root,
 [data-theme="light"] {
   color-scheme: light;

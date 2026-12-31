@@ -278,6 +278,7 @@ export function AppShell({
           if (locked) {
             cachedSidebarCollapsed = true;
             setSidebarCollapsed(true);
+            document.documentElement.setAttribute("data-sidebar-collapsed", "true");
           }
           document.documentElement.setAttribute(
             "data-density",
@@ -296,6 +297,7 @@ export function AppShell({
       const saved = localStorage.getItem("kombee_sidebar_collapsed") === "true";
       cachedSidebarCollapsed = saved;
       setSidebarCollapsed(saved);
+      document.documentElement.setAttribute("data-sidebar-collapsed", String(saved));
     } catch {
       // ignore storage errors
     }
@@ -313,6 +315,7 @@ export function AppShell({
     setSidebarCollapsed((prev) => {
       const next = !prev;
       cachedSidebarCollapsed = next;
+      document.documentElement.setAttribute("data-sidebar-collapsed", String(next));
       try {
         localStorage.setItem("kombee_sidebar_collapsed", String(next));
       } catch {
