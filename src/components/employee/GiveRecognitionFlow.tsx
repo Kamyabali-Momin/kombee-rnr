@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { StateIllustration } from "@/components/ui/StateIllustration";
 import { EMPTY_STATES } from "@/lib/empty-states";
 import {
   ArtworkTheme,
@@ -153,7 +154,7 @@ export function GiveRecognitionFlow({ user }: { user: SessionUser }) {
         <Card className="xl:col-span-7 flex flex-col justify-between min-w-0">
           {error && (
             <div className="mb-4 p-3 rounded-[10px] bg-[var(--negative-bg)] text-[13px] text-[var(--negative-text)] flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+              <StateIllustration name="alert-error" size="xs" />
               <span>{error}</span>
             </div>
           )}

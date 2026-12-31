@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Heart, AlertCircle, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { Search, Heart, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { GiftCardArtwork } from "@/components/graphics/GiftCardArtwork";
 import { SuccessCelebrationGraphic } from "@/components/graphics/BrandVisuals";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { StateIllustration } from "@/components/ui/StateIllustration";
 import { EMPTY_STATES } from "@/lib/empty-states";
 import { useToast } from "@/components/ui/Toast";
 import { SessionUser } from "@/lib/auth";
@@ -751,10 +752,10 @@ export function RewardsMarketplace({
                 </div>
               </>
             ) : (
-              <div className="text-center space-y-2">
-                <AlertCircle className="w-12 h-12 text-[var(--negative-text)] mx-auto" />
+              <div className="flex flex-col items-center text-center gap-2.5">
+                <StateIllustration name="alert-error" size="md" />
                 <div className="text-[18px] font-semibold">Vendor Failed — Points Restored</div>
-                <p className="text-[13px] text-[var(--text-secondary)]">{redeemResult.failureReason}</p>
+                <p className="text-[13px] text-[var(--text-muted)]">{redeemResult.failureReason}</p>
               </div>
             )}
             <div className="flex justify-center">

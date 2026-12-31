@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ShoppingBag, Heart, MessageCircle } from "lucide-react";
+import { Heart, MessageCircle } from "lucide-react";
 import { HeaderActions } from "@/components/ui/HeaderActions";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -11,6 +11,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { StateIllustration } from "@/components/ui/StateIllustration";
 import { EMPTY_STATES } from "@/lib/empty-states";
 import { SessionUser } from "@/lib/auth";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
@@ -126,7 +127,7 @@ export function EmployeeHome({ user }: { user: SessionUser }) {
       {expiringSoonPts > 0 && (
         <div className="mb-[36px] min-h-[40px] flex flex-wrap items-center justify-between gap-3 px-4 py-2 rounded-[12px] bg-[var(--negative-bg)] text-[var(--negative-text)] text-[13px] border border-[var(--negative-text)]/20">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+            <StateIllustration name="alert-warning" size="xs" />
             <span>
               <strong>Points Expiry Notice:</strong> {formatPoints(expiringSoonPts)} expire within 30 days. Redeem anytime at your locked rate (1 pt = ₹{rate}).
             </span>

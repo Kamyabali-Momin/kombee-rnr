@@ -218,6 +218,13 @@ function getShortNavLabel(label: string): string {
   return first.length > 9 ? `${first.slice(0, 8)}…` : first;
 }
 
+// Persist sidebar state in memory across client-side page navigations
+// (AppShell is mounted per page.tsx, so without this it resets to false on every route change)
+let hasAppShellMounted = false;
+let cachedSidebarCollapsed = false;
+let cachedShowCollapsedLabels = true;
+let cachedLockCollapsed = false;
+
 export function AppShell({
   user,
   unreadCount = 0,
@@ -237,26 +244,41 @@ export function AppShell({
   const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
   const [switchingRole, setSwitchingRole] = useState(false);
   const [sidebarProfileOpen, setSidebarProfileOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [showCollapsedLabels, setShowCollapsedLabels] = useState(true);
-  const [lockCollapsedSidebar, setLockCollapsedSidebar] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
+    hasAppShellMounted ? cachedSidebarCollapsed : false
+  );
+  const [sidebarTransitionReady, setSidebarTransitionReady] = useState(false);
+  const [showCollapsedLabels, setShowCollapsedLabels] = useState(() =>
+    hasAppShellMounted ? cachedShowCollapsedLabels : true
+  );
+  const [lockCollapsedSidebar, setLockCollapsedSidebar] = useState(() =>
+    hasAppShellMounted ? cachedLockCollapsed : false
+  );
   const navRef = useRef<HTMLElement | null>(null);
-  const [indicator, setIndicator] = useState<{ top: number; height: number; ready: boolean }>({
+  const [indicator, setIndicator] = useState<{ top: number; height: number; ready: boolean; animate: boolean }>({
     top: 0,
     height: 42,
     ready: false,
+    animate: false,
   });
 
   useEffect(() => {
+    hasAppShellMounted = true;
     const syncDisplayPrefs = () => {
       try {
         const raw = localStorage.getItem("kombee-display-prefs");
         if (raw) {
           const parsed = JSON.parse(raw);
-          setShowCollapsedLabels(parsed.showCollapsedLabels !== false);
+          const showLabels = parsed.showCollapsedLabels !== false;
           const locked = Boolean(parsed.lockCollapsedSidebar);
+          cachedShowCollapsedLabels = showLabels;
+          cachedLockCollapsed = locked;
+          setShowCollapsedLabels(showLabels);
           setLockCollapsedSidebar(locked);
-          if (locked) setSidebarCollapsed(true);
+          if (locked) {
+            cachedSidebarCollapsed = true;
+            setSidebarCollapsed(true);
+          }
           document.documentElement.setAttribute(
             "data-density",
             parsed.density === "compact" ? "compact" : "comfortable"
@@ -270,6 +292,13 @@ export function AppShell({
         // ignore storage errors
       }
     };
+    try {
+      const saved = localStorage.getItem("kombee_sidebar_collapsed") === "true";
+      cachedSidebarCollapsed = saved;
+      setSidebarCollapsed(saved);
+    } catch {
+      // ignore storage errors
+    }
     syncDisplayPrefs();
     window.addEventListener("kombee-display-prefs-change", syncDisplayPrefs);
     window.addEventListener("storage", syncDisplayPrefs);
@@ -279,18 +308,11 @@ export function AppShell({
     };
   }, []);
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("kombee_sidebar_collapsed");
-      if (saved === "true") setSidebarCollapsed(true);
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
   function toggleSidebarCollapse() {
+    setSidebarTransitionReady(true);
     setSidebarCollapsed((prev) => {
       const next = !prev;
+      cachedSidebarCollapsed = next;
       try {
         localStorage.setItem("kombee_sidebar_collapsed", String(next));
       } catch {
@@ -312,12 +334,19 @@ export function AppShell({
       const navRect = navEl.getBoundingClientRect();
       const linkRect = activeLink.getBoundingClientRect();
       const top = linkRect.top - navRect.top + navEl.scrollTop;
-      setIndicator({ top, height: linkRect.height, ready: true });
+      setIndicator((prev) => ({
+        top,
+        height: linkRect.height,
+        ready: true,
+        animate: prev.ready,
+      }));
     };
     updateIndicator();
-    const timer = window.setTimeout(updateIndicator, 250);
-    return () => window.clearTimeout(timer);
-  }, [pathname, user.activeRole, sidebarCollapsed, showCollapsedLabels]);
+    const timer = sidebarTransitionReady ? window.setTimeout(updateIndicator, 250) : undefined;
+    return () => {
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [pathname, user.activeRole, sidebarCollapsed, showCollapsedLabels, sidebarTransitionReady]);
 
   async function handleRoleSwitch(role: RoleKey, mode: "role_context" | "demo_account") {
     setSwitchingRole(true);
@@ -376,7 +405,8 @@ export function AppShell({
         {/* Desktop Sidebar — Smoothly Collapsible (266px <-> 88px/78px), cream #FEF9F1 */}
         <aside
           className={cn(
-            "hidden lg:flex flex-col bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30 transition-[width] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "hidden lg:flex flex-col bg-[var(--bg-sidebar)] sticky top-0 h-[100dvh] shrink-0 z-30",
+            sidebarTransitionReady && "transition-[width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
             sidebarCollapsed ? (showCollapsedLabels ? "w-[88px]" : "w-[78px]") : "w-[266px]"
           )}
         >
@@ -399,7 +429,8 @@ export function AppShell({
           {/* 1. Logo Area: height 88px */}
           <div
             className={cn(
-              "h-[88px] flex items-center shrink-0 transition-all duration-[240ms] ease",
+              "h-[88px] flex items-center shrink-0",
+              sidebarTransitionReady && "transition-all duration-[220ms] ease",
               sidebarCollapsed ? "px-0 justify-center" : "px-5 justify-start"
             )}
           >
@@ -441,8 +472,9 @@ export function AppShell({
                 height: `${indicator.height}px`,
                 transform: `translate3d(0, ${indicator.top}px, 0)`,
                 opacity: indicator.ready ? 1 : 0,
-                transition:
-                  "transform 200ms cubic-bezier(0.22,1,0.36,1), height 180ms ease, opacity 180ms ease, left 240ms ease, right 240ms ease",
+                transition: indicator.animate
+                  ? "transform 200ms cubic-bezier(0.22,1,0.36,1), height 180ms ease, opacity 160ms ease"
+                  : "none",
               }}
             >
               <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#F5804A]" />
@@ -472,7 +504,7 @@ export function AppShell({
                         title={sidebarCollapsed ? item.label : undefined}
                         aria-label={item.label}
                         className={cn(
-                          "group font-heading flex items-center rounded-[10px] transition-all duration-[180ms] ease",
+                          "group font-heading flex items-center rounded-[10px] transition-colors duration-[160ms] ease",
                           sidebarCollapsed
                             ? showCollapsedLabels
                               ? "flex-col justify-center gap-1 py-2 px-1 min-h-[54px] text-[10.5px] leading-[12px] font-medium"
@@ -511,7 +543,8 @@ export function AppShell({
           {/* 3. User Profile fixed at bottom, 64px, top divider */}
           <div
             className={cn(
-              "relative h-[64px] border-t border-[var(--divider)] flex items-center shrink-0 transition-all duration-[240ms]",
+              "relative h-[64px] border-t border-[var(--divider)] flex items-center shrink-0",
+              sidebarTransitionReady && "transition-all duration-[220ms]",
               sidebarCollapsed ? "px-2 justify-center" : "px-4"
             )}
           >

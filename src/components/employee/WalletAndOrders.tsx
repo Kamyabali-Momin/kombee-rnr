@@ -428,82 +428,91 @@ export function WalletAndOrders({
               </Link>
             }
           />
-          <div className="space-y-4">
-            {orders.length === 0 ? (
-              <EmptyState
-                {...EMPTY_STATES.ordersEmpty}
-                action={
-                  <Link href="/employee/marketplace">
-                    <Button>Browse Marketplace</Button>
-                  </Link>
-                }
-              />
-            ) : (
-              orders.map((o) => {
+          {orders.length === 0 ? (
+            <EmptyState
+              {...EMPTY_STATES.ordersEmpty}
+              action={
+                <Link href="/employee/marketplace">
+                  <Button>Browse Marketplace</Button>
+                </Link>
+              }
+            />
+          ) : (
+            <div className="grid grid-cols-1 min-[1440px]:grid-cols-2 gap-4">
+              {orders.map((o) => {
                 const showPin = !!revealedPins[o.id];
                 return (
-                    <Card key={o.id}>
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
-                          <div className="w-full max-w-[280px] sm:w-[230px] shrink-0">
-                            <GiftCardArtwork
-                              brand={o.rewardItem.brand}
-                              minDenomInr={o.denominationInr}
-                              compact
-                            />
+                  <Card key={o.id} className="h-full flex flex-col justify-center min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
+                      <div className="w-full max-w-[260px] sm:w-[200px] 2xl:w-[220px] shrink-0">
+                        <GiftCardArtwork
+                          brand={o.rewardItem.brand}
+                          minDenomInr={o.denominationInr}
+                          compact
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0 flex flex-col justify-center gap-3">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[15px] sm:text-[16px] font-semibold text-[var(--text-primary)] break-words">
+                              {o.rewardItem.brand} — ₹{o.denominationInr}
+                            </span>
+                            <Badge variant={o.status === "DELIVERED" ? "success" : "error"}>{o.status}</Badge>
                           </div>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-[16px] font-semibold text-[var(--text-primary)] break-words">
-                                {o.rewardItem.brand} — ₹{o.denominationInr}
-                              </span>
-                              <Badge variant={o.status === "DELIVERED" ? "success" : "error"}>{o.status}</Badge>
-                            </div>
-                            <div className="text-[12px] text-[var(--text-muted)] mt-1">
-                              Order {o.orderNumber} • {formatPoints(o.pointsDeducted)} • {formatDateTime(o.createdAt)}
-                            </div>
+                          <div className="text-[12px] text-[var(--text-muted)] mt-1">
+                            Order {o.orderNumber} • {formatPoints(o.pointsDeducted)} • {formatDateTime(o.createdAt)}
                           </div>
                         </div>
-                      {o.status === "DELIVERED" && o.voucherCode && (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <div className="px-3 py-1.5 rounded-[8px] bg-[var(--bg-app)] border border-[var(--border-subtle)] font-mono text-[13px]">
-                            {showPin ? o.voucherCode : `••••-••••-${o.voucherCode.slice(-4)}`}
+
+                        {o.status === "DELIVERED" && o.voucherCode && (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <div className="px-2.5 py-1.5 rounded-[8px] bg-[var(--bg-app)] border border-[var(--border-subtle)] font-mono text-[12px] sm:text-[13px] shrink-0">
+                              {showPin ? o.voucherCode : `••••-••••-${o.voucherCode.slice(-4)}`}
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-8 px-2.5 text-[12px]"
+                              icon={<Copy className="w-3.5 h-3.5" />}
+                              onClick={() => copyText(o.voucherCode!, "Voucher code")}
+                            >
+                              Copy
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-8 px-2.5 text-[12px]"
+                              icon={showPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                              onClick={() => setRevealedPins((p) => ({ ...p, [o.id]: !p[o.id] }))}
+                            >
+                              {showPin
+                                ? o.voucherPin
+                                  ? `Hide (PIN: ${o.voucherPin})`
+                                  : "Hide Code"
+                                : o.voucherPin
+                                ? "Reveal Code & PIN"
+                                : "Reveal Code"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-8 px-2.5 text-[12px]"
+                              icon={<RefreshCw className="w-3.5 h-3.5" />}
+                              onClick={() => {
+                                const channelLabel =
+                                  ({
+                                    IN_APP_EMAIL: "In-App & Email",
+                                    SMS: "SMS",
+                                    BOTH: "Email & SMS",
+                                  } as Record<string, string>)[o.deliveryChannel] || o.deliveryChannel;
+                                toast(`Voucher resent via ${channelLabel}`, "info");
+                              }}
+                            >
+                              Resend
+                            </Button>
                           </div>
-                          <Button size="sm" variant="outline" icon={<Copy className="w-3.5 h-3.5" />} onClick={() => copyText(o.voucherCode!, "Voucher code")}>
-                            Copy
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            icon={showPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                            onClick={() => setRevealedPins((p) => ({ ...p, [o.id]: !p[o.id] }))}
-                          >
-                            {showPin
-                              ? o.voucherPin
-                                ? `Hide (PIN: ${o.voucherPin})`
-                                : "Hide Code"
-                              : o.voucherPin
-                              ? "Reveal Code & PIN"
-                              : "Reveal Code"}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            icon={<RefreshCw className="w-3.5 h-3.5" />}
-                            onClick={() => {
-                              const channelLabel =
-                                ({
-                                  IN_APP_EMAIL: "In-App & Email",
-                                  SMS: "SMS",
-                                  BOTH: "Email & SMS",
-                                } as Record<string, string>)[o.deliveryChannel] || o.deliveryChannel;
-                              toast(`Voucher resent via ${channelLabel}`, "info");
-                            }}
-                          >
-                            Resend
-                          </Button>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </div>
                     {o.failureReason && (
                       <div className="mt-3 p-3 rounded-[10px] bg-[var(--negative-bg)] text-[13px] text-[var(--negative-text)]">
@@ -512,9 +521,9 @@ export function WalletAndOrders({
                     )}
                   </Card>
                 );
-              })
-            )}
-          </div>
+              })}
+            </div>
+          )}
         </>
       )}
 

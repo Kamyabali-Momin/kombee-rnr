@@ -10,6 +10,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { KpiRow } from "@/components/ui/KpiRow";
 import { AnalyticsRow } from "@/components/ui/AnalyticsCharts";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { StateIllustration } from "@/components/ui/StateIllustration";
 import { EMPTY_STATES } from "@/lib/empty-states";
 import { computeTenantBudgetSummary } from "@/lib/budget-summary";
 import { formatDate, formatInr, formatPoints } from "@/lib/format";
@@ -135,7 +136,7 @@ export function HrDashboard() {
       {alertBudgets.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-[12px] bg-[var(--warning-bg)] text-[var(--warning-text)] text-[13px]">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <StateIllustration name="alert-warning" size="xs" />
             <span>
               <strong>Threshold Alert:</strong> {alertBudgets[0].name} has crossed 80% utilisation.
             </span>

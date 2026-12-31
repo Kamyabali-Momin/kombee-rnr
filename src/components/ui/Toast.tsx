@@ -1,7 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useState, useCallback } from "react";
-import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
+import { X } from "lucide-react";
+import { StateIllustration } from "@/components/ui/StateIllustration";
 
 type ToastType = "success" | "error" | "info";
 
@@ -37,15 +38,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={item.id}
             className="pointer-events-auto flex items-center gap-3 px-4 py-3 bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-[12px] shadow-lg text-[13px] text-[var(--text-primary)]"
           >
-            {item.type === "success" && (
-              <CheckCircle2 className="w-4 h-4 text-[var(--positive-accent)] shrink-0" />
-            )}
-            {item.type === "error" && (
-              <AlertCircle className="w-4 h-4 text-[var(--negative-text)] shrink-0" />
-            )}
-            {item.type === "info" && (
-              <Info className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
-            )}
+            <StateIllustration
+              name={
+                item.type === "success"
+                  ? "alert-success"
+                  : item.type === "error"
+                  ? "alert-error"
+                  : "alert-info"
+              }
+              size="sm"
+            />
             <span className="flex-1 font-medium">{item.title}</span>
             <button
               onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
